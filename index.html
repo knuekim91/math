@@ -817,6 +817,13 @@
   };
 
   window.addAlt = async (id, input) => {
+    const key = 'alt|' + id;
+    if (BUSY[key]) return;
+    BUSY[key] = true;
+    try { await doAddAlt(id, input); }
+    finally { BUSY[key] = false; }
+  };
+  async function doAddAlt(id, input) {
     const file = input.files[0];
     if (!file) return;
     const token = await currentToken();
@@ -851,7 +858,7 @@
       applyDeleteVisibility();
     }
     input.value = '';
-  };
+  }
 
   function itemCard(it) {
     const parts = it.id.split('-');
@@ -1049,7 +1056,7 @@
           <select id="ww-${id}" title="펜 굵기"><option value="2">가늘게</option><option value="4" selected>보통</option><option value="8">굵게</option></select>
           <button class="ghost" onclick="undoWork('${id}')">되돌리기</button>
           <button class="ghost" onclick="clearWork('${id}')">지우기</button>
-          <button class="ghost" onclick="submitWork('${id}')">풀이로 제출</button>
+          <button class="ghost" id="wsub-${id}" onclick="submitWork('${id}')">풀이로 제출</button>
         </div>
         <canvas class="work-canvas" id="cv-${id}"></canvas>
         <div class="signal" id="wsig-${id}"></div>
@@ -1124,7 +1131,18 @@
     st.stack.push(ctx.getImageData(0, 0, cv.width, cv.height));
     ctx.clearRect(0, 0, cv.width, cv.height);
   };
+  // 중복 등록 방지: 제출 중에는 버튼을 막고, 끝나면 다시 풀 수 있게 합니다.
+  const BUSY = {};
   window.submitWork = async (id) => {
+    const key = 'work|' + id;
+    if (BUSY[key]) return;
+    BUSY[key] = true;
+    const btn = $('wsub-' + id);
+    if (btn) btn.disabled = true;
+    try { await doSubmitWork(id); }
+    finally { BUSY[key] = false; if (btn) btn.disabled = false; }
+  };
+  async function doSubmitWork(id) {
     const sig = $('wsig-' + id);
     const token = await currentToken();
     const author = await currentUser();
@@ -1165,8 +1183,8 @@
       old.replaceWith(fresh);
       applyDeleteVisibility();
     }
-    sig.textContent = '✓ 풀이로 제출했습니다 (풀이 · 다른 풀이에서 확인)';
-  };
+    sig.textContent = '✓ 풀이로 제출했습니다 (풀이 등록에서 확인)';
+  }
 
   function examCard(it) {
     const pts = it.points ? `${it.points}점` : '';
