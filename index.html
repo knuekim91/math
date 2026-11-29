@@ -684,26 +684,42 @@
     box.hidden = !box.hidden;
   };
 
+  // 풀이 등록은 하트(좋아요) 많은 순, 같으면 먼저 등록된 순으로 보여 줍니다.
+  function sortedAlts(it) {
+    return [...(it.alt_solutions || [])].sort((a, b) =>
+      (likeCount(it.id, b.id) - likeCount(it.id, a.id)) ||
+      String(a.created_at || '').localeCompare(String(b.created_at || '')));
+  }
+  function rerenderSol(id) {
+    const old = $('sol-' + id);
+    if (!old || !ITEMS[id]) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = solutionBlock(ITEMS[id]);
+    const fresh = tmp.firstElementChild;
+    fresh.hidden = old.hidden;
+    old.replaceWith(fresh);
+    applyDeleteVisibility();
+  }
   function solutionBlock(it) {
     const steps = (it.solution_steps || []).map(esc).join('<br>');
-    const alts = (it.alt_solutions || []).map((a, i) => `
+    const alts = sortedAlts(it).map((a, i) => `
       <div class="alt">
         <button class="alt-del" title="삭제" data-owner="${esc(a.author_id || '')}" style="display:none" onclick="delAlt('${it.id}', '${a.id}')">×</button>
         <div class="alt-title">다른 풀이 ${i + 1} <span class="alt-author">(${esc(a.author_name || '익명')})</span></div>
         ${a.text ? `<div class="alt-text">${esc(a.text)}</div>` : ''}
         ${a.image_url ? `<img class="alt-img" src="${esc(a.image_url)}" alt="다른 풀이 캡쳐" />` : ''}
         <div class="alt-foot">
-          <button class="alt-like${likeMine(it.id, a.id) ? ' on' : ''}" onclick="likeAlt('${it.id}', '${a.id}')">👍 <span>${likeCount(it.id, a.id)}</span></button>
+          <button class="alt-like${likeMine(it.id, a.id) ? ' on' : ''}" onclick="likeAlt('${it.id}', '${a.id}')">❤ <span>${likeCount(it.id, a.id)}</span></button>
         </div>
       </div>`).join('');
     return `
       <div class="block" id="sol-${it.id}" hidden>
         <div class="block-title">풀이</div>
         <div class="solution">${steps || '<span class="muted">풀이가 아직 없습니다.</span>'}</div>
-        <div class="block-title">다른 풀이</div>
-        ${alts || '<div class="muted">등록된 다른 풀이가 없습니다.</div>'}
+        <div class="block-title">풀이 등록</div>
+        ${alts || '<div class="muted">등록된 풀이가 없습니다.</div>'}
         <div class="alt-add">
-          <input type="text" id="alt-text-${it.id}" placeholder="다른 풀이 설명 (선택)" />
+          <input type="text" id="alt-text-${it.id}" placeholder="풀이 설명 (선택)" />
           <label class="upload">캡쳐 파일 선택
             <input type="file" accept="image/*" hidden onchange="addAlt('${it.id}', this)" />
           </label>
@@ -745,6 +761,8 @@
       if (Array.isArray(mine)) mine.forEach(r => { LIKE_MINE[likeKey(r.item_id, r.alt_key)] = true; });
     }
     refreshLikeButtons();
+    // 하트 수 기준으로 풀이 순서를 맞추기 위해 풀이가 있는 문항의 목록을 다시 그립니다.
+    Object.keys(ITEMS).forEach(id => { if ((ITEMS[id].alt_solutions || []).length) rerenderSol(id); });
   }
 
   window.likeAlt = async (id, key) => {
@@ -755,7 +773,7 @@
     const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
     if (LIKE_MINE[k]) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/alt_likes?item_id=eq.${encodeURIComponent(id)}&alt_key=eq.${encodeURIComponent(key)}&user_id=eq.${user.id}`, { method: 'DELETE', headers });
-      if (!res.ok) return showError('좋아요 취소 실패');
+      if (!res.ok) return showError('하트 취소 실패');
       delete LIKE_MINE[k];
       LIKE_COUNT[k] = Math.max(0, (LIKE_COUNT[k] || 1) - 1);
     } else {
@@ -763,11 +781,12 @@
         method: 'POST', headers: { ...headers, Prefer: 'return=minimal' },
         body: JSON.stringify({ user_id: user.id, item_id: id, alt_key: key })
       });
-      if (!res.ok) return showError('좋아요 저장 실패');
+      if (!res.ok) return showError('하트 저장 실패');
       LIKE_MINE[k] = true;
       LIKE_COUNT[k] = (LIKE_COUNT[k] || 0) + 1;
     }
-    refreshLikeButtons();
+    // 하트 수가 바뀌면 순서도 바뀌므로 이 문항의 풀이 목록을 다시 그립니다.
+    rerenderSol(id);
   };
 
   // 다른 풀이 삭제 (로그인한 계정만 가능)
@@ -1170,7 +1189,7 @@
           <button class="ghost" id="start-${it.id}" onclick="startExam('${it.id}')">응시</button>
           <span class="signal" id="sig-${it.id}"></span>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답 보기</button>
-          <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 · 다른 풀이</button>
+          <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 등록</button>
           <button class="ghost" onclick="toggleWork('${it.id}')">태블릿으로 풀기</button>
         </div>
         ${answerBlock}
