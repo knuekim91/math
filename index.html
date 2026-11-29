@@ -165,6 +165,18 @@
   .work { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
   .work-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
   .work-bar .tool-btn.on { background: var(--main); color: #fff; }
+  .prog-summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .prog-summary > div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; display: flex; flex-direction: column; min-width: 110px; }
+  .prog-summary strong { font-size: 18px; color: var(--main); }
+  .prog-legend { font-size: 12px; margin-bottom: 10px; }
+  .prog-group { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .prog-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px; }
+  .prog-bar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .prog-bar > span { display: block; height: 100%; background: var(--main); }
+  .prog-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .prog-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 6px; border-radius: 8px; font-size: 12px; font-weight: bold; border: 1px solid #d1d5db; background: #f3f4f6; color: #6b7280; }
+  .prog-chip.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .prog-chip.ng { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
   .popup-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
   .popup { background: #fff; border-radius: 14px; padding: 24px 28px; min-width: 240px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
   .popup-msg { font-size: 17px; font-weight: bold; margin-bottom: 16px; color: var(--main); }
@@ -260,6 +272,10 @@
   <aside id="side">
     <button id="navTab" aria-expanded="false">MENU</button>
     <div id="sidePanel">
+      <div class="side-row">
+        <span class="row-label">내 학습</span>
+        <button class="side-btn progress-btn" id="progressBtn">내 진도</button>
+      </div>
       <div class="side-row">
         <span class="row-label">개념</span>
         <button class="side-btn subj-btn" data-subject="공통수학1">공수1</button>
@@ -951,7 +967,7 @@
   // 개념 / 전국연합 선택
   // 개념 과목 또는 전국연합 학년 중 하나만 선택됩니다.
   function setSelected(btn) {
-    document.querySelectorAll('.subj-btn, .grade-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.subj-btn, .grade-btn, .progress-btn').forEach(b => b.classList.toggle('active', b === btn));
   }
 
   document.querySelectorAll('.subj-btn').forEach(btn => {
@@ -975,6 +991,110 @@
       showExam(btn.dataset.grade);
     };
   });
+  // 내 진도: 로그인한 계정이 푼 문항을 단원/전국연합 회차별로 모아, 풀이 수·정답률·문항별 결과를 보여 줍니다.
+  $('progressBtn').onclick = () => {
+    setSelected($('progressBtn'));
+    const side = $('side');
+    side.classList.remove('view-exam', 'view-concept');
+    $('qFab').hidden = true;
+    closeQSheet();
+    showProgress();
+  };
+
+  async function showProgress() {
+    $('heading').textContent = '내 학습 현황';
+    $('sub').textContent = '';
+    $('examPanel').textContent = '';
+    const user = await currentUser();
+    if (!user) {
+      $('items').innerHTML = '<div class="empty">로그인하면 내 학습 현황을 볼 수 있습니다.</div>';
+      return;
+    }
+    $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
+    const token = await currentToken();
+    const H = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` };
+    const get = (path) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: H }).then(r => r.json()).catch(() => null);
+    const [attempts, items, concepts] = await Promise.all([
+      get(`student_attempts?select=item_id,is_correct,timed_out&user_id=eq.${user.id}&order=attempt_no.asc`),
+      get(`items?select=id,concept_id,source,number,points&limit=10000`),
+      get(`concepts?select=id,subject,unit,name,kind&kind=eq.교과`),
+    ]);
+    if (!Array.isArray(attempts) || !Array.isArray(items)) {
+      $('items').innerHTML = '<div class="empty">학습 기록을 불러오지 못했습니다.</div>';
+      return;
+    }
+    // 문항별 결과: 한 번이라도 맞히면 정답, 풀었지만 한 번도 못 맞히면 오답
+    const result = {};
+    attempts.forEach(a => {
+      const r = (result[a.item_id] ||= { tries: 0, correct: false });
+      r.tries += 1;
+      if (a.is_correct) r.correct = true;
+    });
+    const conceptById = {};
+    (concepts || []).forEach(c => { conceptById[c.id] = c; });
+
+    // 단원(교과 개념) 또는 전국연합 회차 단위로 묶기
+    const groups = {};
+    const order = [];
+    items.forEach(it => {
+      let key, title, sortKey;
+      if (it.concept_id && conceptById[it.concept_id]) {
+        const c = conceptById[it.concept_id];
+        key = 'c|' + c.subject + '|' + c.unit;
+        title = `${c.subject} · ${c.unit}`;
+        sortKey = '1|' + String(c.id).padStart(8, '0');
+      } else if (it.source && /^전국연합/.test(it.source)) {
+        key = 'e|' + it.source;
+        title = it.source;
+        sortKey = '2|' + it.source;
+      } else {
+        return;
+      }
+      if (!groups[key]) { groups[key] = { title, sortKey, items: [] }; order.push(key); }
+      groups[key].items.push(it);
+    });
+    order.sort((a, b) => groups[a].sortKey.localeCompare(groups[b].sortKey));
+
+    let total = 0, solved = 0, right = 0;
+    const blocks = order.map(key => {
+      const g = groups[key];
+      g.items.sort((a, b) => (a.number || 0) - (b.number || 0));
+      let gSolved = 0, gRight = 0;
+      const chips = g.items.map(it => {
+        const r = result[it.id];
+        total += 1;
+        let cls = 'none', label = '미풀이';
+        if (r) {
+          gSolved += 1; solved += 1;
+          if (r.correct) { cls = 'ok'; label = '정답'; gRight += 1; right += 1; }
+          else { cls = 'ng'; label = '오답'; }
+        }
+        const tip = `${it.number}번 · ${label}${r ? ` · 시도 ${r.tries}회` : ''}`;
+        return `<span class="prog-chip ${cls}" title="${esc(tip)}">${esc(it.number)}</span>`;
+      }).join('');
+      const pct = g.items.length ? Math.round(gSolved / g.items.length * 100) : 0;
+      const rate = gSolved ? Math.round(gRight / gSolved * 100) : 0;
+      return `
+        <div class="prog-group">
+          <div class="prog-head">
+            <strong>${esc(g.title)}</strong>
+            <span class="muted">풀이 ${gSolved}/${g.items.length} · 정답 ${gRight} · 정답률 ${rate}%</span>
+          </div>
+          <div class="prog-bar"><span style="width:${pct}%"></span></div>
+          <div class="prog-chips">${chips}</div>
+        </div>`;
+    });
+    const overallRate = solved ? Math.round(right / solved * 100) : 0;
+    $('items').innerHTML = `
+      <div class="prog-summary">
+        <div><span class="muted">푼 문항</span><strong>${solved} / ${total}</strong></div>
+        <div><span class="muted">정답</span><strong>${right}</strong></div>
+        <div><span class="muted">정답률</span><strong>${overallRate}%</strong></div>
+      </div>
+      <div class="prog-legend"><span class="prog-chip ok">정답</span> <span class="prog-chip ng">오답</span> <span class="prog-chip none">미풀이</span></div>
+      ${blocks.join('') || '<div class="empty">아직 풀이 기록이 없습니다.</div>'}`;
+  }
+
   $('side').classList.add('view-concept');
 
   // 전국연합 문항: DB(items)에서 EXAM-1G(고1) / EXAM-2G(고2) 문항을 읽어 카드로 보여줍니다.
