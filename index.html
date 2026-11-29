@@ -157,6 +157,7 @@
   .rate-label { font-size: 13px; color: var(--muted); margin-right: 6px; }
   .star { background: none; border: none; font-size: 20px; color: #d1d5db; cursor: pointer; padding: 0 2px; }
   .star:hover { color: var(--accent); }
+  .star.on { color: var(--accent); }
   .rate-avg { font-size: 13px; color: var(--muted); margin-left: 8px; }
 
   /* 전국연합 문항 이미지 */
@@ -474,11 +475,20 @@
       : '<span class="badge none">난이도 미정</span>';
   }
 
+  // 내가 준 난이도 별점: 3번째를 누르면 1~3번이 모두 채워집니다.
+  const STAR_MINE = {};   // itemId -> 내가 매긴 별점 (1~5)
+  function paintStars(id) {
+    const row = $('rt-' + id);
+    if (!row) return;
+    const n = STAR_MINE[id] || 0;
+    row.querySelectorAll('.star').forEach((b, i) => b.classList.toggle('on', i < n));
+  }
   function starRow(id) {
     const shown = '아직 평가 없음';
-    const stars = [1, 2, 3, 4, 5].map(n =>
-      `<button class="star" onclick="rate('${id}', ${n})" aria-label="${n}점">★</button>`).join('');
-    return `<div class="rating"><span class="rate-label">내가 느끼는 난이도</span>${stars}<span class="rate-avg" id="avg-${id}">${shown}</span></div>`;
+    const n = STAR_MINE[id] || 0;
+    const stars = [1, 2, 3, 4, 5].map(v =>
+      `<button class="star${v <= n ? ' on' : ''}" onclick="rate('${id}', ${v})" aria-label="${v}점">★</button>`).join('');
+    return `<div class="rating" id="rt-${id}"><span class="rate-label">내가 느끼는 난이도</span>${stars}<span class="rate-avg" id="avg-${id}">${shown}</span></div>`;
   }
 
   async function loadRating(id) {
@@ -678,6 +688,8 @@
       body: JSON.stringify({ item_id: id, rater_id: user.id, stars })
     });
     if (!res.ok) return showError('별점 저장 실패');
+    STAR_MINE[id] = stars;
+    paintStars(id);
     $('avg-' + id).textContent = '별점이 저장되었습니다';
     loadRating(id);
   };
@@ -1488,6 +1500,11 @@
     const rows = await fetch(`${SUPABASE_URL}/rest/v1/student_attempts?select=item_id,attempt_no,answer,is_correct,time_sec,timed_out&user_id=eq.${user.id}&order=attempt_no.asc`, {
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
     }).then(r => r.json()).catch(() => []);
+    // 내가 이전에 매긴 별점도 불러와 표시합니다.
+    const myStars = await fetch(`${SUPABASE_URL}/rest/v1/item_ratings?select=item_id,stars&rater_id=eq.${user.id}`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+    }).then(r => r.json()).catch(() => []);
+    if (Array.isArray(myStars)) myStars.forEach(r => { STAR_MINE[r.item_id] = r.stars; paintStars(r.item_id); });
     if (!Array.isArray(rows)) return;
     // 다시 불러올 때 이전 기록에 덧붙지 않도록 먼저 비웁니다.
     Object.keys(HISTORY).forEach(k => delete HISTORY[k]);
