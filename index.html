@@ -166,6 +166,16 @@
   .work { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
   .work-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
   .work-bar .tool-btn.on { background: var(--main); color: #fff; }
+  .solo { position: fixed; inset: 0; background: #f5f7fb; z-index: 900; display: none; flex-direction: column; }
+  .solo.open { display: flex; }
+  .solo-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); font-weight: bold; }
+  .solo-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  .solo-left, .solo-right { min-height: 0; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .solo-left img { display: block; width: 100%; height: auto; }
+  .solo-right .work { margin-top: 0; border: none; padding: 0; }
+  @media (max-width: 760px) {
+    .solo-body { grid-template-columns: 1fr; }
+  }
   .prog-summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
   .prog-summary > div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; display: flex; flex-direction: column; min-width: 110px; }
   .prog-summary strong { font-size: 18px; color: var(--main); }
@@ -1201,11 +1211,51 @@
   function workState(id) {
     return WORK[id] || (WORK[id] = { tool: 'pen', stack: [], drawing: false, ready: false });
   }
+  // 태블릿으로 풀기: 화면 전체를 쓰는 창을 열어 왼쪽에 문제, 오른쪽에 풀이판을 나란히 보여 줍니다.
   window.toggleWork = (id) => {
-    const el = $('work-' + id);
-    el.hidden = !el.hidden;
-    if (!el.hidden) initWork(id);
+    const ov = $('solo');
+    if (ov && ov.classList.contains('open')) return closeSolo();
+    openSolo(id);
   };
+  function openSolo(id) {
+    const card = $('q-' + id);
+    const work = $('work-' + id);
+    if (!card || !work) return;
+    let ov = $('solo');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'solo';
+      ov.className = 'solo';
+      ov.innerHTML = `
+        <div class="solo-head"><span id="soloTitle"></span><button class="ghost" id="soloClose">닫기</button></div>
+        <div class="solo-body">
+          <div class="solo-left" id="soloLeft"></div>
+          <div class="solo-right" id="soloRight"></div>
+        </div>`;
+      document.body.appendChild(ov);
+      $('soloClose').onclick = closeSolo;
+    }
+    ov.dataset.id = id;
+    const img = card.querySelector('.exam-img');
+    $('soloTitle').textContent = `${card.querySelector('.card-title')?.textContent || ''} 태블릿 풀이`;
+    $('soloLeft').innerHTML = img ? `<img src="${esc(img.getAttribute('src'))}" alt="문항" />` : '';
+    $('soloRight').appendChild(work);
+    work.hidden = false;
+    ov.classList.add('open');
+    initWork(id);
+  }
+  function closeSolo() {
+    const ov = $('solo');
+    if (!ov) return;
+    const id = ov.dataset.id;
+    const work = $('work-' + id);
+    const card = $('q-' + id);
+    if (work && card) {
+      work.hidden = true;
+      card.querySelector('.actions').insertAdjacentElement('afterend', work);
+    }
+    ov.classList.remove('open');
+  }
   function initWork(id) {
     const st = workState(id);
     if (st.ready) return;
@@ -1213,7 +1263,7 @@
     const cv = $('cv-' + id);
     const dpr = window.devicePixelRatio || 1;
     const cssW = cv.clientWidth || 600;
-    const cssH = 520;
+    const cssH = Math.max(420, Math.min(900, window.innerHeight - 170));
     cv.style.height = cssH + 'px';
     cv.width = Math.round(cssW * dpr);
     cv.height = Math.round(cssH * dpr);
