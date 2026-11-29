@@ -165,6 +165,9 @@
   .work { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
   .work-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
   .work-bar .tool-btn.on { background: var(--main); color: #fff; }
+  .popup-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .popup { background: #fff; border-radius: 14px; padding: 24px 28px; min-width: 240px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+  .popup-msg { font-size: 17px; font-weight: bold; margin-bottom: 16px; color: var(--main); }
   .work-canvas { display: block; width: 100%; height: 520px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
   figure.problem { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   figure.problem img { display: block; width: 100%; height: auto; }
@@ -1183,7 +1186,22 @@
       old.replaceWith(fresh);
       applyDeleteVisibility();
     }
-    sig.textContent = '✓ 풀이로 제출했습니다 (풀이 등록에서 확인)';
+    // 제출이 끝나면 풀이판을 비우고 완료 팝업을 띄웁니다.
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    workState(id).stack = [];
+    sig.textContent = '';
+    showPopup('풀이 제출 완료!!');
+  }
+
+  // 간단한 알림 팝업: 확인을 누르거나 배경을 누르면 닫힙니다.
+  function showPopup(msg) {
+    const bg = document.createElement('div');
+    bg.className = 'popup-bg';
+    bg.innerHTML = `<div class="popup"><div class="popup-msg">${esc(msg)}</div><button class="ghost">확인</button></div>`;
+    const close = () => bg.remove();
+    bg.addEventListener('click', (e) => { if (e.target === bg || e.target.tagName === 'BUTTON') close(); });
+    document.body.appendChild(bg);
   }
 
   function examCard(it) {
