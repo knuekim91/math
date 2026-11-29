@@ -162,6 +162,10 @@
   /* 전국연합 문항 이미지 */
   .exam-month { font-size: 17px; margin: 22px 0 10px; color: var(--main); }
   .exam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+  .work { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
+  .work-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .work-bar .tool-btn.on { background: var(--main); color: #fff; }
+  .work-canvas { display: block; width: 100%; height: 520px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
   figure.problem { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
   figure.problem img { display: block; width: 100%; height: auto; }
   figure.problem figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: right; }
@@ -1015,6 +1019,136 @@
   $('qSheetClose').onclick = closeQSheet;
   $('qSheetBg').onclick = closeQSheet;
 
+  // 태블릿 풀이판: 카드 안에서 손글씨로 풀고, 캡처(PNG)를 이 문항의 '다른 풀이'로 제출합니다.
+  function workBlock(id) {
+    return `
+      <div class="work" id="work-${id}" hidden>
+        <div class="work-bar">
+          <button class="ghost tool-btn" data-tool="pen" onclick="setTool('${id}','pen')">펜</button>
+          <button class="ghost tool-btn" data-tool="eraser" onclick="setTool('${id}','eraser')">지우개</button>
+          <input type="color" id="wc-${id}" value="#1f2937" title="펜 색" />
+          <select id="ww-${id}" title="펜 굵기"><option value="2">가늘게</option><option value="4" selected>보통</option><option value="8">굵게</option></select>
+          <button class="ghost" onclick="undoWork('${id}')">되돌리기</button>
+          <button class="ghost" onclick="clearWork('${id}')">지우기</button>
+          <button class="ghost" onclick="submitWork('${id}')">풀이로 제출</button>
+        </div>
+        <canvas class="work-canvas" id="cv-${id}"></canvas>
+        <div class="signal" id="wsig-${id}"></div>
+      </div>`;
+  }
+  const WORK = {};
+  function workState(id) {
+    return WORK[id] || (WORK[id] = { tool: 'pen', stack: [], drawing: false, ready: false });
+  }
+  window.toggleWork = (id) => {
+    const el = $('work-' + id);
+    el.hidden = !el.hidden;
+    if (!el.hidden) initWork(id);
+  };
+  function initWork(id) {
+    const st = workState(id);
+    if (st.ready) return;
+    st.ready = true;
+    const cv = $('cv-' + id);
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = cv.clientWidth || 600;
+    const cssH = 520;
+    cv.style.height = cssH + 'px';
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    cv.style.touchAction = 'none';
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener('pointerdown', (e) => {
+      cv.setPointerCapture(e.pointerId);
+      st.stack.push(ctx.getImageData(0, 0, cv.width, cv.height));
+      if (st.stack.length > 40) st.stack.shift();
+      st.drawing = true;
+      st.last = pos(e);
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!st.drawing) return;
+      const p = pos(e);
+      const eraser = st.tool === 'eraser';
+      ctx.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = $('wc-' + id).value;
+      ctx.lineWidth = eraser ? 24 : Number($('ww-' + id).value);
+      ctx.beginPath();
+      ctx.moveTo(st.last.x, st.last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      st.last = p;
+    });
+    const end = () => { st.drawing = false; };
+    cv.addEventListener('pointerup', end);
+    cv.addEventListener('pointercancel', end);
+    setTool(id, 'pen');
+  }
+  window.setTool = (id, tool) => {
+    workState(id).tool = tool;
+    document.querySelectorAll(`#work-${id} .tool-btn`).forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
+  };
+  window.undoWork = (id) => {
+    const st = workState(id);
+    const cv = $('cv-' + id);
+    if (!cv || !st.stack.length) return;
+    cv.getContext('2d').putImageData(st.stack.pop(), 0, 0);
+  };
+  window.clearWork = (id) => {
+    const st = workState(id);
+    const cv = $('cv-' + id);
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    st.stack.push(ctx.getImageData(0, 0, cv.width, cv.height));
+    ctx.clearRect(0, 0, cv.width, cv.height);
+  };
+  window.submitWork = async (id) => {
+    const sig = $('wsig-' + id);
+    const token = await currentToken();
+    const author = await currentUser();
+    if (!token || !author) return showError('풀이 제출은 로그인 후 가능합니다.');
+    const cv = $('cv-' + id);
+    if (!cv) return;
+    const out = document.createElement('canvas');
+    out.width = cv.width;
+    out.height = cv.height;
+    const o = out.getContext('2d');
+    o.fillStyle = '#ffffff';
+    o.fillRect(0, 0, out.width, out.height);
+    o.drawImage(cv, 0, 0);
+    const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+    const path = `${id}/${Date.now()}_tablet.png`;
+    sig.textContent = '제출 중…';
+    const up = await fetch(`${SUPABASE_URL}/storage/v1/object/solution-images/${path}`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'image/png' },
+      body: blob
+    });
+    if (!up.ok) { sig.textContent = ''; return showError('풀이 이미지 업로드 실패'); }
+    const image_url = `${SUPABASE_URL}/storage/v1/object/public/solution-images/${path}`;
+    const ins = await fetch(`${SUPABASE_URL}/rest/v1/alt_solutions`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+      body: JSON.stringify({ item_id: id, author_id: author.id, author_name: author.user_metadata?.name || '익명', text: '태블릿 풀이', image_url })
+    });
+    if (!ins.ok) { sig.textContent = ''; return showError('풀이 저장 실패'); }
+    const [row] = await ins.json();
+    ITEMS[id].alt_solutions = [...(ITEMS[id].alt_solutions || []), row];
+    const old = $('sol-' + id);
+    if (old) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = solutionBlock(ITEMS[id]);
+      const fresh = tmp.firstElementChild;
+      fresh.hidden = false;
+      old.replaceWith(fresh);
+      applyDeleteVisibility();
+    }
+    sig.textContent = '✓ 풀이로 제출했습니다 (풀이 · 다른 풀이에서 확인)';
+  };
+
   function examCard(it) {
     const pts = it.points ? `${it.points}점` : '';
     const answerBlock = `
@@ -1037,8 +1171,10 @@
           <span class="signal" id="sig-${it.id}"></span>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답 보기</button>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 · 다른 풀이</button>
+          <button class="ghost" onclick="toggleWork('${it.id}')">태블릿으로 풀기</button>
         </div>
         ${answerBlock}
+        ${workBlock(it.id)}
         ${solutionBlock(it)}
         ${starRow(it.id)}
       </div>`;
