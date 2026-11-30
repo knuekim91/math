@@ -166,7 +166,9 @@
   .work { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
   .work-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
   .work-bar .tool-btn.on { background: var(--main); color: #fff; }
-  .solo { position: fixed; inset: 0; background: #f5f7fb; z-index: 900; display: none; flex-direction: column; }
+  .solo { position: fixed; inset: 0; background: #f5f7fb; z-index: 900; display: none; flex-direction: column; overscroll-behavior: none; touch-action: none; }
+  .solo .solo-left, .solo .solo-right { touch-action: pan-y; }
+  .solo .work-canvas { touch-action: none; }
   .solo.open { display: flex; }
   .solo-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); font-weight: bold; }
   .solo-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
@@ -1364,9 +1366,19 @@
   // 태블릿으로 풀기: 화면 전체를 쓰는 창을 열어 왼쪽에 문제, 오른쪽에 풀이판을 나란히 보여 줍니다.
   window.toggleWork = (id) => {
     const ov = $('solo');
-    if (ov && ov.classList.contains('open')) return closeSolo();
+    if (ov && ov.classList.contains('open')) return closeSoloByUser();
     openSolo(id);
   };
+  // 뒤로가기(스와이프 포함)로 풀이 창을 나가지 않도록, 창을 열 때 기록을 하나 쌓아 둡니다.
+  // 뒤로가기가 발생하면 페이지를 떠나지 않고 풀이 창만 닫습니다.
+  window.addEventListener('popstate', () => {
+    const ov = $('solo');
+    if (ov && ov.classList.contains('open')) closeSolo();
+  });
+  function closeSoloByUser() {
+    if (history.state && history.state.solo) history.back(); // 기록을 되돌리면 popstate에서 closeSolo가 실행됩니다.
+    else closeSolo();
+  }
   function openSolo(id) {
     const card = $('q-' + id);
     const work = $('work-' + id);
@@ -1383,9 +1395,10 @@
           <div class="solo-right" id="soloRight"></div>
         </div>`;
       document.body.appendChild(ov);
-      $('soloClose').onclick = closeSolo;
+      $('soloClose').onclick = closeSoloByUser;
     }
     ov.dataset.id = id;
+    if (!(history.state && history.state.solo)) history.pushState({ solo: id }, '');
     const img = card.querySelector('.exam-img');
     $('soloTitle').textContent = `${card.querySelector('.card-title')?.textContent || ''} 태블릿 풀이`;
     $('soloLeft').innerHTML = img ? `<img src="${esc(img.getAttribute('src'))}" alt="문항" />` : '';
@@ -1414,6 +1427,7 @@
     }
     $('soloStart')?.remove();
     ov.classList.remove('open');
+    if (history.state && history.state.solo) history.replaceState(null, '');
   }
   function initWork(id) {
     const st = workState(id);
