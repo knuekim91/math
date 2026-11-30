@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>개념 | 데프니의 수능 수학 탐구</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] },
+    startup: { typeset: false }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  :root { --main: #1e4f8a; --main-light: #e8f0fb; --accent: #f08a24; --bg: #f4f6fa; --line: #dfe4ec; --text: #1f2937; --muted: #6b7280; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--main); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; flex: 1 1 auto; }
+  header a, header button { color: var(--main); background: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer; }
+  .wrap { display: grid; grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
+  nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
+  .subj-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .subj-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; color: var(--muted); cursor: default; }
+  .subj-tabs button.on { background: var(--main); color: #fff; border-color: var(--main); cursor: pointer; }
+  .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; }
+  .toc-ch.soon { color: var(--muted); }
+  .toc-sec a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13.5px; }
+  .toc-sec a:hover { background: var(--main-light); }
+  .toc-sec .sub { padding-left: 22px; color: var(--muted); }
+  main { min-width: 0; }
+  .ch-head { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .ch-head h2 { margin: 0 0 6px; font-size: 22px; color: var(--main); }
+  .ch-head p { margin: 0; color: var(--muted); line-height: 1.6; }
+  .sec-title { font-size: 19px; color: var(--main); margin: 22px 0 10px; border-bottom: 2px solid var(--main); padding-bottom: 4px; }
+  .sub-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; scroll-margin-top: 12px; }
+  .sub-card h3 { margin: 0 0 10px; font-size: 16px; }
+  .sub-card h3 .no { color: var(--accent); margin-right: 6px; }
+  .label { font-size: 12px; font-weight: bold; color: var(--muted); margin: 12px 0 4px; letter-spacing: 0.02em; }
+  ul.core { margin: 0; padding-left: 18px; line-height: 1.7; }
+  .formula { background: var(--main-light); border-left: 4px solid var(--main); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
+  .formula .fname { font-size: 12px; color: var(--main); font-weight: bold; }
+  .ex { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
+  .ex .q { font-weight: bold; line-height: 1.6; }
+  .ex ol, .ex ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; color: #374151; }
+  .toggle { margin-top: 6px; background: #fff; border: 1px solid var(--main); color: var(--main); border-radius: 7px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .answer { display: none; margin-top: 6px; color: var(--main); font-weight: bold; }
+  .answer.open { display: block; }
+  .exam-link { font-size: 13px; color: var(--muted); }
+  .mistake { color: #7c2d12; }
+  .placeholder { color: var(--muted); padding: 30px; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav.toc { position: static; max-height: none; }
+  }
+  @media print {
+    header, nav.toc, .toggle, .no-print { display: none !important; }
+    body { background: #fff; }
+    .wrap { display: block; padding: 0; }
+    .sub-card, .ch-head { break-inside: avoid; border: none; padding: 8px 0; }
+    .answer { display: block !important; }
+    .ex { break-inside: avoid; }
+    .sec-title { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>개념 · 공통수학2</h1>
+  <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
+  <a class="no-print" href="index.html">문항 풀이로 돌아가기</a>
+</header>
+
+<div class="wrap">
+  <nav class="toc no-print" id="toc">
+    <div class="subj-tabs">
+      <button class="on">공통수학2</button>
+      <button disabled>공통수학1</button>
+      <button disabled>대수</button>
+      <button disabled>미적분</button>
+      <button disabled>확률과통계</button>
+    </div>
+    <div id="tocBody"><div class="muted">목차 불러오는 중…</div></div>
+  </nav>
+
+  <main id="content"><div class="placeholder">내용을 불러오는 중입니다…</div></main>
+</div>
+
+<script>
+  const CHAPTERS = [
+    { file: 'concept/gong2/ch1.json', no: 1, title: '도형의 방정식', ready: true },
+    { no: 2, title: '집합과 명제', ready: false },
+    { no: 3, title: '함수와 그래프', ready: false },
+  ];
+  const EXAM_LABEL = { 'EXAM-2G-03-05': ['전국연합 2026년 3월 (2학년)', 5, '②'], 'EXAM-2G-03-23': ['전국연합 2026년 3월 (2학년)', 23, '4'], 'EXAM-2G-03-25': ['전국연합 2026년 3월 (2학년)', 25, '3'] };
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let CH = null;
+
+  function renderToc(data) {
+    const secs = data.chapter.sections.map(sec => `
+      <div class="toc-sec">
+        <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
+        ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
+      </div>`).join('');
+    const others = CHAPTERS.filter(c => !c.ready).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
+    document.getElementById('tocBody').innerHTML = `
+      <div class="toc-ch">${data.chapter.no}. ${esc(data.chapter.title)}</div>${secs}${others}`;
+  }
+
+  function renderSub(s) {
+    const core = `<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const formulas = s.formulas?.length
+      ? `<div class="label">공식·정리</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
+      : '';
+    const examples = s.examples?.length
+      ? `<div class="label">예제</div>${s.examples.map((e, i) => `
+          <div class="ex">
+            <div class="q">예 ${i + 1}. ${esc(e.q)}</div>
+            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">풀이 보기</button>
+            <div class="answer"><ol>${e.sol.map(x => `<li>${/\\/.test(x) ? '\\(' + x + '\\)' : esc(x)}</li>`).join('')}</ol>
+              <div>답: ${esc(e.a)}</div></div>
+          </div>`).join('')}`
+      : '';
+    const practice = s.practice?.length
+      ? `<div class="label">확인 문제</div>${s.practice.map((p, i) => `
+          <div class="ex">
+            <div class="q">확인 ${i + 1}. ${esc(p.q)}</div>
+            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">정답 보기</button>
+            <div class="answer">답: ${esc(p.a)}</div>
+          </div>`).join('')}`
+      : '';
+    const mistakes = s.mistakes?.length
+      ? `<div class="label">자주 하는 실수</div><ul class="core mistake">${s.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      : '';
+    const exam = s.exam?.length
+      ? `<div class="label">관련 전국연합 기출</div>${s.exam.map(id => {
+          const e = EXAM_LABEL[id];
+          return e ? `<div class="exam-link">· ${esc(e[0])} ${e[1]}번 (정답 ${esc(e[2])})</div>` : '';
+        }).join('')}`
+      : '';
+    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}</h3>${core}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
+  }
+
+  function renderChapter(data) {
+    const ch = data.chapter;
+    const body = ch.sections.map(sec => `
+      <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
+      ${sec.subs.map(renderSub).join('')}`).join('');
+    document.getElementById('content').innerHTML = `
+      <div class="ch-head"><h2>${ch.no}. ${esc(ch.title)}</h2><p>${esc(ch.intro)}</p></div>
+      ${body}`;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
+  }
+
+  async function init() {
+    const ready = CHAPTERS.find(c => c.ready);
+    const res = await fetch(ready.file).catch(() => null);
+    if (!res || !res.ok) {
+      document.getElementById('content').innerHTML = '<div class="placeholder">개념 내용을 불러오지 못했습니다.</div>';
+      return;
+    }
+    CH = await res.json();
+    renderToc(CH);
+    renderChapter(CH);
+  }
+  init();
+</script>
+</body>
+</html>
