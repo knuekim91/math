@@ -1175,6 +1175,10 @@
   };
 
   async function showProgress() {
+    try { await doShowProgress(); }
+    catch (e) { $('items').innerHTML = `<div class="empty">내 진도를 불러오지 못했습니다. (${esc(e.message)})</div>`; }
+  }
+  async function doShowProgress() {
     $('heading').textContent = '내 학습 현황';
     $('sub').textContent = '';
     $('examPanel').textContent = '';
@@ -1204,15 +1208,16 @@
       if (a.is_correct) r.correct = true;
     });
     const conceptById = {};
-    (concepts || []).forEach(c => { conceptById[c.id] = c; });
+    (Array.isArray(concepts) ? concepts : []).forEach(c => { conceptById[c.id] = c; });
 
     // 단원(교과 개념) 또는 전국연합 회차 단위로 묶기
     const groups = {};
     const order = [];
     items.forEach(it => {
       let key, title, sortKey;
-      if (it.concept_id && conceptById[it.concept_id]) {
-        const c = conceptById[it.concept_id];
+      if (it.concept_id) {
+        // 개념 이름을 못 불러와도 문항은 빠지지 않도록 번호 기준으로 묶습니다.
+        const c = conceptById[it.concept_id] || { id: it.concept_id, subject: '개념', unit: `개념 ${it.concept_id}` };
         key = 'c|' + c.subject + '|' + c.unit;
         title = `${c.subject} · ${c.unit}`;
         sortKey = '1|' + String(c.id).padStart(8, '0');
