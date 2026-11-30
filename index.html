@@ -172,6 +172,7 @@
   .solo-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
   .solo-left, .solo-right { min-height: 0; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
   .solo-left img { display: block; width: 100%; height: auto; }
+  .solo-exam { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .solo-right .work { margin-top: 0; border: none; padding: 0; }
   @media (max-width: 760px) {
     .solo-body { grid-template-columns: 1fr; }
@@ -1390,6 +1391,12 @@
     $('soloLeft').innerHTML = img ? `<img src="${esc(img.getAttribute('src'))}" alt="문항" />` : '';
     $('soloRight').appendChild(work);
     work.hidden = false;
+    // 응시 모드: 문제 아래 왼쪽 칸에 응시 버튼과 답안 입력을 함께 둡니다.
+    const left = $('soloLeft');
+    const ans = $('ans-' + id);
+    left.insertAdjacentHTML('beforeend', `<div class="solo-exam"><button class="primary" id="soloStart" onclick="startExam('${id}')">응시 시작</button></div>`);
+    if (ans) left.appendChild(ans);
+    if ($('start-' + id)?.disabled) $('soloStart').disabled = true;
     ov.classList.add('open');
     initWork(id);
   }
@@ -1402,7 +1409,10 @@
     if (work && card) {
       work.hidden = true;
       card.querySelector('.actions').insertAdjacentElement('afterend', work);
+      const ans = $('ans-' + id);
+      if (ans) card.querySelector('.actions').insertAdjacentElement('beforebegin', ans);
     }
+    $('soloStart')?.remove();
     ov.classList.remove('open');
   }
   function initWork(id) {
@@ -1625,6 +1635,7 @@
     const start = Date.now();
     $('ans-' + id).hidden = false;
     $('start-' + id).disabled = true;
+    if ($('soloStart')) $('soloStart').disabled = true;
     const iv = setInterval(() => tickExam(id), 250);
     RUNNING[id] = { start, limit, iv };
     tickExam(id);
@@ -1664,6 +1675,12 @@
     (HISTORY[id] ||= []).push(row);
     showHistory(id);
     showSignal(id, row);
+    if ($('soloStart')) $('soloStart').disabled = false;
+    // 응시 창이 열려 있으면 제출 결과를 팝업으로 보여 줍니다.
+    const ov = $('solo');
+    if (ov && ov.classList.contains('open') && ov.dataset.id === id) {
+      showPopup(`답안 제출 완료 · ${$('sig-' + id)?.textContent || ''}`);
+    }
     $('ans-' + id).hidden = true;
     const input = $('ansin-' + id);
     if (input) input.value = '';
