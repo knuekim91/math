@@ -23,7 +23,8 @@
   nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
   .subj-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .subj-tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; color: var(--muted); cursor: default; }
-  .subj-tabs button.on { background: var(--main); color: #fff; border-color: var(--main); cursor: pointer; }
+  .subj-tabs a { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; color: var(--muted); text-decoration: none; }
+  .subj-tabs a.on { background: var(--main); color: #fff; border-color: var(--main); }
   .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; }
   .toc-ch.soon { color: var(--muted); }
   .toc-sec a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13.5px; }
@@ -67,20 +68,14 @@
 </head>
 <body>
 <header>
-  <h1>개념 · 공통수학2</h1>
+  <h1 id="pageTitle">개념</h1>
   <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
   <a class="no-print" href="index.html">문항 풀이로 돌아가기</a>
 </header>
 
 <div class="wrap">
   <nav class="toc no-print" id="toc">
-    <div class="subj-tabs">
-      <button class="on">공통수학2</button>
-      <button disabled>공통수학1</button>
-      <button disabled>대수</button>
-      <button disabled>미적분</button>
-      <button disabled>확률과통계</button>
-    </div>
+    <div class="subj-tabs" id="subjTabs"></div>
     <div id="tocBody"><div class="muted">목차 불러오는 중…</div></div>
   </nav>
 
@@ -88,11 +83,25 @@
 </div>
 
 <script>
-  const CHAPTERS = [
-    { file: 'concept/gong2/ch1.json', no: 1, title: '도형의 방정식', ready: true },
-    { no: 2, title: '집합과 명제', ready: false },
-    { no: 3, title: '함수와 그래프', ready: false },
+  // 과목별 단원 목록. file 이 있는 단원만 내용을 보여 주고, 나머지는 "준비 중"으로 표시합니다.
+  const SUBJECTS = [
+    { key: '공통수학1', label: '공통수학1' },
+    { key: '공통수학2', label: '공통수학2' },
+    { key: '대수', label: '대수' },
+    { key: '미적분1', label: '미적분1' },
+    { key: '미적분2', label: '미적분2' },
+    { key: '확률과통계', label: '확률과통계' },
   ];
+  const COURSE = {
+    '공통수학2': [
+      { file: 'concept/gong2/ch1.json', no: 1, title: '도형의 방정식' },
+      { no: 2, title: '집합과 명제' },
+      { no: 3, title: '함수와 그래프' },
+    ],
+  };
+  const subjectKey = new URLSearchParams(location.search).get('subject') || '공통수학2';
+  const CHAPTERS = COURSE[subjectKey] || [];
+  const subjectLabel = (SUBJECTS.find(s => s.key === subjectKey) || { label: subjectKey }).label;
   const EXAM_LABEL = { 'EXAM-2G-03-05': ['전국연합 2026년 3월 (2학년)', 5, '②'], 'EXAM-2G-03-23': ['전국연합 2026년 3월 (2학년)', 23, '4'], 'EXAM-2G-03-25': ['전국연합 2026년 3월 (2학년)', 25, '3'] };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -104,7 +113,7 @@
         <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
         ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
       </div>`).join('');
-    const others = CHAPTERS.filter(c => !c.ready).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
+    const others = CHAPTERS.filter(c => !c.file && c.no !== data.chapter.no).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
     document.getElementById('tocBody').innerHTML = `
       <div class="toc-ch">${data.chapter.no}. ${esc(data.chapter.title)}</div>${secs}${others}`;
   }
@@ -154,8 +163,21 @@
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
   }
 
+  function renderSubjectTabs() {
+    document.getElementById('subjTabs').innerHTML = SUBJECTS.map(s =>
+      `<a href="개념.html?subject=${encodeURIComponent(s.key)}" class="${s.key === subjectKey ? 'on' : ''}">${esc(s.label)}</a>`).join('');
+  }
+
   async function init() {
-    const ready = CHAPTERS.find(c => c.ready);
+    document.title = `개념 | ${subjectLabel} | 데프니의 수능 수학 탐구`;
+    document.getElementById('pageTitle').textContent = `개념 · ${subjectLabel}`;
+    renderSubjectTabs();
+    const ready = CHAPTERS.find(c => c.file);
+    if (!ready) {
+      document.getElementById('tocBody').innerHTML = '<div class="muted">단원 목록을 준비 중입니다.</div>';
+      document.getElementById('content').innerHTML = `<div class="placeholder">${esc(subjectLabel)} 개념은 준비 중입니다.</div>`;
+      return;
+    }
     const res = await fetch(ready.file).catch(() => null);
     if (!res || !res.ok) {
       document.getElementById('content').innerHTML = '<div class="placeholder">개념 내용을 불러오지 못했습니다.</div>';

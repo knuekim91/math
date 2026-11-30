@@ -306,7 +306,8 @@
         <button class="side-btn subj-btn" data-subject="공통수학1">공수1</button>
         <button class="side-btn subj-btn" data-subject="공통수학2">공수2</button>
         <button class="side-btn subj-btn" data-subject="대수">대수</button>
-        <button class="side-btn subj-btn" data-subject="미적분">미적분</button>
+        <button class="side-btn subj-btn" data-subject="미적분1">미적분1</button>
+        <button class="side-btn subj-btn" data-subject="미적분2">미적분2</button>
         <button class="side-btn subj-btn" data-subject="확률과통계">확통</button>
       </div>
       <div class="side-row">
@@ -1006,16 +1007,10 @@
     document.querySelectorAll('.subj-btn, .grade-btn, .progress-btn').forEach(b => b.classList.toggle('active', b === btn));
   }
 
+  // 개념 버튼: 과목별 개념 페이지(개념.html)로 이동합니다.
   document.querySelectorAll('.subj-btn').forEach(btn => {
     btn.onclick = () => {
-      setSelected(btn);
-      const side = $('side');
-      side.classList.remove('view-exam');
-      side.classList.add('view-concept');
-      $('qFab').hidden = true;
-      closeQSheet();
-      $('items').innerHTML = '';
-      showSubject(btn.dataset.subject);
+      window.location.href = '개념.html?subject=' + encodeURIComponent(btn.dataset.subject);
     };
   });
   document.querySelectorAll('.grade-btn').forEach(btn => {
@@ -1767,7 +1762,6 @@
     db.auth.signOut();
   }
 
-  loadConcepts();
 </script>
 </body>
 </html>
