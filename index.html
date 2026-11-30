@@ -188,6 +188,10 @@
   .prog-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 6px; border-radius: 8px; font-size: 12px; font-weight: bold; border: 1px solid #d1d5db; background: #f3f4f6; color: #6b7280; }
   .prog-chip.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
   .prog-chip.ng { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .access-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .access-table th, .access-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  .access-table th:first-child, .access-table td:first-child { text-align: left; }
+  .access-table tr.today td { background: var(--main-light); font-weight: bold; }
   .popup-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
   .popup { background: #fff; border-radius: 14px; padding: 24px 28px; min-width: 240px; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
   .popup-msg { font-size: 17px; font-weight: bold; margin-bottom: 16px; color: var(--main); }
@@ -549,7 +553,7 @@
     window.LAST_LOGGED_IN = loggedIn;
     applyDeleteVisibility();
     $('authBox').innerHTML = user
-      ? `<span class="auth-user">${esc(user.user_metadata?.name || user.email)}</span>${nameEditing || !user.user_metadata?.name
+      ? `${user.app_metadata?.role === 'admin' ? '<button class="auth-btn" onclick="openAccess()">접속현황</button>' : ''}<span class="auth-user">${esc(user.user_metadata?.name || user.email)}</span>${nameEditing || !user.user_metadata?.name
           ? `<input id="authName" placeholder="표시 이름" value="${esc(user.user_metadata?.name || '')}" /><button class="auth-btn" onclick="saveName()">이름 저장</button>`
           : `<button class="auth-btn" onclick="editName()">이름 변경</button>`}<button class="auth-btn" onclick="logout()">로그아웃</button>`
       : `<button class="auth-btn" onclick="openAuth('login')">로그인</button>
@@ -1013,6 +1017,50 @@
       showExam(btn.dataset.grade);
     };
   });
+  // 접속 현황 (관리자 전용): 기간별 방문자, 방문 수, 로그인 수를 표로 보여 줍니다.
+  window.openAccess = async () => {
+    const user = await currentUser();
+    if (!user || user.app_metadata?.role !== 'admin') return showError('관리자만 볼 수 있습니다.');
+    const side = $('side');
+    side.classList.remove('view-exam', 'view-concept');
+    $('qFab').hidden = true;
+    closeQSheet();
+    $('examPanel').textContent = '';
+    $('heading').textContent = '접속 현황';
+    $('sub').textContent = '최근 30일 · 한국 시간 기준';
+    $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
+    const token = await currentToken();
+    const today = new Date();
+    const from = new Date(today); from.setDate(from.getDate() - 29);
+    const ymd = (d) => d.toLocaleDateString('sv-SE');
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/visit_stats_range`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ d_from: ymd(from), d_to: ymd(today) })
+    });
+    if (!res.ok) return $('items').innerHTML = '<div class="empty">접속 현황을 불러오지 못했습니다.</div>';
+    const rows = await res.json();
+    const sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
+    const todayRow = rows.find(r => r.day === ymd(today)) || {};
+    const body = rows.map(r => `
+      <tr class="${r.day === ymd(today) ? 'today' : ''}">
+        <td>${esc(r.day)}</td><td>${r.visitors}</td><td>${r.logged_in_visitors}</td><td>${r.visits}</td><td>${r.logins}</td>
+      </tr>`).join('');
+    $('items').innerHTML = `
+      <div class="prog-summary">
+        <div><span class="muted">오늘 방문자</span><strong>${todayRow.visitors || 0}</strong></div>
+        <div><span class="muted">오늘 로그인 방문자</span><strong>${todayRow.logged_in_visitors || 0}</strong></div>
+        <div><span class="muted">최근 30일 방문 수</span><strong>${sum('visits')}</strong></div>
+        <div><span class="muted">최근 30일 방문자 합계</span><strong>${sum('visitors')}</strong></div>
+      </div>
+      <div class="prog-group">
+        <table class="access-table">
+          <thead><tr><th>날짜</th><th>방문자</th><th>로그인 방문자</th><th>방문 수</th><th>로그인 수</th></tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>`;
+  };
+
   // 내 진도: 로그인한 계정이 푼 문항을 단원/전국연합 회차별로 모아, 풀이 수·정답률·문항별 결과를 보여 줍니다.
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
