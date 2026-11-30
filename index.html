@@ -188,6 +188,8 @@
   .prog-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 28px; padding: 0 6px; border-radius: 8px; font-size: 12px; font-weight: bold; border: 1px solid #d1d5db; background: #f3f4f6; color: #6b7280; }
   .prog-chip.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
   .prog-chip.ng { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+  .acc-tabs { margin-bottom: 14px; }
+  .acc-sort { display: flex; gap: 6px; margin-bottom: 10px; }
   .acc-day { padding: 8px 0; border-bottom: 1px solid var(--line); }
   .acc-day-head { margin-bottom: 6px; font-size: 14px; }
   .acc-users { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1021,7 +1023,15 @@
       showExam(btn.dataset.grade);
     };
   });
-  // 접속 현황 (관리자 전용): 기간별 방문자, 방문 수, 로그인 수를 표로 보여 줍니다.
+  // 접속 현황 (관리자 전용): 탭으로 나눠서 보여 줍니다. 데이터는 한 번 불러와 탭 전환 시 재사용합니다.
+  const ACC = { data: null, tab: 'summary', sort: 'visits', rankSort: 'visits', examSort: 'total' };
+  const ACC_TABS = [
+    ['summary', '요약'],
+    ['daily', '일별 접속'],
+    ['people', '일별 로그인 사용자'],
+    ['rank', '접속 순위'],
+    ['exam', '계정별 풀이'],
+  ];
   window.openAccess = async () => {
     const user = await currentUser();
     if (!user || user.app_metadata?.role !== 'admin') return showError('관리자만 볼 수 있습니다.');
@@ -1031,97 +1041,126 @@
     closeQSheet();
     $('examPanel').textContent = '';
     $('heading').textContent = '접속 현황';
-    $('sub').textContent = '최근 30일 · 한국 시간 기준';
+    $('sub').textContent = '관리자 전용 · 접속 기간은 최근 30일(한국 시간)';
     $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
     const token = await currentToken();
+    const H = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
     const today = new Date();
     const from = new Date(today); from.setDate(from.getDate() - 29);
     const ymd = (d) => d.toLocaleDateString('sv-SE');
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/visit_stats_range`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ d_from: ymd(from), d_to: ymd(today) })
-    });
-    if (!res.ok) return $('items').innerHTML = '<div class="empty">접속 현황을 불러오지 못했습니다.</div>';
-    const rows = await res.json();
-    const sum = (k) => rows.reduce((s, r) => s + (r[k] || 0), 0);
-    const todayRow = rows.find(r => r.day === ymd(today)) || {};
-    const body = rows.map(r => `
-      <tr class="${r.day === ymd(today) ? 'today' : ''}">
-        <td>${esc(r.day)}</td><td>${r.visitors}</td><td>${r.logged_in_visitors}</td><td>${r.visits}</td><td>${r.logins}</td>
-      </tr>`).join('');
-    // 날짜별 로그인 사용자와 기간 순위 (관리자 전용 함수)
-    const detail = await fetch(`${SUPABASE_URL}/rest/v1/rpc/visit_user_stats`, {
-      method: 'POST',
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ d_from: ymd(from), d_to: ymd(today) })
-    }).then(r => r.json()).catch(() => null);
-    ACCESS.days = detail && Array.isArray(detail.days) ? detail.days : [];
-    ACCESS.ranking = detail && Array.isArray(detail.ranking) ? detail.ranking : [];
-    ACCESS.sort = ACCESS.sort || 'visits';
-    const who = (u) => `${esc(u.name || '이름 없음')} <span class="muted">${esc(u.email || '')}</span>`;
-    const dayBlocks = ACCESS.days.filter(d => d.users && d.users.length).map(d => `
-      <div class="acc-day">
-        <div class="acc-day-head"><strong>${esc(d.day)}</strong> <span class="muted">${d.users.length}명 로그인</span></div>
-        <div class="acc-users">${d.users.map(u => `<span class="acc-user">${who(u)} · ${u.visits}회</span>`).join('')}</div>
-      </div>`).join('') || '<div class="muted">최근 30일 동안 로그인한 사용자가 없습니다.</div>';
-    $('items').innerHTML = `
-      <div class="prog-summary">
-        <div><span class="muted">오늘 방문자</span><strong>${todayRow.visitors || 0}</strong></div>
-        <div><span class="muted">오늘 로그인 방문자</span><strong>${todayRow.logged_in_visitors || 0}</strong></div>
-        <div><span class="muted">최근 30일 방문 수</span><strong>${sum('visits')}</strong></div>
-        <div><span class="muted">최근 30일 방문자 합계</span><strong>${sum('visitors')}</strong></div>
-      </div>
-      <div class="prog-group">
-        <div class="prog-head"><strong>날짜별 접속 현황</strong></div>
-        <table class="access-table">
-          <thead><tr><th>날짜</th><th>방문자</th><th>로그인 방문자</th><th>방문 수</th><th>로그인 수</th></tr></thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-      <div class="prog-group">
-        <div class="prog-head"><strong>일별 로그인 사용자</strong></div>
-        ${dayBlocks}
-      </div>
-      <div class="prog-group" id="accRank">
-        <div class="prog-head"><strong>최근 30일 접속 순위</strong>
-          <span>
-            <button class="ghost tool-btn${ACCESS.sort === 'visits' ? ' on' : ''}" onclick="sortAccess('visits')">방문 횟수순</button>
-            <button class="ghost tool-btn${ACCESS.sort === 'days' ? ' on' : ''}" onclick="sortAccess('days')">접속 일수순</button>
-          </span>
-        </div>
-        ${rankTable()}
-      </div>`;
+    const rpc = (name, body) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, { method: 'POST', headers: H, body: JSON.stringify(body) })
+      .then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const [stats, detail, exam] = await Promise.all([
+      rpc('visit_stats_range', { d_from: ymd(from), d_to: ymd(today) }),
+      rpc('visit_user_stats', { d_from: ymd(from), d_to: ymd(today) }),
+      rpc('user_exam_stats', {}),
+    ]);
+    if (!stats) return $('items').innerHTML = '<div class="empty">접속 현황을 불러오지 못했습니다.</div>';
+    ACC.data = {
+      today: ymd(today),
+      stats,
+      days: detail && Array.isArray(detail.days) ? detail.days : [],
+      ranking: detail && Array.isArray(detail.ranking) ? detail.ranking : [],
+      exam: Array.isArray(exam) ? exam : [],
+    };
+    renderAccess();
   };
 
-  // 접속 순위 정렬: 방문 횟수 또는 접속 일수 기준(같으면 최근 접속 순)
-  const ACCESS = { days: [], ranking: [], sort: 'visits' };
-  function rankTable() {
-    const list = [...ACCESS.ranking].sort((a, b) =>
-      (ACCESS.sort === 'days'
-        ? (b.days - a.days) || (b.visits - a.visits)
-        : (b.visits - a.visits) || (b.days - a.days)) ||
+  function renderAccess() {
+    const tabs = `<div class="exam-chips acc-tabs">${ACC_TABS.map(([k, l]) =>
+      `<button class="exam-chip${ACC.tab === k ? ' on' : ''}" onclick="setAccTab('${k}')">${l}</button>`).join('')}</div>`;
+    $('items').innerHTML = tabs + `<div id="accBody"></div>`;
+    const body = $('accBody');
+    const fns = { summary: accSummary, daily: accDaily, people: accPeople, rank: accRank, exam: accExam };
+    body.innerHTML = fns[ACC.tab]();
+  }
+  window.setAccTab = (k) => { ACC.tab = k; renderAccess(); };
+  window.setAccSort = (kind, mode) => { ACC[kind] = mode; renderAccess(); };
+  const who = (u) => `${esc(u.name || '이름 없음')} <span class="muted">${esc(u.email || '')}</span>`;
+  const sortBtns = (kind, opts) => `<div class="acc-sort">${opts.map(([m, l]) =>
+    `<button class="ghost tool-btn${ACC[kind] === m ? ' on' : ''}" onclick="setAccSort('${kind}','${m}')">${l}</button>`).join('')}</div>`;
+
+  function accSummary() {
+    const { today, stats } = ACC.data;
+    const t = stats.find(r => r.day === today) || {};
+    const sum = (k) => stats.reduce((s, r) => s + (r[k] || 0), 0);
+    return `
+      <div class="prog-summary">
+        <div><span class="muted">오늘 방문자</span><strong>${t.visitors || 0}</strong></div>
+        <div><span class="muted">오늘 로그인 방문자</span><strong>${t.logged_in_visitors || 0}</strong></div>
+        <div><span class="muted">30일 방문 수</span><strong>${sum('visits')}</strong></div>
+        <div><span class="muted">30일 방문자 합계</span><strong>${sum('visitors')}</strong></div>
+      </div>`;
+  }
+
+  function accDaily() {
+    const { today, stats } = ACC.data;
+    const rows = stats.map(r => `
+      <tr class="${r.day === today ? 'today' : ''}">
+        <td>${esc(r.day)}</td><td>${r.visitors}</td><td>${r.logged_in_visitors}</td><td>${r.visits}</td><td>${r.logins}</td>
+      </tr>`).join('');
+    return `
+      <div class="prog-group">
+        <table class="access-table">
+          <thead><tr><th>날짜</th><th>방문자</th><th>로그인 방문자</th><th>방문 수</th><th>로그인 수</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function accPeople() {
+    const days = ACC.data.days.filter(d => d.users && d.users.length);
+    if (!days.length) return '<div class="muted">최근 30일 동안 로그인한 사용자가 없습니다.</div>';
+    return days.map(d => `
+      <div class="prog-group">
+        <div class="prog-head"><strong>${esc(d.day)}</strong> <span class="muted">${d.users.length}명</span></div>
+        <div class="acc-users">${d.users.map(u => `<span class="acc-user">${who(u)} · ${u.visits}회</span>`).join('')}</div>
+      </div>`).join('');
+  }
+
+  function accRank() {
+    const list = [...ACC.data.ranking].sort((a, b) =>
+      (ACC.rankSort === 'days' ? (b.days - a.days) || (b.visits - a.visits) : (b.visits - a.visits) || (b.days - a.days)) ||
       String(b.last_visit).localeCompare(String(a.last_visit)));
     if (!list.length) return '<div class="muted">최근 30일 로그인 접속 기록이 없습니다.</div>';
     return `
-      <table class="access-table">
-        <thead><tr><th>순위</th><th>이름</th><th>이메일</th><th>접속 일수</th><th>방문 횟수</th><th>마지막 접속</th></tr></thead>
-        <tbody>${list.map((u, i) => `
-          <tr>
-            <td>${i + 1}</td><td>${esc(u.name || '이름 없음')}</td><td>${esc(u.email || '')}</td>
-            <td>${u.days}</td><td>${u.visits}</td><td>${esc(String(u.last_visit).replace('T', ' ').slice(0, 16))}</td>
-          </tr>`).join('')}</tbody>
-      </table>`;
+      <div class="prog-group">
+        ${sortBtns('rankSort', [['visits', '방문 횟수순'], ['days', '접속 일수순']])}
+        <table class="access-table">
+          <thead><tr><th>순위</th><th>이름</th><th>이메일</th><th>접속 일수</th><th>방문 횟수</th><th>마지막 접속</th></tr></thead>
+          <tbody>${list.map((u, i) => `
+            <tr><td>${i + 1}</td><td>${esc(u.name || '이름 없음')}</td><td>${esc(u.email || '')}</td>
+              <td>${u.days}</td><td>${u.visits}</td><td>${esc(String(u.last_visit).replace('T', ' ').slice(0, 16))}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
   }
-  window.sortAccess = (mode) => {
-    ACCESS.sort = mode;
-    const box = $('accRank');
-    if (!box) return;
-    box.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('on', b.textContent.includes(mode === 'days' ? '일수' : '횟수')));
-    box.querySelector('table, div.muted')?.remove();
-    box.insertAdjacentHTML('beforeend', rankTable());
-  };
 
+  // 계정별 풀이: 고1/고2/고3 전국연합 문항을 몇 개 풀었는지(정답 수 포함), 전체 기간 기준
+  function accExam() {
+    const list = ACC.data.exam.map(r => ({
+      ...r,
+      solved: (r.g1_solved || 0) + (r.g2_solved || 0) + (r.g3_solved || 0),
+      correct: (r.g1_correct || 0) + (r.g2_correct || 0) + (r.g3_correct || 0),
+    })).sort((a, b) => ACC.examSort === 'name'
+      ? String(a.name || '').localeCompare(String(b.name || ''))
+      : (b.solved - a.solved) || (b.correct - a.correct));
+    if (!list.length) return '<div class="muted">전국연합 문항 풀이 기록이 없습니다.</div>';
+    const cell = (s, c) => `${s || 0}<span class="muted"> / 정답 ${c || 0}</span>`;
+    return `
+      <div class="prog-group">
+        ${sortBtns('examSort', [['total', '전체 풀이순'], ['name', '이름순']])}
+        <table class="access-table">
+          <thead><tr><th>이름</th><th>이메일</th><th>고1 풀이</th><th>고2 풀이</th><th>고3 풀이</th><th>합계</th></tr></thead>
+          <tbody>${list.map(r => `
+            <tr><td>${esc(r.name || '이름 없음')}</td><td>${esc(r.email || '')}</td>
+              <td>${cell(r.g1_solved, r.g1_correct)}</td><td>${cell(r.g2_solved, r.g2_correct)}</td>
+              <td>${cell(r.g3_solved, r.g3_correct)}</td><td><strong>${r.solved}</strong></td></tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="muted" style="margin-top:8px">풀이 = 서로 다른 문항 수. 고1/고2/고3은 문항 번호 체계(EXAM-1G/2G/3G) 기준입니다.</div>
+      </div>`;
+  }
   // 내 진도: 로그인한 계정이 푼 문항을 단원/전국연합 회차별로 모아, 풀이 수·정답률·문항별 결과를 보여 줍니다.
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
