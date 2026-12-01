@@ -334,6 +334,29 @@
     .hero .fx1, .hero .fx2 { position: relative; top: auto; left: auto; right: auto; font-size: 13px; width: 100%; text-align: center; }
     .hero .fx1 { order: -2; } .hero .fx2 { order: -1; }
   }
+
+  /* 계단 메뉴: 1층(NCS)부터 위로 올라가는 계단, 아래쪽에 공식 */
+  .stairs-hero { background: linear-gradient(160deg, #0f2a52 0%, #1e3f8a 60%, #4c1d95 100%); border-radius: 18px; padding: clamp(18px, 3vw, 32px) clamp(14px, 3vw, 32px) 20px; box-shadow: 0 10px 30px rgba(15,42,82,.18); overflow: hidden; position: relative; }
+  .stair-wrap { display: flex; align-items: flex-end; justify-content: center; height: clamp(200px, 30vw, 300px); gap: 0; }
+  .step { position: relative; flex: 1 1 0; max-width: 200px; display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; color: #fff; font-weight: 800; font-size: clamp(13px, 1.8vw, 20px); border-radius: 10px 10px 0 0;
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 6px 0 14px rgba(0,0,0,.18); }
+  .step::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: rgba(0,0,0,.25); filter: blur(3px); border-radius: 0 0 8px 8px; }
+  .step span { white-space: nowrap; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .step.s1 { height: 22%; background: linear-gradient(180deg, #22c55e, #15803d); }
+  .step.s2 { height: 42%; background: linear-gradient(180deg, #f08a24, #b45309); }
+  .step.s3 { height: 62%; background: linear-gradient(180deg, #a855f7, #6d28d9); }
+  .step.s4 { height: 82%; background: linear-gradient(180deg, #e879f9, #a21caf); }
+  .step.s5 { height: 100%; background: linear-gradient(180deg, #60a5fa, #1e40af); }
+  .stair-formulas { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-family: Georgia, "Times New Roman", serif; font-style: italic; color: rgba(255,255,255,.7); font-size: clamp(13px, 1.5vw, 17px); }
+  .stair-formulas span { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .stair-wrap { height: 230px; }
+    .step { font-size: 12px; padding-top: 8px; }
+    .step span { writing-mode: vertical-rl; }
+    .step.s1 { height: 22%; } .step.s5 { height: 100%; }
+    .stair-formulas span:nth-child(n+4) { display: none; }
+    .stair-formulas { gap: 6px 14px; font-size: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -393,22 +416,23 @@
   <main>
     <div id="error"></div>
     <h2 class="heading hero-wrap" id="heading">
-    <div class="hero" aria-label="과목 선택">
-      <span class="fx fx1">σ(z) = 1 / (1 + e⁻ᶻ)</span>
-      <span class="fx fx2">e<sup>iπ</sup> + 1 = 0</span>
-      <span class="fx fx3">xⁿ + yⁿ = zⁿ (n &gt; 2)</span>
-      <span class="fx fx4">∫ₐᵇ f′(x) dx = f(b) − f(a)</span>
-      <span class="fx fx5">a² + b² = c²</span>
-      <span class="fx fx6">θ ← θ − α∇J(θ)</span>
-      <span class="fx fx7">P(A|B) = P(B|A)P(A) / P(B)</span>
-      <span class="fx fx8">lim<sub>x→0</sub> sin x / x = 1</span>
-      <span class="fx subj s1">공통수학1</span>
-      <span class="fx subj s2">대수</span>
-      <span class="fx subj s3">공통수학2</span>
-      <span class="fx subj s4">기하</span>
-      <span class="fx subj s5">미적분1</span>
-      <span class="fx subj s6">미적분2</span>
-      <span class="fx subj s7">NCS</span>
+    <div class="stairs-hero" aria-label="교과 계단">
+      <div class="stair-wrap">
+        <div class="step s1"><span>NCS</span></div>
+        <div class="step s2"><span>공통수학</span></div>
+        <div class="step s3"><span>대수</span></div>
+        <div class="step s4"><span>미적분</span></div>
+        <div class="step s5"><span>기하</span></div>
+      </div>
+      <div class="stair-formulas">
+        <span>e<sup>iπ</sup> + 1 = 0</span>
+        <span>a² + b² = c²</span>
+        <span>∫ₐᵇ f′(x) dx = f(b) − f(a)</span>
+        <span>lim<sub>x→0</sub> sin x / x = 1</span>
+        <span>xⁿ + yⁿ = zⁿ (n &gt; 2)</span>
+        <span>σ(z) = 1 / (1 + e⁻ᶻ)</span>
+        <span>θ ← θ − α∇J(θ)</span>
+      </div>
     </div>
   </h2>
     <div class="sub" id="sub"></div>
