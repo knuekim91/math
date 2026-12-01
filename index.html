@@ -325,6 +325,15 @@
     .hero .subj.s5 { top: 70%; left: 14%; } .hero .subj.s6 { top: 64%; right: 8%; }
     .hero .subj.s7 { top: 24%; right: 6%; }
   }
+
+  /* 모바일: 과목명과 공식을 상자 안에서 흐르듯 배치 (겹침 방지) */
+  @media (max-width: 760px) {
+    .hero { min-height: 300px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px 16px; padding: 20px 16px; }
+    .hero .subj { position: relative; top: auto !important; left: auto !important; right: auto !important; font-size: 19px; }
+    .hero .subj.s2, .hero .subj.s7 { font-size: 21px; }
+    .hero .fx1, .hero .fx2 { position: relative; top: auto; left: auto; right: auto; font-size: 13px; width: 100%; text-align: center; }
+    .hero .fx1 { order: -2; } .hero .fx2 { order: -1; }
+  }
 </style>
 </head>
 <body>
