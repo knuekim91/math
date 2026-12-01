@@ -662,10 +662,12 @@
     return `<span class="badge ${d || 'none'}">${d ? d : '난이도 미정'}</span>`;
   }
 
-  function levelBadge(lv) {
+  // 난이도 배지. 관리자가 입력한 값이 있으면 그 값을 쓰고, 없으면 별점 평균(3명 이상)으로 채웁니다.
+  function levelBadge(lv, id) {
+    const idAttr = id ? ` data-lvb="${id}"` : '';
     return lv
-      ? `<span class="badge lv">★${lv} ${LEVELS[lv]}</span>`
-      : '<span class="badge none">난이도 미정</span>';
+      ? `<span class="badge lv"${idAttr}>★${lv} ${LEVELS[lv]}</span>`
+      : `<span class="badge none"${idAttr}>난이도 미정</span>`;
   }
 
   // 내가 준 난이도 별점: 3번째를 누르면 1~3번이 모두 채워집니다.
@@ -690,6 +692,14 @@
     }).then(r => r.json()).catch(() => []);
     const el = $('avg-' + id);
     if (el && r[0]) el.textContent = `평균 ${r[0].avg_stars} (${r[0].rating_count}명)`;
+    // 관리자 난이도가 없고 3명 이상 평가했으면, 별점 평균을 반올림해 난이도 배지에 반영합니다.
+    const item = ITEMS[id];
+    const badgeEl = document.querySelector(`[data-lvb="${id}"]`);
+    if (r[0] && r[0].rating_count >= 3 && badgeEl && !(item && item.difficulty_level)) {
+      const lv = Math.min(5, Math.max(1, Math.round(Number(r[0].avg_stars))));
+      badgeEl.className = 'badge lv';
+      badgeEl.textContent = `★${lv} ${LEVELS[lv]} (별점)`;
+    }
   }
 
   // 로그인 (이메일 링크 방식)
@@ -1119,7 +1129,7 @@
     return `
       <div class="card">
         <button class="wrong-btn" onclick="wrong('${it.id}')">틀림</button>
-        <div class="card-head">${levelBadge(it.difficulty_level)}<span class="card-title">${esc(title)}</span></div>
+        <div class="card-head">${levelBadge(it.difficulty_level, it.id)}<span class="card-title">${esc(title)}</span></div>
         ${body}
         ${actions}
         ${answerBlock}
@@ -1956,7 +1966,7 @@
         <div class="card-head">
           <span class="card-title">${it.number}번</span>
           <span class="muted">${esc(pts)}</span>
-          ${levelBadge(it.difficulty_level)}
+          ${levelBadge(it.difficulty_level, it.id)}
           <span class="rate-badge" id="cr-${it.id}"></span>
         </div>
         <img class="exam-img" loading="lazy" src="${esc(it.image_url)}" alt="${it.number}번 문항" />
