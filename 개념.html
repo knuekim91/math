@@ -40,6 +40,8 @@
   .sub-card h3 .no { color: var(--accent); margin-right: 6px; }
   .label { font-size: 12px; font-weight: bold; color: var(--muted); margin: 12px 0 4px; letter-spacing: 0.02em; }
   ul.core { margin: 0; padding-left: 18px; line-height: 1.7; }
+  .tag-adv { display: inline-block; font-size: 12px; font-weight: bold; color: #fff; background: #7c3aed; border-radius: 6px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .toc-sec .tag-adv { font-size: 11px; padding: 1px 6px; margin-left: 4px; }
   .fig { margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
   .fig-cap { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; }
   .formula { background: var(--main-light); border-left: 4px solid var(--main); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
@@ -113,7 +115,7 @@
     const secs = data.chapter.sections.map(sec => `
       <div class="toc-sec">
         <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
-        ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
+        ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}${s.tag ? ` <span class="tag-adv">${esc(s.tag)}</span>` : ''}</a>`).join('')}
       </div>`).join('');
     const others = CHAPTERS.filter(c => !c.file && c.no !== data.chapter.no).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
     document.getElementById('tocBody').innerHTML = `
@@ -248,7 +250,7 @@
           return e ? `<div class="exam-link">· ${esc(e[0])} ${e[1]}번 (정답 ${esc(e[2])})</div>` : '';
         }).join('')}`
       : '';
-    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}</h3>${core}${fig}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
+    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}${s.tag ? ` <span class="tag-adv">${esc(s.tag)}</span>` : ''}</h3>${core}${fig}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
   }
 
   function renderChapter(data) {
