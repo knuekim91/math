@@ -375,6 +375,19 @@
   .hh-features small { display: block; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.65); margin-top: 3px; }
   @media (max-width: 900px) { .hh-cards { grid-template-columns: 1fr 1fr; } .hh-cards .hh-card:last-child { grid-column: 1 / -1; } .hh-features { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .hh-cards { grid-template-columns: 1fr; } .hh-card-f { font-size: 18px; } .hh-features { grid-template-columns: 1fr 1fr; gap: 10px; } .hh-features span { font-size: 13px; } }
+
+  /* 과목 버튼: 배경의 네온 느낌에 맞춘 유리 질감 버튼 */
+  .hh-subjects { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 26px 0 0; }
+  .hh-subj { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 78px; border-radius: 16px; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg, rgba(20,60,110,.55), rgba(8,28,60,.7)); border: 1.5px solid rgba(34,211,238,.55); color: #e0f7ff;
+    box-shadow: 0 0 18px rgba(34,211,238,.18), inset 0 1px 0 rgba(255,255,255,.12); transition: transform .15s, box-shadow .15s; }
+  .hh-subj:hover { transform: translateY(-3px); box-shadow: 0 0 26px rgba(34,211,238,.4), inset 0 1px 0 rgba(255,255,255,.16); }
+  .hh-subj .hs-ic { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 24px; color: #67e8f9; }
+  .hh-subj .hs-tx { font-size: clamp(16px, 1.9vw, 22px); font-weight: 800; color: #fff; }
+  .hh-subj.s-ncs { border-color: rgba(74,222,128,.7); box-shadow: 0 0 18px rgba(74,222,128,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+  .hh-subj.s-ncs .hs-ic { color: #86efac; }
+  @media (max-width: 900px) { .hh-subjects { grid-template-columns: repeat(3, 1fr); } .hh-subj:last-child:nth-child(3n+2) { grid-column: 2; } }
+  @media (max-width: 560px) { .hh-subjects { grid-template-columns: 1fr 1fr; gap: 10px; } .hh-subj { min-height: 62px; } .hh-subj:last-child { grid-column: 1 / -1; } .hh-subj:last-child:nth-child(3n+2) { grid-column: auto; } }
 </style>
 </head>
 <body>
@@ -445,14 +458,12 @@
         <div class="hh-card"><div class="hh-card-t">오일러 공식</div><div class="hh-card-f">e<sup>iπ</sup> + 1 = 0</div></div>
         <div class="hh-card"><div class="hh-card-t">미적분의 기본정리</div><div class="hh-card-f">∫ₐᵇ f′(x) dx = f(b) − f(a)</div></div>
       </div>
-      <div class="stairs-hero" aria-label="교과 계단">
-        <div class="stair-wrap">
-          <div class="step s1"><span>NCS</span></div>
-          <div class="step s2"><span>공통수학</span></div>
-          <div class="step s3"><span>대수</span></div>
-          <div class="step s4"><span>미적분</span></div>
-          <div class="step s5"><span>기하</span></div>
-        </div>
+      <div class="hh-subjects" aria-label="교과 선택">
+        <button class="hh-subj s-ncs" onclick="heroGo('NCS')"><span class="hs-ic">✓</span><span class="hs-tx">NCS 수리</span></button>
+        <button class="hh-subj s-com" onclick="heroGo('공통수학2')"><span class="hs-ic">≡</span><span class="hs-tx">공통수학</span></button>
+        <button class="hh-subj s-alg" onclick="heroGo('대수')"><span class="hs-ic">x²</span><span class="hs-tx">대수</span></button>
+        <button class="hh-subj s-cal" onclick="heroGo('미적분1')"><span class="hs-ic">∫</span><span class="hs-tx">미적분</span></button>
+        <button class="hh-subj s-geo" onclick="heroGo('기하')"><span class="hs-ic">△</span><span class="hs-tx">기하</span></button>
       </div>
       <div class="hh-features">
         <span>체계적인 커리큘럼<small>개념 → 유형 → 실전</small></span>
