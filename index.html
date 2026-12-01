@@ -437,6 +437,7 @@
         <button class="side-btn subj-btn" data-subject="미적분1">미적분1</button>
         <button class="side-btn subj-btn" data-subject="미적분2">미적분2</button>
         <button class="side-btn subj-btn" data-subject="확률과통계">확통</button>
+        <button class="side-btn subj-btn" data-subject="기하">기하</button>
       </div>
       <div class="side-row">
         <span class="row-label">전국연합</span>
@@ -473,6 +474,7 @@
         <button class="hh-subj s-alg" onclick="heroGo('대수')"><span class="hs-ic">x²</span><span class="hs-tx">대수</span></button>
         <button class="hh-subj s-cal" onclick="heroGo('미적분1')"><span class="hs-ic">∫</span><span class="hs-tx">미적분1</span></button>
         <button class="hh-subj s-cal" onclick="heroGo('미적분2')"><span class="hs-ic">∫</span><span class="hs-tx">미적분2</span></button>
+        <button class="hh-subj s-cal" onclick="heroGo('확률과통계')"><span class="hs-ic">σ</span><span class="hs-tx">확률과통계</span></button>
         <button class="hh-subj s-geo" onclick="heroGo('기하')"><span class="hs-ic">△</span><span class="hs-tx">기하</span></button>
         <button class="hh-subj s-exam" onclick="heroGo('전국연합')"><span class="hs-ic">★</span><span class="hs-tx">전국연합</span></button>
         <button class="hh-subj s-ai" onclick="heroGo('인공지능수학')"><span class="hs-ic">AI</span><span class="hs-tx">인공지능수학</span></button>
@@ -1627,7 +1629,7 @@
   window.heroGo = (name) => {
     if (name === '전국연합') { const g = document.querySelector('.grade-btn[data-grade="고1"]'); if (g) g.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (name === 'NCS') return (window.location.href = 'ncs.html');
-    if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
+    if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2', '확률과통계', '기하'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
     showError(name + ' 개념은 준비 중입니다.');
   };
   $('side').classList.add('view-concept');
