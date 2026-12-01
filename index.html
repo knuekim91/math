@@ -279,7 +279,36 @@
   .user-prog { width: 100%; border-collapse: collapse; font-size: 14px; }
   .user-prog th, .user-prog td { border-bottom: 1px solid #e5e7eb; padding: 8px 6px; text-align: center; }
   .user-prog thead th { background: #f3f4f6; }
-  .hero-img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,42,82,.18); }
+  .hero-img-unused { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,42,82,.18); }
+
+  /* 기본 화면 과목 선택판: 화면 크기에 따라 여백과 배치가 함께 바뀝니다. */
+  .hero-wrap { margin: 0 0 12px; padding: 0; font-size: inherit; line-height: 1.4; }
+  .hero { position: relative; overflow: hidden; border-radius: 18px; min-height: 260px; padding: clamp(18px, 3vw, 36px);
+    background: linear-gradient(135deg, #0f2a52 0%, #1e3f8a 55%, #4c1d95 100%); box-shadow: 0 10px 30px rgba(15,42,82,.18);
+    display: flex; flex-direction: column; justify-content: center; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(192,38,211,.4), transparent 55%), radial-gradient(circle at 15% 90%, rgba(240,138,36,.3), transparent 50%); pointer-events: none; }
+  .hero .fx { position: absolute; font-family: Georgia, "Times New Roman", serif; font-style: italic; color: rgba(255,255,255,.55); font-size: clamp(12px, 1.3vw, 17px); pointer-events: none; white-space: nowrap; }
+  .hero .fx sup, .hero .fx sub { font-size: 0.7em; }
+  .hero .fx1 { top: 8%; left: 4%; } .hero .fx2 { top: 6%; right: 6%; font-size: clamp(14px, 1.7vw, 22px); }
+  .hero .fx3 { top: 30%; left: 28%; } .hero .fx4 { bottom: 6%; left: 22%; }
+  .hero .fx5 { bottom: 14%; right: 4%; } .hero .fx6 { top: 36%; right: 22%; }
+  .hero .fx7 { top: 58%; left: 4%; } .hero .fx8 { bottom: 4%; right: 26%; }
+  .hero .pills { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: clamp(10px, 1.6vw, 18px); max-width: 880px; }
+  .hero-pill { border: none; cursor: pointer; border-radius: 999px; padding: clamp(12px, 1.6vw, 18px) 12px; font-size: clamp(15px, 1.8vw, 20px); font-weight: 700; font-family: inherit; box-shadow: 0 6px 16px rgba(0,0,0,.25); transition: transform .15s ease; }
+  .hero-pill:hover { transform: translateY(-2px); }
+  .p-white { background: #fff; color: #1e3f8a; } .p-orange { background: #f08a24; color: #fff; }
+  .p-purple { background: #6d28d9; color: #fff; } .p-magenta { background: #c026d3; color: #fff; }
+  .p-green { background: #22c55e; color: #fff; }
+  @media (max-width: 1100px) { .hero .fx3 { left: 4%; top: 42%; } .hero .fx6 { right: 4%; top: 46%; } }
+  @media (max-width: 760px) {
+    .hero { min-height: 0; border-radius: 14px; }
+    .hero .fx { display: none; }
+    .hero .fx1, .hero .fx2 { display: block; top: 10px; }
+    .hero .fx1 { left: 14px; } .hero .fx2 { right: 14px; }
+    .hero .pills { grid-template-columns: repeat(2, 1fr); }
+    .hero-pill { padding: 14px 10px; }
+  }
+  @media (max-width: 420px) { .hero .pills { grid-template-columns: 1fr 1fr; gap: 10px; } }
 </style>
 </head>
 <body>
@@ -338,7 +367,27 @@
   </aside>
   <main>
     <div id="error"></div>
-    <h2 class="heading" id="heading"><img class="hero-img" src="images/home-hero.svg" alt="공통수학1·공통수학2·대수·기하·미적분1·미적분2·NCS" /></h2>
+    <h2 class="heading hero-wrap" id="heading">
+    <div class="hero" aria-label="과목 선택">
+      <span class="fx fx1">σ(z) = 1 / (1 + e⁻ᶻ)</span>
+      <span class="fx fx2">e<sup>iπ</sup> + 1 = 0</span>
+      <span class="fx fx3">xⁿ + yⁿ = zⁿ (n &gt; 2)</span>
+      <span class="fx fx4">∫ₐᵇ f′(x) dx = f(b) − f(a)</span>
+      <span class="fx fx5">a² + b² = c²</span>
+      <span class="fx fx6">θ ← θ − α∇J(θ)</span>
+      <span class="fx fx7">P(A|B) = P(B|A)P(A) / P(B)</span>
+      <span class="fx fx8">lim<sub>x→0</sub> sin x / x = 1</span>
+      <div class="pills">
+        <button class="hero-pill p-white" onclick="heroGo('공통수학1')">공통수학1</button>
+        <button class="hero-pill p-orange" onclick="heroGo('공통수학2')">공통수학2</button>
+        <button class="hero-pill p-purple" onclick="heroGo('대수')">대수</button>
+        <button class="hero-pill p-white" onclick="heroGo('기하')">기하</button>
+        <button class="hero-pill p-magenta" onclick="heroGo('미적분1')">미적분1</button>
+        <button class="hero-pill p-white" onclick="heroGo('미적분2')">미적분2</button>
+        <button class="hero-pill p-green" onclick="heroGo('NCS')">NCS</button>
+      </div>
+    </div>
+  </h2>
     <div class="sub" id="sub"></div>
     <div id="items"></div>
   </main>
@@ -1366,6 +1415,13 @@
     return `<h3 class="prog-ncs-title">NCS 실전문제 진도</h3>${blocks.join('')}`;
   }
 
+
+  // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
+  window.heroGo = (name) => {
+    if (name === 'NCS') return (window.location.href = 'ncs.html');
+    if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
+    showError(name + ' 개념은 준비 중입니다.');
+  };
   $('side').classList.add('view-concept');
 
   // 전국연합 문항: DB(items)에서 EXAM-1G(고1) / EXAM-2G(고2) 문항을 읽어 카드로 보여줍니다.
