@@ -38,16 +38,14 @@
   </g>
   <circle cx="1200" cy="110" r="6" fill="#f08a24"/>
 
-  <!-- 수학 기호 -->
-  <g font-family="Georgia, 'Times New Roman', serif" fill="#ffffff" fill-opacity="0.18">
-    <text x="120" y="120" font-size="92" font-style="italic">∫</text>
-    <text x="1300" y="330" font-size="84">Σ</text>
-    <text x="700" y="90" font-size="64">√</text>
-    <text x="520" y="350" font-size="70">π</text>
-    <text x="1440" y="170" font-size="64">Δ</text>
-    <text x="260" y="230" font-size="46">x²+y²=r²</text>
-    <text x="860" y="300" font-size="40">sin θ + cos θ</text>
-    <text x="1100" y="60" font-size="40">log₂ n</text>
+  <!-- 유명한 공식 -->
+  <g font-family="Georgia, 'Times New Roman', serif" fill="#ffffff" fill-opacity="0.55" text-anchor="middle">
+    <text x="1080" y="50" font-size="34" font-style="italic">e<tspan dy="-14" font-size="22">iπ</tspan><tspan dy="14"> + 1 = 0</tspan></text>
+    <text x="690" y="70" font-size="26" font-style="italic">xⁿ + yⁿ = zⁿ  (n &gt; 2 이면 해 없음)</text>
+    <text x="520" y="380" font-size="26" font-style="italic">∫ₐᵇ f′(x) dx = f(b) − f(a)</text>
+    <text x="1420" y="250" font-size="30" font-style="italic">a² + b² = c²</text>
+    <text x="800" y="395" font-size="26" font-style="italic">limₓ→₀ sin x / x = 1</text>
+    <text x="250" y="200" font-size="26" font-style="italic" fill-opacity="0.45">Σ k = n(n+1)/2</text>
   </g>
 
   <!-- 과목 알약 -->
@@ -59,12 +57,5 @@
     <g transform="translate(380 330)"><rect x="-140" y="-36" width="280" height="72" rx="36" fill="#c026d3"/><text y="12" fill="#ffffff">미적분1</text></g>
     <g transform="translate(1000 330)"><rect x="-140" y="-36" width="280" height="72" rx="36" fill="#ffffff"/><text y="12" fill="#1e3f8a">미적분2</text></g>
     <g transform="translate(1440 350)"><rect x="-110" y="-36" width="220" height="72" rx="36" fill="#22c55e"/><text y="12" fill="#ffffff">NCS</text></g>
-  </g>
-
-  <!-- 중앙 타이틀 -->
-  <g font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif" text-anchor="middle">
-    <text x="800" y="205" font-size="64" font-weight="800" fill="#ffffff">개념으로 쌓는 수학 실력</text>
-    <rect x="740" y="232" width="120" height="6" rx="3" fill="#f08a24"/>
-    <text x="800" y="290" font-size="30" font-weight="500" fill="#e9d5ff">과목을 골라 개념부터 차근차근</text>
   </g>
 </svg>
