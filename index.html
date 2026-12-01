@@ -1604,7 +1604,7 @@
       if (!el) return;
       el.classList.add('hh-fade');
       setTimeout(() => {
-        el.innerHTML = '<div class="hh-card-t">' + item.t + '</div><div class="hh-card-f">\(' + item.f + '\)</div>'; typesetHero(el);
+        el.innerHTML = '<div class="hh-card-t">' + item.t + '</div><div class="hh-card-f">\\(' + item.f + '\\)</div>'; typesetHero(el);
         el.classList.remove('hh-fade');
       }, 350);
     };
