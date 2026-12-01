@@ -217,7 +217,7 @@
   function renderTocChapter(data) {
     const secs = data.chapter.sections.map(sec => `
       <div class="toc-sec">
-        <a href="#sec-${sec.no}" onclick="this.parentElement.classList.toggle('closed')"><strong>▾ ${esc(sec.no)} ${esc(sec.title)}</strong></a>
+        <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
         ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
       </div>`).join('');
     return `<div class="toc-ch" onclick="this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>`;
