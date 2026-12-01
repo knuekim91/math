@@ -225,7 +225,8 @@
   .exam-chip { background: #fff; color: var(--main); border: 1px solid var(--main); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: bold; cursor: pointer; }
   .exam-chip:hover { background: var(--main-light); }
   .exam-chip.on { background: var(--main); color: #fff; }
-  .exam-grades { display: flex; gap: 8px; margin: 4px 0 10px; }
+  .exam-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .exam-grades { display: flex; gap: 8px; }
   .exam-grade { background: #fff; color: var(--main); border: 2px solid var(--main); border-radius: 10px; padding: 7px 18px; font-size: 15px; font-weight: bold; cursor: pointer; }
   .exam-grade.on { background: var(--main); color: #fff; }
   .my-ans { margin: 12px 0 10px; }
@@ -1640,7 +1641,10 @@
   // 전국연합 문항: DB(items)에서 EXAM-1G(고1) / EXAM-2G(고2) 문항을 읽어 카드로 보여줍니다.
   const EXAM_PREFIX = { '고1': 'EXAM-1G-%', '고2': 'EXAM-2G-%', '고3': 'EXAM-3G-%' };
   async function showExam(grade) {
-    $('heading').textContent = `전국연합 ${grade}`;
+    // 제목 오른쪽에 학년 전환 버튼(고1·고2·고3)을 둡니다. 누르면 그 학년으로 바뀝니다.
+    $('heading').innerHTML = `<div class="exam-head"><span>전국연합 ${grade}</span><span class="exam-grades">${['고1', '고2', '고3'].map(g =>
+      `<button class="exam-grade${g === grade ? ' on' : ''}" data-grade="${g}">${g}</button>`).join('')}</span></div>`;
+    document.querySelectorAll('#heading .exam-grade').forEach(b => b.onclick = () => showExam(b.dataset.grade));
     if (!EXAM_PREFIX[grade]) {
       $('sub').textContent = '';
       $('items').innerHTML = '<div class="empty">준비 중입니다.</div>';
@@ -1685,13 +1689,9 @@
       loadLikes();
       loadCorrectRates();
     };
-    // 학년 전환 버튼: 왼쪽 메뉴를 열지 않고도 고1·고2·고3을 바로 바꿀 수 있습니다.
-    const gradeRow = `<div class="exam-grades">${['고1', '고2', '고3'].map(g =>
-      `<button class="exam-grade${g === grade ? ' on' : ''}" data-grade="${g}">${g}</button>`).join('')}</div>`;
-    $('items').innerHTML = gradeRow + `<div class="exam-chips">${chips.map(c =>
+    $('items').innerHTML = `<div class="exam-chips">${chips.map(c =>
       `<button class="exam-chip" data-key="${esc(c.key)}">${esc(c.label)}</button>`).join('')}</div><div id="examBody"></div>`;
     document.querySelectorAll('.exam-chip').forEach(b => b.onclick = () => render(b.dataset.key));
-    document.querySelectorAll('.exam-grade').forEach(b => b.onclick = () => showExam(b.dataset.grade));
     render('');
   }
 
