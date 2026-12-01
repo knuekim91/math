@@ -363,7 +363,7 @@
   .hh-badge { display: inline-block; font-size: 13px; border: 1px solid rgba(253,224,71,.6); color: #fde68a; border-radius: 999px; padding: 4px 12px; }
   .hh-title { font-size: clamp(26px, 4vw, 44px); font-weight: 800; line-height: 1.25; margin: 14px 0 10px; color: #fff; }
   .hh-sub { margin: 0 0 22px; color: rgba(255,255,255,.78); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.6; }
-  .hh-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
+  .hh-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 26px; }
   .hh-card { background: rgba(255,255,255,.07); border: 1px solid rgba(253,224,71,.35); border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(4px); }
   .hh-card-t { font-size: 13px; color: #fde68a; font-weight: 700; margin-bottom: 8px; }
   .hh-card { transition: opacity .35s ease, transform .35s ease; }
@@ -375,7 +375,7 @@
   .hh-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.15); }
   .hh-features span { font-size: 15px; font-weight: 700; color: #fff; }
   .hh-features small { display: block; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.65); margin-top: 3px; }
-  @media (max-width: 900px) { .hh-cards { grid-template-columns: 1fr 1fr; } .hh-cards .hh-card:last-child { grid-column: 1 / -1; } .hh-features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .hh-cards { grid-template-columns: 1fr 1fr; } .hh-features { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .hh-cards { grid-template-columns: 1fr; } .hh-card-f { font-size: 18px; } .hh-features { grid-template-columns: 1fr 1fr; gap: 10px; } .hh-features span { font-size: 13px; } }
 
   /* 과목 버튼: 배경의 네온 느낌에 맞춘 유리 질감 버튼 */
@@ -461,7 +461,6 @@
       <div class="hh-cards">
         <div class="hh-card" id="hc1"></div>
         <div class="hh-card" id="hc2"></div>
-        <div class="hh-card" id="hc3"></div>
       </div>
       <div class="hh-subjects" aria-label="교과 선택">
         <button class="hh-subj s-ncs" onclick="heroGo('NCS')"><span class="hs-ic">✓</span><span class="hs-tx">NCS 수리</span></button>
@@ -1587,8 +1586,8 @@
   (function rotateHeroFormulas() {
     const pool = HERO_FORMULAS.slice();
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const shown = [pool[0], pool[1], pool[2]];
-    const waiting = pool.slice(3);
+    const shown = [pool[0], pool[1]];
+    const waiting = pool.slice(2);
     const paint = (n, item) => {
       const el = document.getElementById('hc' + n);
       if (!el) return;
@@ -1598,11 +1597,11 @@
         el.classList.remove('hh-fade');
       }, 350);
     };
-    [1, 2, 3].forEach((n, k) => paint(n, shown[k]));
+    [1, 2].forEach((n, k) => paint(n, shown[k]));
     let step = 0;
     setInterval(() => {
       if (!document.getElementById('hc1')) return;
-      const k = step % 3;
+      const k = step % 2;
       step++;
       // 지금 보이는 공식과 겹치지 않는 공식을 대기 목록에서 고릅니다.
       const idx = waiting.findIndex(x => !shown.includes(x));
