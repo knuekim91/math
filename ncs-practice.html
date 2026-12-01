@@ -82,9 +82,10 @@
 <div id="gate"><h2>로그인이 필요합니다</h2><p>NCS 개념과 실전문제는 로그인 후 이용할 수 있습니다.<br>메인 화면에서 로그인한 뒤 다시 들어와 주세요.</p><a href="index.html">메인 화면으로 가기</a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  (async () => {
-    const db = supabase.createClient("https://utqvqickqqosvzgfxisv.supabase.co", "sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_");
-    const { data } = await db.auth.getSession();
+  window.SB = { url: "https://utqvqickqqosvzgfxisv.supabase.co", key: "sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_" };
+  window.db = supabase.createClient(window.SB.url, window.SB.key);
+  window.gateReady = (async () => {
+    const { data } = await window.db.auth.getSession();
     if (data.session) { document.body.classList.remove("locked"); }
     else { document.getElementById("gate").style.display = "flex"; }
   })();
@@ -228,12 +229,27 @@
     st.sel = k;
     renderItem(IDX);
   }
+
+  // 풀이 기록 저장: 로그인한 경우에만 서버(ncs_attempts)에 남깁니다.
+  async function saveAttempt(it, st) {
+    try {
+      const { data } = await window.db.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) return;
+      await fetch(window.SB.url + "/rest/v1/ncs_attempts", {
+        method: "POST",
+        headers: { apikey: window.SB.key, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ chapter: CUR_CH, item_id: it.id, level: it.level, answer: st.sel + 1, is_correct: st.sel === it.answer, time_sec: st.sec })
+      });
+    } catch (e) { /* 저장 실패해도 풀이 화면은 그대로 둡니다 */ }
+  }
   function submitAnswer() {
     const it = CUR.items[IDX];
     const st = STATE[it.id];
     if (st.sel === null) return;
     st.done = true;
     st.running = false;
+    saveAttempt(it, st);
     if (timer) { clearInterval(timer); timer = null; }
     renderItem(IDX);
   }

@@ -269,6 +269,13 @@
     .exam-grid { grid-template-columns: 1fr; }
     .exam-chip { font-size: 12px; padding: 5px 11px; }
   }
+  .prog-wrap { display: block; }
+  .prog-ncs { margin-top: 14px; }
+  .prog-ncs-title { margin: 0 0 8px; font-size: 16px; color: #4c1d95; }
+  @media (min-width: 1100px) {
+    .prog-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+    .prog-ncs { margin-top: 0; position: sticky; top: 12px; background: #fff; border: 1px solid #e4d9f5; border-radius: 12px; padding: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -1196,11 +1203,13 @@
     const token = await currentToken();
     const H = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` };
     const get = (path) => fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: H }).then(r => r.json()).catch(() => null);
-    const [attempts, items, concepts] = await Promise.all([
+    const [attempts, items, concepts, ncsAttempts] = await Promise.all([
       get(`student_attempts?select=item_id,is_correct,timed_out&user_id=eq.${user.id}&order=attempt_no.asc`),
       get(`items?select=id,concept_id,source,number,points&limit=10000`),
       get(`concepts?select=id,subject,unit,name,kind&kind=eq.교과`),
+      get(`ncs_attempts?select=chapter,item_id,level,is_correct,time_sec,created_at&user_id=eq.${user.id}&order=created_at.asc`),
     ]);
+    const ncsRows = Array.isArray(ncsAttempts) ? ncsAttempts : [];
     if (!Array.isArray(attempts) || !Array.isArray(items)) {
       $('items').innerHTML = '<div class="empty">학습 기록을 불러오지 못했습니다.</div>';
       return;
@@ -1268,14 +1277,44 @@
         </div>`;
     });
     const overallRate = solved ? Math.round(right / solved * 100) : 0;
+    const ncsHtml = renderNcsProgress(ncsRows);
     $('items').innerHTML = `
+      <div class="prog-wrap"><div class="prog-main">
       <div class="prog-summary">
         <div><span class="muted">푼 문항</span><strong>${solved} / ${total}</strong></div>
         <div><span class="muted">정답</span><strong>${right}</strong></div>
         <div><span class="muted">정답률</span><strong>${overallRate}%</strong></div>
       </div>
       <div class="prog-legend"><span class="prog-chip ok">정답</span> <span class="prog-chip ng">오답</span> <span class="prog-chip none">미풀이</span></div>
-      ${blocks.join('') || '<div class="empty">아직 풀이 기록이 없습니다.</div>'}`;
+      ${blocks.join('') || '<div class="empty">아직 풀이 기록이 없습니다.</div>'}
+      </div><aside class="prog-ncs">${ncsHtml}</aside></div>`;
+  }
+
+  // NCS 실전문제 진도: 단원별 풀이 현황을 오른쪽 패널에 보여 줍니다.
+  const NCS_PRACTICE_CHAPTERS = [
+    { no: 1, title: '기초연산과 비율', total: 0 },
+    { no: 2, title: '거리·속력·시간', total: 15 },
+    { no: 3, title: '농도', total: 0 },
+  ];
+  function renderNcsProgress(rows) {
+    const latest = {};
+    rows.forEach(r => { latest[r.chapter + '|' + r.item_id] = r; });
+    const blocks = NCS_PRACTICE_CHAPTERS.map(ch => {
+      if (!ch.total) return `<div class="prog-group"><div class="prog-head"><strong>${ch.no}. ${esc(ch.title)}</strong><span class="muted">준비 중</span></div></div>`;
+      const mine = Object.values(latest).filter(r => r.chapter === ch.no);
+      const solved = mine.length;
+      const right = mine.filter(r => r.is_correct).length;
+      const rate = solved ? Math.round(right / solved * 100) : 0;
+      const chips = Array.from({ length: ch.total }, (_, i) => {
+        const id = ch.no + '-' + String(i + 1).padStart(2, '0');
+        const r = latest[ch.no + '|' + id];
+        const cls = !r ? 'none' : r.is_correct ? 'ok' : 'ng';
+        const label = !r ? '미풀이' : r.is_correct ? '정답' : '오답';
+        return `<span class="prog-chip ${cls}" title="${i + 1}번 · ${label}">${i + 1}</span>`;
+      }).join('');
+      return `<div class="prog-group"><div class="prog-head"><strong>${ch.no}. ${esc(ch.title)}</strong><span class="muted">풀이 ${solved}/${ch.total} · 정답률 ${rate}%</span></div><div class="prog-bar"><span style="width:${Math.round(solved / ch.total * 100)}%"></span></div><div class="prog-chips">${chips}</div></div>`;
+    });
+    return `<h3 class="prog-ncs-title">NCS 실전문제 진도</h3>${blocks.join('')}`;
   }
 
   $('side').classList.add('view-concept');
