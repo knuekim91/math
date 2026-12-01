@@ -156,6 +156,7 @@
   const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
   let CUR = null;      // 현재 단원 데이터
+  let DETAIL = {};     // 문항별 풀이 단계
   let CUR_CH = null;   // 현재 단원 번호
   let IDX = 0;         // 현재 문항 인덱스
   // 문항별 상태: attempts(제출 기록), running(응시 시작 시각), sel(고른 보기), iv(타이머)
@@ -173,6 +174,8 @@
     CUR_CH = no;
     const r = await fetch(ch.file).catch(() => null);
     CUR = r && r.ok ? await r.json() : null;
+    const d = await fetch(ch.file.replace('.json', '_detail.json')).then(x => x.ok ? x.json() : {}).catch(() => ({}));
+    DETAIL = d;
     IDX = 0;
     document.getElementById('title').textContent = `NCS 실전문제 · ${ch.no}. ${ch.title}`;
     renderTabs();
@@ -261,16 +264,25 @@
       <div class="actions">
         ${running ? '' : '<button class="btn primary" onclick="startItem()">응시</button>'}
         <button class="btn" onclick="toggleSol()">정답 보기</button>
-        <button class="btn" onclick="saveSolution(${i})">풀이 등록</button>
+        <button class="btn" onclick="toggleDetail()">풀이</button>
         <button class="btn" onclick="openSolo()">태블릿으로 풀기</button>
         ${i > 0 ? '<button class="btn" onclick="renderItem(' + (i - 1) + ')">이전</button>' : ''}
         ${i < CUR.items.length - 1 ? '<button class="btn" onclick="renderItem(' + (i + 1) + ')">다음</button>' : ''}
       </div>
       <div class="sol" id="sol">
         <b>정답: ${CIRCLE[it.answer]}</b><br>해설: ${esc(it.sol)}
+      </div>
+      <div class="sol" id="detail">
+        <b>풀이</b>
+        <ol style="margin:6px 0 0 18px;padding:0;line-height:1.8">${(DETAIL[it.id] || [it.sol]).map(s => '<li>' + esc(s) + '</li>').join('')}</ol>
       </div>`;
     renderList();
     if (st.running) { clearInterval(st.iv); st.iv = setInterval(() => tick(it.id), 250); }
+  }
+
+  function toggleDetail() {
+    const el = document.getElementById('detail');
+    if (el) el.classList.toggle('open');
   }
 
   function toggleSol() {
