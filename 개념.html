@@ -30,6 +30,12 @@
   .toc-sec a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13.5px; }
   .toc-sec a:hover { background: var(--main-light); }
   .toc-sec .sub { padding-left: 22px; color: var(--muted); }
+  .toc-toggle { cursor: pointer; user-select: none; }
+  .toc-toggle.closed { opacity: 0.8; }
+  .toc-body.hidden { display: none; }
+  .toc-sec.closed .sub { display: none; }
+  .toc-sec a { cursor: pointer; }
+  .toc-sec.closed > a strong { opacity: 0.85; }
   main { min-width: 0; }
   .ch-head { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
   .ch-head h2 { margin: 0 0 6px; font-size: 22px; color: var(--main); }
@@ -114,12 +120,12 @@
   function renderToc(data) {
     const secs = data.chapter.sections.map(sec => `
       <div class="toc-sec">
-        <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
+        <a href="#sec-${sec.no}" onclick="this.parentElement.classList.toggle('closed')"><strong>▾ ${esc(sec.no)} ${esc(sec.title)}</strong></a>
         ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}${s.tag ? ` <span class="tag-adv">${esc(s.tag)}</span>` : ''}</a>`).join('')}
       </div>`).join('');
     const others = CHAPTERS.filter(c => !c.file && c.no !== data.chapter.no).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
     document.getElementById('tocBody').innerHTML = `
-      <div class="toc-ch">${data.chapter.no}. ${esc(data.chapter.title)}</div>${secs}${others}`;
+      <div class="toc-ch toc-toggle" onclick="this.classList.toggle('closed');this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>${others}`;
   }
 
   // 본문의 수식: 유니코드 수식 기호(√, ², ₁, ≠ 등)를 TeX로 바꿔 MathJax로 그립니다.
