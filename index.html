@@ -357,6 +357,24 @@
     .stair-formulas span:nth-child(n+4) { display: none; }
     .stair-formulas { gap: 6px 14px; font-size: 12px; }
   }
+
+  /* 메인 히어로: 상단은 어두운 배경, 본문은 밝은 화면과 자연스럽게 이어집니다. */
+  .home-hero { background: radial-gradient(circle at 85% 0%, rgba(192,38,211,.35), transparent 50%), linear-gradient(160deg, #0b1d3a 0%, #17306a 60%, #3b1a7a 100%); color: #fff; border-radius: 20px; padding: clamp(20px, 3.4vw, 40px); box-shadow: 0 12px 34px rgba(11,29,58,.25); }
+  .hh-badge { display: inline-block; font-size: 13px; border: 1px solid rgba(253,224,71,.6); color: #fde68a; border-radius: 999px; padding: 4px 12px; }
+  .hh-title { font-size: clamp(26px, 4vw, 44px); font-weight: 800; line-height: 1.25; margin: 14px 0 10px; color: #fff; }
+  .hh-sub { margin: 0 0 22px; color: rgba(255,255,255,.78); font-size: clamp(14px, 1.6vw, 17px); line-height: 1.6; }
+  .hh-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
+  .hh-card { background: rgba(255,255,255,.07); border: 1px solid rgba(253,224,71,.35); border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(4px); }
+  .hh-card-t { font-size: 13px; color: #fde68a; font-weight: 700; margin-bottom: 8px; }
+  .hh-card-f { font-family: Georgia, "Times New Roman", serif; font-size: clamp(16px, 2vw, 22px); font-style: italic; white-space: nowrap; overflow-x: auto; }
+  .hh-card-f sup { font-size: .7em; }
+  .stairs-hero { background: none; box-shadow: none; padding: 0; }
+  .stairs-hero .stair-wrap { height: clamp(150px, 22vw, 220px); }
+  .hh-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.15); }
+  .hh-features span { font-size: 15px; font-weight: 700; color: #fff; }
+  .hh-features small { display: block; font-size: 12.5px; font-weight: 400; color: rgba(255,255,255,.65); margin-top: 3px; }
+  @media (max-width: 900px) { .hh-cards { grid-template-columns: 1fr 1fr; } .hh-cards .hh-card:last-child { grid-column: 1 / -1; } .hh-features { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .hh-cards { grid-template-columns: 1fr; } .hh-card-f { font-size: 18px; } .hh-features { grid-template-columns: 1fr 1fr; gap: 10px; } .hh-features span { font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -416,22 +434,31 @@
   <main>
     <div id="error"></div>
     <h2 class="heading hero-wrap" id="heading">
-    <div class="stairs-hero" aria-label="교과 계단">
-      <div class="stair-wrap">
-        <div class="step s1"><span>NCS</span></div>
-        <div class="step s2"><span>공통수학</span></div>
-        <div class="step s3"><span>대수</span></div>
-        <div class="step s4"><span>미적분</span></div>
-        <div class="step s5"><span>기하</span></div>
+    <div class="home-hero">
+      <div class="hh-top">
+        <span class="hh-badge">수능 수학 · 개념부터 실전까지</span>
+        <h3 class="hh-title">계단을 밟듯,<br>개념에서 실전까지</h3>
+        <p class="hh-sub">교과 순서대로 개념을 쌓고, 유형 연습과 실전 문제로 완성합니다.</p>
       </div>
-      <div class="stair-formulas">
-        <span>e<sup>iπ</sup> + 1 = 0</span>
-        <span>a² + b² = c²</span>
-        <span>∫ₐᵇ f′(x) dx = f(b) − f(a)</span>
-        <span>lim<sub>x→0</sub> sin x / x = 1</span>
-        <span>xⁿ + yⁿ = zⁿ (n &gt; 2)</span>
-        <span>σ(z) = 1 / (1 + e⁻ᶻ)</span>
-        <span>θ ← θ − α∇J(θ)</span>
+      <div class="hh-cards">
+        <div class="hh-card"><div class="hh-card-t">피타고라스 정리</div><div class="hh-card-f">a² + b² = c²</div></div>
+        <div class="hh-card"><div class="hh-card-t">오일러 공식</div><div class="hh-card-f">e<sup>iπ</sup> + 1 = 0</div></div>
+        <div class="hh-card"><div class="hh-card-t">미적분의 기본정리</div><div class="hh-card-f">∫ₐᵇ f′(x) dx = f(b) − f(a)</div></div>
+      </div>
+      <div class="stairs-hero" aria-label="교과 계단">
+        <div class="stair-wrap">
+          <div class="step s1"><span>NCS</span></div>
+          <div class="step s2"><span>공통수학</span></div>
+          <div class="step s3"><span>대수</span></div>
+          <div class="step s4"><span>미적분</span></div>
+          <div class="step s5"><span>기하</span></div>
+        </div>
+      </div>
+      <div class="hh-features">
+        <span>체계적인 커리큘럼<small>개념 → 유형 → 실전</small></span>
+        <span>수준별 맞춤 학습<small>기초 · 기본 · 심화</small></span>
+        <span>풍부한 문항 제공<small>개념 문제부터 수능 기출까지</small></span>
+        <span>학습 데이터 분석<small>취약 유형 진단</small></span>
       </div>
     </div>
   </h2>
