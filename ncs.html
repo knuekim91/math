@@ -341,11 +341,18 @@
     const target = document.getElementById(id);
     if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 300);
   }
+  // 스크롤할 때마다 화면 위쪽 40% 안에 들어온 마지막 소단원을 기록합니다.
   function watchLast() {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(en => { if (en.isIntersecting) localStorage.setItem(LAST_KEY, en.target.id); });
-    }, { rootMargin: '0px 0px -60% 0px' });
-    document.querySelectorAll('.sub-card').forEach(el => io.observe(el));
+    const cards = [...document.querySelectorAll('.sub-card')];
+    let ticking = false;
+    const save = () => {
+      ticking = false;
+      const limit = window.innerHeight * 0.4;
+      let current = null;
+      for (const el of cards) { if (el.getBoundingClientRect().top <= limit) current = el; else break; }
+      if (current) localStorage.setItem(LAST_KEY, current.id);
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(save); } }, { passive: true });
   }
 
   function renderToc(list) {
