@@ -384,6 +384,8 @@
   .hh-subj:hover { transform: translateY(-3px); box-shadow: 0 0 26px rgba(34,211,238,.4), inset 0 1px 0 rgba(255,255,255,.16); }
   .hh-subj .hs-ic { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 24px; color: #67e8f9; }
   .hh-subj .hs-tx { font-size: clamp(16px, 1.9vw, 22px); font-weight: 800; color: #fff; }
+  .hh-subj.s-exam { border-color: rgba(251,191,36,.7); box-shadow: 0 0 18px rgba(251,191,36,.22), inset 0 1px 0 rgba(255,255,255,.12); }
+  .hh-subj.s-exam .hs-ic { color: #fde68a; }
   .hh-subj.s-ncs { border-color: rgba(74,222,128,.7); box-shadow: 0 0 18px rgba(74,222,128,.25), inset 0 1px 0 rgba(255,255,255,.12); }
   .hh-subj.s-ncs .hs-ic { color: #86efac; }
   @media (max-width: 560px) { .hh-subjects { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; } .hh-subj { min-height: 52px; } .hh-subj .hs-tx { font-size: 15px; } .hh-subj .hs-ic { font-size: 18px; } }
@@ -465,6 +467,7 @@
         <button class="hh-subj s-cal" onclick="heroGo('미적분1')"><span class="hs-ic">∫</span><span class="hs-tx">미적분1</span></button>
         <button class="hh-subj s-cal" onclick="heroGo('미적분2')"><span class="hs-ic">∫</span><span class="hs-tx">미적분2</span></button>
         <button class="hh-subj s-geo" onclick="heroGo('기하')"><span class="hs-ic">△</span><span class="hs-tx">기하</span></button>
+        <button class="hh-subj s-exam" onclick="heroGo('전국연합')"><span class="hs-ic">★</span><span class="hs-tx">전국연합</span></button>
       </div>
       <div class="hh-features">
         <span>체계적인 커리큘럼<small>개념 → 유형 → 실전</small></span>
@@ -1532,6 +1535,7 @@
   })();
   // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
   window.heroGo = (name) => {
+    if (name === '전국연합') { const g = document.querySelector('.grade-btn[data-grade="고1"]'); if (g) g.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (name === 'NCS') return (window.location.href = 'ncs.html');
     if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
     showError(name + ' 개념은 준비 중입니다.');
