@@ -1,0 +1,28 @@
+{
+  "2.1.2": { "caption": "집합 A의 모든 원소가 집합 B에 속하므로 A ⊂ B 입니다.", "noaxes": true, "xr": [0, 10], "yr": [0, 10], "items": [
+    { "t": "disk", "c": [5, 5], "r": 4.4, "color": "#1e4f8a" },
+    { "t": "disk", "c": [4.2, 4.6], "r": 2, "color": "#f08a24" },
+    { "t": "vtext", "x": 8.6, "y": 8.4, "text": "B", "color": "#1e4f8a" },
+    { "t": "vtext", "x": 4.2, "y": 4.6, "text": "A", "color": "#b45309" } ] },
+
+  "2.2.1": { "caption": "두 집합 A, B의 교집합은 두 원이 겹친 부분입니다. 합집합은 두 원 전체입니다.", "noaxes": true, "xr": [0, 10], "yr": [0, 8], "items": [
+    { "t": "disk", "c": [3.8, 4], "r": 2.6, "color": "#1e4f8a" },
+    { "t": "disk", "c": [6.2, 4], "r": 2.6, "color": "#f08a24" },
+    { "t": "vtext", "x": 1.6, "y": 7.2, "text": "A", "color": "#1e4f8a" },
+    { "t": "vtext", "x": 8.4, "y": 7.2, "text": "B", "color": "#b45309" },
+    { "t": "vtext", "x": 5, "y": 3.9, "text": "A∩B", "color": "#1f2937" } ] },
+
+  "2.2.2": { "caption": "전체집합 U 안에서 A에 속하지 않는 부분이 A의 여집합 A^c 입니다.", "noaxes": true, "xr": [0, 10], "yr": [0, 8], "items": [
+    { "t": "rect", "x": 0.3, "y": 0.3, "w": 9.4, "h": 7.4, "color": "#6b7280" },
+    { "t": "disk", "c": [4, 4], "r": 2.6, "color": "#1e4f8a" },
+    { "t": "vtext", "x": 0.8, "y": 7.2, "text": "U", "color": "#6b7280" },
+    { "t": "vtext", "x": 4, "y": 4, "text": "A", "color": "#1e4f8a" },
+    { "t": "vtext", "x": 8, "y": 6.2, "text": "A^c", "color": "#b45309" } ] },
+
+  "2.2.4": { "caption": "두 집합의 원소를 더하면 교집합이 두 번 세어지므로 한 번 뺍니다.", "noaxes": true, "xr": [0, 10], "yr": [0, 8], "items": [
+    { "t": "disk", "c": [3.8, 4], "r": 2.6, "color": "#1e4f8a" },
+    { "t": "disk", "c": [6.2, 4], "r": 2.6, "color": "#f08a24" },
+    { "t": "vtext", "x": 2.4, "y": 4, "text": "A−B", "color": "#1e4f8a" },
+    { "t": "vtext", "x": 5, "y": 4, "text": "A∩B", "color": "#1f2937" },
+    { "t": "vtext", "x": 7.6, "y": 4, "text": "B−A", "color": "#b45309" } ] }
+}

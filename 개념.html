@@ -105,7 +105,7 @@
   const COURSE = {
     '공통수학2': [
       { file: 'concept/gong2/ch1.json', no: 1, title: '도형의 방정식' },
-      { no: 2, title: '집합과 명제' },
+      { file: 'concept/gong2/ch2.json', no: 2, title: '집합과 명제' },
       { no: 3, title: '함수와 그래프' },
     ],
   };
@@ -117,15 +117,17 @@
 
   let CH = null;
 
-  function renderToc(data) {
+  function renderToc(list) {
+    document.getElementById('tocBody').innerHTML = list.map(data => renderTocChapter(data)).join('') +
+      CHAPTERS.filter(c => !c.file).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
+  }
+  function renderTocChapter(data) {
     const secs = data.chapter.sections.map(sec => `
       <div class="toc-sec">
         <a href="#sec-${sec.no}" onclick="this.parentElement.classList.toggle('closed')"><strong>▾ ${esc(sec.no)} ${esc(sec.title)}</strong></a>
         ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}${s.tag ? ` <span class="tag-adv">${esc(s.tag)}</span>` : ''}</a>`).join('')}
       </div>`).join('');
-    const others = CHAPTERS.filter(c => !c.file && c.no !== data.chapter.no).map(c => `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span class="muted">(준비 중)</span></div>`).join('');
-    document.getElementById('tocBody').innerHTML = `
-      <div class="toc-ch toc-toggle" onclick="this.classList.toggle('closed');this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>${others}`;
+    return `<div class="toc-ch toc-toggle" onclick="this.classList.toggle('closed');this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>`;
   }
 
   // 본문의 수식: 유니코드 수식 기호(√, ², ₁, ≠ 등)를 TeX로 바꿔 MathJax로 그립니다.
@@ -160,9 +162,10 @@
     const col = (c) => c || '#1e4f8a';
     const Y = (y) => -y;
     let grid = '';
-    for (let x = Math.ceil(x0); x <= x1; x++) grid += `<line x1="${x}" y1="${vy}" x2="${x}" y2="${vy + vh}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
-    for (let y = Math.ceil(y0); y <= y1; y++) grid += `<line x1="${vx}" y1="${Y(y)}" x2="${vx + vw}" y2="${Y(y)}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
-    const axes = `<line x1="${vx}" y1="0" x2="${vx + vw}" y2="0" stroke="#9ca3af" stroke-width="${sw}"/><line x1="0" y1="${vy}" x2="0" y2="${vy + vh}" stroke="#9ca3af" stroke-width="${sw}"/>`;
+    if (f.noaxes) grid = '';
+    if (!f.noaxes) for (let x = Math.ceil(x0); x <= x1; x++) grid +=`<line x1="${x}" y1="${vy}" x2="${x}" y2="${vy + vh}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
+    if (!f.noaxes) for (let y = Math.ceil(y0); y <= y1; y++) grid +=`<line x1="${vx}" y1="${Y(y)}" x2="${vx + vw}" y2="${Y(y)}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
+    const axes = f.noaxes ? '' : `<line x1="${vx}" y1="0" x2="${vx + vw}" y2="0" stroke="#9ca3af" stroke-width="${sw}"/><line x1="0" y1="${vy}" x2="0" y2="${vy + vh}" stroke="#9ca3af" stroke-width="${sw}"/>`;
     const far = (p, q) => {
       const dx = q[0] - p[0], dy = q[1] - p[1];
       const L = 1000;
@@ -201,6 +204,12 @@
           pen = true;
         }
         shapes += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+      } else if (it.t === 'disk') {
+        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="${sw * 1.6}"/>`;
+      } else if (it.t === 'rect') {
+        shapes += `<rect x="${it.x}" y="${-(it.y + it.h)}" width="${it.w}" height="${it.h}" fill="none" stroke="${c}" stroke-width="${sw * 1.2}"/>`;
+      } else if (it.t === 'vtext') {
+        labels += `<text x="${it.x}" y="${Y(it.y)}" font-size="${fs * 1.15}" fill="${c}" text-anchor="middle" font-weight="bold">${esc(it.text)}</text>`;
       } else if (it.t === 'arrow') {
         const [p, q] = it.p && it.q ? [it.p, it.q] : [[0, 0], [1, 0]];
         shapes += `<line x1="${p[0]}" y1="${Y(p[1])}" x2="${q[0]}" y2="${Y(q[1])}" stroke="${c}" stroke-width="${w}" marker-end="url(#${cid}a)"/>`;
@@ -259,14 +268,15 @@
     return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}${s.tag ? ` <span class="tag-adv">${esc(s.tag)}</span>` : ''}</h3>${core}${fig}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
   }
 
-  function renderChapter(data) {
-    const ch = data.chapter;
-    const body = ch.sections.map(sec => `
-      <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
-      ${sec.subs.map(renderSub).join('')}`).join('');
-    document.getElementById('content').innerHTML = `
-      <div class="ch-head"><h2>${ch.no}. ${esc(ch.title)}</h2><p>${esc(ch.intro)}</p></div>
-      ${body}`;
+  function renderChapter(list) {
+    const html = list.map(data => {
+      const ch = data.chapter;
+      const body = ch.sections.map(sec => `
+        <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
+        ${sec.subs.map(renderSub).join('')}`).join('');
+      return `<div class="ch-head" id="ch-${ch.no}"><h2>${ch.no}. ${esc(ch.title)}</h2><p>${esc(ch.intro)}</p></div>${body}`;
+    }).join('');
+    document.getElementById('content').innerHTML = html;
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
   }
 
@@ -279,22 +289,25 @@
     document.title = `개념 | ${subjectLabel} | 데프니의 수능 수학 탐구`;
     document.getElementById('pageTitle').textContent = `개념 · ${subjectLabel}`;
     renderSubjectTabs();
-    const ready = CHAPTERS.find(c => c.file);
-    if (!ready) {
+    const files = CHAPTERS.filter(c => c.file);
+    if (!files.length) {
       document.getElementById('tocBody').innerHTML = '<div class="muted">단원 목록을 준비 중입니다.</div>';
       document.getElementById('content').innerHTML = `<div class="placeholder">${esc(subjectLabel)} 개념은 준비 중입니다.</div>`;
       return;
     }
-    const res = await fetch(ready.file).catch(() => null);
-    if (!res || !res.ok) {
+    const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const list = (await Promise.all(files.map(c => get(c.file)))).filter(Boolean);
+    if (!list.length) {
       document.getElementById('content').innerHTML = '<div class="placeholder">개념 내용을 불러오지 못했습니다.</div>';
       return;
     }
-    CH = await res.json();
-    FIGS = await fetch('concept/gong2/figs1.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-    PROOFS = await fetch('concept/gong2/proofs1.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
-    renderToc(CH);
-    renderChapter(CH);
+    const figFiles = ['concept/gong2/figs1.json', 'concept/gong2/figs2.json'];
+    const proofFiles = ['concept/gong2/proofs1.json', 'concept/gong2/proofs2.json'];
+    for (const u of figFiles) Object.assign(FIGS, (await get(u)) || {});
+    for (const u of proofFiles) Object.assign(PROOFS, (await get(u)) || {});
+    CH = list;
+    renderToc(list);
+    renderChapter(list);
   }
   let FIGS = {};
   let PROOFS = {};
