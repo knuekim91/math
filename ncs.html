@@ -77,9 +77,26 @@
     .ex { break-inside: avoid; }
     .sec-title { break-after: avoid; }
   }
+
+  /* 로그인 확인 전에는 내용을 가리고, 로그인하지 않은 경우 안내를 보여 줍니다. */
+  body.locked > *:not(#gate) { display: none !important; }
+  #gate { display: none; position: fixed; inset: 0; background: #faf7ff; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; font-family: "Malgun Gothic", sans-serif; z-index: 99; }
+  #gate h2 { color: #4c1d95; margin: 0; }
+  #gate p { color: #6b5f85; margin: 0; line-height: 1.7; }
+  #gate a { background: #6d28d9; color: #fff; text-decoration: none; border-radius: 10px; padding: 10px 18px; font-weight: bold; }
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate"><h2>로그인이 필요합니다</h2><p>NCS 개념과 실전문제는 로그인 후 이용할 수 있습니다.<br>메인 화면에서 로그인한 뒤 다시 들어와 주세요.</p><a href="index.html">메인 화면으로 가기</a></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  (async () => {
+    const db = supabase.createClient("https://utqvqickqqosvzgfxisv.supabase.co", "sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_");
+    const { data } = await db.auth.getSession();
+    if (data.session) { document.body.classList.remove("locked"); }
+    else { document.getElementById("gate").style.display = "flex"; }
+  })();
+</script>
 <header>
   <h1 id="pageTitle">NCS 수리 개념</h1>
   <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
