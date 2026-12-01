@@ -2094,6 +2094,16 @@
     db.auth.signOut();
   }
 
+
+  // 다른 페이지(NCS 등)의 MENU에서 넘어온 경우: 주소의 view/grade 값에 맞는 화면을 바로 엽니다.
+  (function openFromQuery() {
+    const q = new URLSearchParams(location.search);
+    const view = q.get('view');
+    if (!view) return;
+    if (view === 'progress') $('progressBtn').click();
+    else if (view === 'userprog') setTimeout(() => { const b = $('userProgBtn'); if (b && !b.hidden) b.click(); }, 1200);
+    else if (view === 'exam' && q.get('grade')) { const g = document.querySelector('.grade-btn[data-grade="' + q.get('grade') + '"]'); if (g) g.click(); }
+  })();
 </script>
 </body>
 </html>
