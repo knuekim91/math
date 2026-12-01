@@ -19,6 +19,7 @@
   header { background: var(--main); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   header h1 { font-size: 19px; margin: 0; flex: 1 1 auto; }
   header a, header button { color: var(--main); background: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer; }
+  header a.home-btn { display: inline-block; min-width: 64px; text-align: center; box-sizing: border-box; }
   .wrap { display: grid; grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
   nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
   .subj-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -80,7 +81,7 @@
 <header>
   <h1 id="pageTitle">개념</h1>
   <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
-  <a class="no-print" href="index.html">문항 풀이로 돌아가기</a>
+  <a class="no-print home-btn" href="index.html">홈</a>
 </header>
 
 <div class="wrap">
