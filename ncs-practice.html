@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NCS 실전문제 | 데프니의 수능 수학 탐구</title>
+<style>
+  :root { --main: #6d28d9; --main-dark: #4c1d95; --main-light: #f3e8ff; --accent: #c026d3; --line: #e4d9f5; --bg: #faf7ff; --text: #1f1638; --muted: #6b5f85; --ok: #15803d; --bad: #b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(90deg, var(--main-dark), var(--main)); color: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; flex: 1 1 auto; }
+  header button, header a { color: var(--main); background: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer; }
+  .wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; padding: 16px; max-width: 1200px; margin: 0 auto; }
+  nav { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; align-self: start; position: sticky; top: 12px; max-height: calc(100vh - 40px); overflow: auto; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tabs button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: var(--main); color: #fff; border-color: var(--main); }
+  .tabs button:disabled { opacity: .5; cursor: default; }
+  .grp { font-weight: bold; font-size: 13px; color: var(--main-dark); margin: 10px 0 6px; }
+  .qbtn { display: inline-block; width: 40px; height: 36px; margin: 3px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-weight: bold; color: var(--text); }
+  .qbtn.on { background: var(--main); color: #fff; border-color: var(--main); }
+  .qbtn.done { border-color: var(--accent); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+  .meta { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: bold; color: #fff; background: var(--main); border-radius: 6px; padding: 3px 8px; }
+  .badge.adv { background: #7c3aed; } .badge.hard { background: var(--accent); }
+  .num { font-size: 20px; font-weight: bold; color: var(--main-dark); }
+  .timer { margin-left: auto; font-weight: bold; color: var(--main-dark); font-variant-numeric: tabular-nums; }
+  .qtext { font-size: 16px; line-height: 1.75; white-space: pre-wrap; margin: 6px 0 14px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 15px; cursor: pointer; }
+  .choice.sel { border: 2px solid var(--main); background: var(--main-light); }
+  .choice.right { border: 2px solid var(--ok); background: #dcfce7; }
+  .choice.wrong { border: 2px solid var(--bad); background: #fee2e2; }
+  .choice[disabled] { cursor: default; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn { border: 1px solid var(--main); background: #fff; color: var(--main); border-radius: 8px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
+  .btn.primary { background: var(--main); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .sol { display: none; margin-top: 14px; padding: 12px 14px; background: var(--main-light); border-radius: 10px; line-height: 1.7; }
+  .sol.open { display: block; }
+  .msg { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  /* 태블릿 풀이 창 */
+  .solo { position: fixed; inset: 0; background: #fff; display: none; flex-direction: column; z-index: 50; }
+  .solo.open { display: flex; }
+  .solo-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--main); color: #fff; }
+  .solo-head span { flex: 1; font-weight: bold; }
+  .solo-head button { background: #fff; color: var(--main); border: none; border-radius: 8px; padding: 6px 12px; font-weight: bold; cursor: pointer; }
+  .solo-body { display: grid; grid-template-columns: 1fr 1.4fr; flex: 1; min-height: 0; }
+  .solo-left { overflow: auto; padding: 16px; border-right: 1px solid var(--line); }
+  .solo-right { display: flex; flex-direction: column; min-height: 0; }
+  .work-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; }
+  .work-bar button, .work-bar select, .work-bar input { font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+  .work-bar button.on { background: var(--main); color: #fff; }
+  #cv { flex: 1; width: 100%; touch-action: none; background: #fff; }
+  .print-area { display: none; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav { position: static; max-height: none; }
+    .solo-body { grid-template-columns: 1fr; grid-template-rows: 1fr 1.4fr; }
+    .solo-left { border-right: none; border-bottom: 1px solid var(--line); }
+  }
+  @media print {
+    header, nav, .card, .solo, .no-print { display: none !important; }
+    body { background: #fff; }
+    .print-area { display: block; }
+    .pq { break-inside: avoid; margin-bottom: 16px; font-size: 13px; line-height: 1.6; }
+    .pq .pc { margin: 2px 0 0 14px; }
+    .pa { page-break-before: always; font-size: 12px; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">NCS 실전문제</h1>
+  <button class="no-print" onclick="window.print()">인쇄 · PDF 저장</button>
+  <a class="no-print" href="index.html">홈</a>
+</header>
+
+<div class="wrap">
+  <nav class="no-print">
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </nav>
+  <main>
+    <div class="card" id="view"><div class="msg">단원을 선택하세요.</div></div>
+  </main>
+</div>
+
+<div class="solo" id="solo">
+  <div class="solo-head"><span id="soloTitle"></span><button id="soloClose">닫기</button></div>
+  <div class="solo-body">
+    <div class="solo-left" id="soloLeft"></div>
+    <div class="solo-right">
+      <div class="work-bar">
+        <button id="penBtn" class="on">펜</button>
+        <button id="eraserBtn">지우개</button>
+        <input type="color" id="penColor" value="#1f2937" title="펜 색" />
+        <select id="penW"><option value="2">가늘게</option><option value="4" selected>보통</option><option value="8">굵게</option></select>
+        <button id="undoBtn">되돌리기</button>
+        <button id="clearBtn">지우기</button>
+      </div>
+      <canvas id="cv"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+
+<script>
+  // 단원별 실전문제 데이터. 준비된 단원만 표시합니다.
+  const CHAPTERS = [
+    { no: 1, title: '기초연산과 비율', file: null },
+    { no: 2, title: '거리·속력·시간', file: 'concept/ncs/practice/ch2.json' },
+    { no: 3, title: '농도', file: null },
+  ];
+  const LEVEL_ORDER = ['기본', '응용', '고난도'];
+  const CIRCLE = ['①', '②', '③', '④', '⑤'];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let CUR = null;      // 현재 단원 데이터
+  let CUR_CH = null;   // 현재 단원 번호
+  let IDX = 0;         // 현재 문항 인덱스
+  const STATE = {};    // 문항별 선택/채점 상태
+  let timer = null, startedAt = 0;
+
+  function renderTabs() {
+    document.getElementById('tabs').innerHTML = CHAPTERS.map(c =>
+      `<button class="${c.no === CUR_CH ? 'on' : ''}" ${c.file ? '' : 'disabled'} onclick="pickChapter(${c.no})">${c.no}. ${esc(c.title)}${c.file ? '' : ' (준비 중)'}</button>`).join('');
+  }
+
+  async function pickChapter(no) {
+    const ch = CHAPTERS.find(c => c.no === no);
+    if (!ch || !ch.file) return;
+    CUR_CH = no;
+    const r = await fetch(ch.file).catch(() => null);
+    CUR = r && r.ok ? await r.json() : null;
+    IDX = 0;
+    document.getElementById('title').textContent = `NCS 실전문제 · ${ch.no}. ${ch.title}`;
+    renderTabs();
+    renderList();
+    renderItem(0);
+    buildPrint();
+  }
+
+  function renderList() {
+    const items = CUR.items;
+    document.getElementById('list').innerHTML = LEVEL_ORDER.map(lv => {
+      const btns = items.map((it, i) => it.level === lv
+        ? `<button class="qbtn ${i === IDX ? 'on' : ''} ${STATE[it.id]?.done ? 'done' : ''}" onclick="renderItem(${i})">${i + 1}</button>` : '').join('');
+      return `<div class="grp">${lv}</div><div>${btns}</div>`;
+    }).join('');
+  }
+
+  function renderItem(i) {
+    IDX = i;
+    const it = CUR.items[i];
+    const st = STATE[it.id] || (STATE[it.id] = { sel: null, done: false, sec: 0 });
+    const lvCls = it.level === '고난도' ? 'hard' : it.level === '응용' ? 'adv' : '';
+    document.getElementById('view').innerHTML = `
+      <div class="meta">
+        <span class="num">${i + 1}번</span>
+        <span class="badge ${lvCls}">${esc(it.level)}</span>
+        <span class="timer" id="timer">${fmt(st.sec)}</span>
+      </div>
+      <div class="qtext">${esc(it.q)}</div>
+      <div class="choices">${it.choices.map((c, k) => {
+        let cls = 'choice';
+        if (st.sel === k) cls += ' sel';
+        if (st.done) { if (k === it.answer) cls += ' right'; else if (st.sel === k) cls += ' wrong'; }
+        return `<button class="${cls}" ${st.done ? 'disabled' : ''} onclick="choose(${k})">${CIRCLE[k]} ${esc(c)}</button>`;
+      }).join('')}</div>
+      <div class="actions">
+        <button class="btn primary" id="startBtn" onclick="startTimer()" ${st.done ? 'disabled' : ''}>응시 시작</button>
+        <button class="btn" onclick="submitAnswer()" ${st.done || st.sel === null ? 'disabled' : ''}>답 제출</button>
+        <button class="btn" onclick="openSolo()">태블릿으로 풀기</button>
+        ${i > 0 ? '<button class="btn" onclick="renderItem(' + (i - 1) + ')">이전</button>' : ''}
+        ${i < CUR.items.length - 1 ? '<button class="btn" onclick="renderItem(' + (i + 1) + ')">다음</button>' : ''}
+      </div>
+      <div class="sol ${st.done ? 'open' : ''}" id="sol">
+        <b>${st.done ? (st.sel === it.answer ? '정답입니다.' : '오답입니다. 정답: ' + CIRCLE[it.answer]) : ''}</b><br>
+        해설: ${esc(it.sol)}
+      </div>
+      <div class="msg">풀이 시간은 '응시 시작'을 누르면 기록됩니다. 종이에 풀거나 '태블릿으로 풀기'를 이용하세요.</div>`;
+    renderList();
+    if (timer) { clearInterval(timer); timer = null; }
+    if (st.sec && !st.done) { startedAt = Date.now() - st.sec * 1000; tick(); }
+  }
+
+  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function startTimer() {
+    const st = STATE[CUR.items[IDX].id];
+    if (st.done) return;
+    startedAt = Date.now() - st.sec * 1000;
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, 1000);
+    tick();
+    document.getElementById('startBtn').disabled = true;
+  }
+  function tick() {
+    const it = CUR.items[IDX];
+    const st = STATE[it.id];
+    if (!st.done) st.sec = Math.floor((Date.now() - startedAt) / 1000);
+    const el = document.getElementById('timer');
+    if (el) el.textContent = fmt(st.sec);
+  }
+  function choose(k) {
+    const st = STATE[CUR.items[IDX].id];
+    if (st.done) return;
+    st.sel = k;
+    renderItem(IDX);
+  }
+  function submitAnswer() {
+    const it = CUR.items[IDX];
+    const st = STATE[it.id];
+    if (st.sel === null) return;
+    st.done = true;
+    if (timer) { clearInterval(timer); timer = null; }
+    renderItem(IDX);
+  }
+
+  // 태블릿 풀이 창: 문제 텍스트를 왼쪽에, 풀이 캔버스를 오른쪽에 둡니다.
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let tool = 'pen', drawing = false, last = null, stack = [];
+  function resizeCv() {
+    const dpr = window.devicePixelRatio || 1;
+    const r = cv.getBoundingClientRect();
+    const keep = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (keep) ctx.putImageData(keep, 0, 0);
+  }
+  function openSolo() {
+    const it = CUR.items[IDX];
+    document.getElementById('soloTitle').textContent = `${IDX + 1}번 · ${it.level} · 태블릿 풀이`;
+    document.getElementById('soloLeft').innerHTML = `<div class="meta"><span class="num">${IDX + 1}번</span></div><div class="qtext">${esc(it.q)}</div><div class="choices">${it.choices.map((c, k) => `<div class="choice">${CIRCLE[k]} ${esc(c)}</div>`).join('')}</div>`;
+    document.getElementById('solo').classList.add('open');
+    resizeCv();
+  }
+  document.getElementById('soloClose').onclick = () => document.getElementById('solo').classList.remove('open');
+  document.getElementById('penBtn').onclick = () => setTool('pen');
+  document.getElementById('eraserBtn').onclick = () => setTool('eraser');
+  function setTool(t) {
+    tool = t;
+    document.getElementById('penBtn').classList.toggle('on', t === 'pen');
+    document.getElementById('eraserBtn').classList.toggle('on', t === 'eraser');
+  }
+  document.getElementById('undoBtn').onclick = () => { if (stack.length) ctx.putImageData(stack.pop(), 0, 0); };
+  document.getElementById('clearBtn').onclick = () => { stack.push(ctx.getImageData(0, 0, cv.width, cv.height)); ctx.clearRect(0, 0, cv.width, cv.height); };
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', (e) => {
+    cv.setPointerCapture(e.pointerId);
+    stack.push(ctx.getImageData(0, 0, cv.width, cv.height));
+    if (stack.length > 40) stack.shift();
+    drawing = true; last = pos(e);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = pos(e);
+    const eraser = tool === 'eraser';
+    ctx.globalCompositeOperation = eraser ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = document.getElementById('penColor').value;
+    ctx.lineWidth = eraser ? 24 : Number(document.getElementById('penW').value);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+  });
+  const endDraw = () => { drawing = false; };
+  cv.addEventListener('pointerup', endDraw);
+  cv.addEventListener('pointercancel', endDraw);
+  window.addEventListener('resize', () => { if (document.getElementById('solo').classList.contains('open')) resizeCv(); });
+
+  // 인쇄/PDF용: 문제지(정답 없음) + 마지막 쪽에 정답·해설
+  function buildPrint() {
+    if (!CUR) return;
+    const q = CUR.items.map((it, i) => `
+      <div class="pq"><b>${i + 1}. [${esc(it.level)}]</b> ${esc(it.q)}
+        <div class="pc">${it.choices.map((c, k) => `${CIRCLE[k]} ${esc(c)}`).join('&nbsp;&nbsp;&nbsp;&nbsp;')}</div>
+      </div>`).join('');
+    const a = CUR.items.map((it, i) => `<div><b>${i + 1}번</b> 정답 ${CIRCLE[it.answer]} · ${esc(it.sol)}</div>`).join('');
+    document.getElementById('printArea').innerHTML = `<h2>NCS 실전문제 · ${CUR_CH}. ${esc(CHAPTERS.find(c => c.no === CUR_CH).title)}</h2>
+      <p>이름: __________ &nbsp; 날짜: __________ &nbsp; 시작: ____ 시 ____ 분</p>${q}<div class="pa"><h3>정답 및 해설</h3>${a}</div>`;
+  }
+
+  renderTabs();
+  pickChapter(2);
+</script>
+</body>
+</html>

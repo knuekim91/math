@@ -312,6 +312,7 @@
       <div class="side-row">
         <span class="row-label">NCS</span>
         <button class="side-btn ncs-btn" id="ncsBtn">NCS</button>
+        <button class="side-btn ncs-btn" id="ncsPracticeBtn">실전문제</button>
       </div>
       <div class="side-row">
         <span class="row-label">전국연합</span>
@@ -1019,6 +1020,8 @@
   // NCS 버튼: NCS 수리 개념 페이지(ncs.html)로 이동합니다.
   const ncsBtn = $('ncsBtn');
   if (ncsBtn) ncsBtn.onclick = () => { window.location.href = 'ncs.html'; };
+  const ncsPracticeBtn = $('ncsPracticeBtn');
+  if (ncsPracticeBtn) ncsPracticeBtn.onclick = () => { window.location.href = 'ncs-practice.html'; };
   document.querySelectorAll('.grade-btn').forEach(btn => {
     btn.onclick = () => {
       setSelected(btn);
