@@ -120,6 +120,24 @@
       <div class="toc-ch">${data.chapter.no}. ${esc(data.chapter.title)}</div>${secs}${others}`;
   }
 
+  // 본문의 수식: 유니코드 수식 기호(√, ², ₁, ≠ 등)를 TeX로 바꿔 MathJax로 그립니다.
+  function mathify(s) {
+    if (/\\/.test(s)) return s;
+    const conv = (m) => {
+      const lead = m.match(/^\s*/)[0], trail = m.match(/\s*$/)[0];
+      let t = m.trim();
+      if (!/[A-Za-z0-9²³₁₂√]/.test(t)) return m;
+      t = t.replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√([0-9A-Za-z]+)/g, '\\sqrt{$1}')
+        .replace(/²/g, '^2').replace(/³/g, '^3').replace(/₁/g, '_1').replace(/₂/g, '_2')
+        .replace(/−/g, '-').replace(/·/g, '\\cdot ').replace(/≠/g, '\\ne ').replace(/≤/g, '\\le ')
+        .replace(/≥/g, '\\ge ').replace(/±/g, '\\pm ');
+      return lead + '\\(' + t + '\\)' + trail;
+    };
+    const run = '[A-Za-z0-9()+\\-−=·,.|²³₁₂√≤≥≠±/]+';
+    return s.replace(new RegExp(`${run}(?: ${run})*`, 'g'), conv);
+  }
+  const T = (s) => mathify(esc(s));
+
   // 좌표평면 그림: 데이터(figs1.json)를 SVG로 그립니다. 직접 그린 그림입니다.
   let figCounter = 0;
   function figSvg(f) {
@@ -186,34 +204,34 @@
   }
 
   function renderFigure(f) {
-    return `<div class="fig"><div class="fig-cap">그림. ${esc(f.caption)}</div>${figSvg(f)}</div>`;
+    return `<div class="fig"><div class="fig-cap">그림. ${T(f.caption)}</div>${figSvg(f)}</div>`;
   }
 
   function renderSub(s) {
     const fig = FIGS[s.no] ? renderFigure(FIGS[s.no]) : '';
-    const core =`<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const core =`<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${T(x)}</li>`).join('')}</ul>`;
     const formulas = s.formulas?.length
       ? `<div class="label">공식·정리</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
       : '';
     const examples = s.examples?.length
       ? `<div class="label">예제</div>${s.examples.map((e, i) => `
           <div class="ex">
-            <div class="q">예 ${i + 1}. ${esc(e.q)}</div>
+            <div class="q">예 ${i + 1}. ${T(e.q)}</div>
             <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">풀이 보기</button>
-            <div class="answer"><ol>${e.sol.map(x => `<li>${/\\/.test(x) ? '\\(' + x + '\\)' : esc(x)}</li>`).join('')}</ol>
-              <div>답: ${esc(e.a)}</div></div>
+            <div class="answer"><ol>${e.sol.map(x => `<li>${T(x)}</li>`).join('')}</ol>
+              <div>답: ${T(e.a)}</div></div>
           </div>`).join('')}`
       : '';
     const practice = s.practice?.length
       ? `<div class="label">확인 문제</div>${s.practice.map((p, i) => `
           <div class="ex">
-            <div class="q">확인 ${i + 1}. ${esc(p.q)}</div>
+            <div class="q">확인 ${i + 1}. ${T(p.q)}</div>
             <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">정답 보기</button>
-            <div class="answer">답: ${esc(p.a)}</div>
+            <div class="answer">답: ${T(p.a)}</div>
           </div>`).join('')}`
       : '';
     const mistakes = s.mistakes?.length
-      ? `<div class="label">자주 하는 실수</div><ul class="core mistake">${s.mistakes.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+      ? `<div class="label">자주 하는 실수</div><ul class="core mistake">${s.mistakes.map(x => `<li>${T(x)}</li>`).join('')}</ul>`
       : '';
     const exam = s.exam?.length
       ? `<div class="label">관련 전국연합 기출</div>${s.exam.map(id => {
