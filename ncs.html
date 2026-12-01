@@ -23,7 +23,9 @@
   header a.home-btn { display: inline-block; min-width: 64px; text-align: center; box-sizing: border-box; }
   .wrap { display: grid; grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
   nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
-  .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; cursor: pointer; }
+  .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; cursor: pointer; background: linear-gradient(90deg, #ede9fe, #f5f3ff); border-left: 4px solid #6d28d9; border-radius: 8px; padding: 8px 10px; color: #4c1d95; }
+  .toc-ch .arr { display: inline-block; width: 14px; }
+  .toc-ch.current { background: linear-gradient(90deg, #ddd6fe, #ede9fe); }
   .toc-ch.soon { color: var(--muted); cursor: default; }
   .toc-body.hidden { display: none; }
   .toc-sec { margin-bottom: 4px; }
@@ -315,7 +317,35 @@
         <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
         ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
       </div>`).join('');
-    return `<div class="toc-ch" onclick="this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>`;
+    // 처음에는 모든 단원을 접어 두고, 제목을 누르면 펼칩니다.
+    return `<div class="toc-ch" data-ch="${data.chapter.no}" onclick="toggleTocCh(this)"><span class="arr">▸</span>${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body hidden">${secs}</div>`;
+  }
+  window.toggleTocCh = (head) => {
+    const body = head.nextElementSibling;
+    const open = body.classList.toggle('hidden') === false;
+    head.querySelector('.arr').textContent = open ? '▾' : '▸';
+  };
+  function openTocChapter(head) {
+    head.nextElementSibling.classList.remove('hidden');
+    head.querySelector('.arr').textContent = '▾';
+    head.classList.add('current');
+  }
+  // 마지막으로 본 소단원을 기억해 두었다가, 다음에 열 때 그 단원의 메뉴를 펼치고 그 위치로 이동합니다.
+  const LAST_KEY = 'ncs_last_sub';
+  function restoreLast() {
+    const id = localStorage.getItem(LAST_KEY);
+    if (!id) return;
+    const link = document.querySelector('#tocBody a[href="#' + id + '"]');
+    const head = link && link.closest('.toc-body')?.previousElementSibling;
+    if (head) openTocChapter(head);
+    const target = document.getElementById(id);
+    if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 300);
+  }
+  function watchLast() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if (en.isIntersecting) localStorage.setItem(LAST_KEY, en.target.id); });
+    }, { rootMargin: '0px 0px -60% 0px' });
+    document.querySelectorAll('.sub-card').forEach(el => io.observe(el));
   }
 
   function renderToc(list) {
@@ -348,6 +378,8 @@
       return;
     }
     renderChapter(list, figs);
+    restoreLast();
+    watchLast();
   }
   init();
 </script>
