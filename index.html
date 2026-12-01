@@ -366,6 +366,8 @@
   .hh-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
   .hh-card { background: rgba(255,255,255,.07); border: 1px solid rgba(253,224,71,.35); border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(4px); }
   .hh-card-t { font-size: 13px; color: #fde68a; font-weight: 700; margin-bottom: 8px; }
+  .hh-card { transition: opacity .35s ease, transform .35s ease; }
+  .hh-card.hh-fade { opacity: 0; transform: translateY(4px); }
   .hh-card-f { font-family: Georgia, "Times New Roman", serif; font-size: clamp(16px, 2vw, 22px); font-style: italic; white-space: nowrap; overflow-x: auto; }
   .hh-card-f sup { font-size: .7em; }
   .stairs-hero { background: none; box-shadow: none; padding: 0; }
@@ -1528,13 +1530,35 @@
     { t: '시그모이드 함수', f: 'σ(z) = 1 / (1 + e<sup>−z</sup>)' },
     { t: '경사하강법', f: 'θ ← θ − α∇J(θ)' },
   ];
-  (function pickHeroFormulas() {
+  // 공식 카드 3개: 처음에는 무작위 3개를 보여 주고, 5초마다 한 칸씩 차례로 다른 공식으로 바꿉니다.
+  (function rotateHeroFormulas() {
     const pool = HERO_FORMULAS.slice();
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    [1, 2, 3].forEach((n, k) => {
+    const shown = [pool[0], pool[1], pool[2]];
+    const waiting = pool.slice(3);
+    const paint = (n, item) => {
       const el = document.getElementById('hc' + n);
-      if (el) el.innerHTML = '<div class="hh-card-t">' + pool[k].t + '</div><div class="hh-card-f">' + pool[k].f + '</div>';
-    });
+      if (!el) return;
+      el.classList.add('hh-fade');
+      setTimeout(() => {
+        el.innerHTML = '<div class="hh-card-t">' + item.t + '</div><div class="hh-card-f">' + item.f + '</div>';
+        el.classList.remove('hh-fade');
+      }, 350);
+    };
+    [1, 2, 3].forEach((n, k) => paint(n, shown[k]));
+    let step = 0;
+    setInterval(() => {
+      if (!document.getElementById('hc1')) return;
+      const k = step % 3;
+      step++;
+      // 지금 보이는 공식과 겹치지 않는 공식을 대기 목록에서 고릅니다.
+      const idx = waiting.findIndex(x => !shown.includes(x));
+      if (idx < 0) return;
+      const next = waiting.splice(idx, 1)[0];
+      waiting.push(shown[k]);
+      shown[k] = next;
+      paint(k + 1, next);
+    }, 5000);
   })();
   // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
   window.heroGo = (name) => {
