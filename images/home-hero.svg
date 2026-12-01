@@ -46,6 +46,12 @@
     <text x="1420" y="250" font-size="30" font-style="italic">a² + b² = c²</text>
     <text x="800" y="395" font-size="26" font-style="italic">limₓ→₀ sin x / x = 1</text>
     <text x="250" y="200" font-size="26" font-style="italic" fill-opacity="0.45">Σ k = n(n+1)/2</text>
+    <!-- 머신러닝 공식 -->
+    <text x="150" y="40" font-size="26" font-style="italic">σ(z) = 1 / (1 + e⁻ᶻ)</text>
+    <text x="1280" y="140" font-size="26" font-style="italic">θ ← θ − α ∇J(θ)</text>
+    <text x="580" y="128" font-size="26" font-style="italic">P(A|B) = P(B|A)P(A) / P(B)</text>
+    <text x="270" y="262" font-size="26" font-style="italic">L = −Σ yᵢ log ŷᵢ</text>
+    <text x="1400" y="30" font-size="24" font-style="italic">θ = (XᵀX)⁻¹Xᵀy</text>
   </g>
 
   <!-- 과목 알약 -->
