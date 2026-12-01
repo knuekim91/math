@@ -40,6 +40,8 @@
   .sub-card h3 .no { color: var(--accent); margin-right: 6px; }
   .label { font-size: 12px; font-weight: bold; color: var(--muted); margin: 12px 0 4px; letter-spacing: 0.02em; }
   ul.core { margin: 0; padding-left: 18px; line-height: 1.7; }
+  .fig { margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .fig-cap { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; }
   .formula { background: var(--main-light); border-left: 4px solid var(--main); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
   .formula .fname { font-size: 12px; color: var(--main); font-weight: bold; }
   .ex { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
@@ -118,8 +120,78 @@
       <div class="toc-ch">${data.chapter.no}. ${esc(data.chapter.title)}</div>${secs}${others}`;
   }
 
+  // 좌표평면 그림: 데이터(figs1.json)를 SVG로 그립니다. 직접 그린 그림입니다.
+  let figCounter = 0;
+  function figSvg(f) {
+    const [x0, x1] = f.xr, [y0, y1] = f.yr;
+    const pad = 0.4;
+    const vx = x0 - pad, vw = (x1 - x0) + 2 * pad;
+    const vy = -(y1 + pad), vh = (y1 - y0) + 2 * pad;
+    const cid = 'fc' + (++figCounter);
+    const sw = vw / 260, dot = vw / 120, fs = vw / 30, off = vw / 45;
+    const col = (c) => c || '#1e4f8a';
+    const Y = (y) => -y;
+    let grid = '';
+    for (let x = Math.ceil(x0); x <= x1; x++) grid += `<line x1="${x}" y1="${vy}" x2="${x}" y2="${vy + vh}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
+    for (let y = Math.ceil(y0); y <= y1; y++) grid += `<line x1="${vx}" y1="${Y(y)}" x2="${vx + vw}" y2="${Y(y)}" stroke="#eef1f5" stroke-width="${sw * 0.6}"/>`;
+    const axes = `<line x1="${vx}" y1="0" x2="${vx + vw}" y2="0" stroke="#9ca3af" stroke-width="${sw}"/><line x1="0" y1="${vy}" x2="0" y2="${vy + vh}" stroke="#9ca3af" stroke-width="${sw}"/>`;
+    const far = (p, q) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      const L = 1000;
+      return [[p[0] - L * dx, p[1] - L * dy], [p[0] + L * dx, p[1] + L * dy]];
+    };
+    let shapes = '', labels = '';
+    for (const it of f.items || []) {
+      const c = col(it.color), w = (it.w || 1.4) * sw;
+      const dash = it.dash ? ` stroke-dasharray="${sw * 4} ${sw * 3}"` : '';
+      if (it.t === 'pt') {
+        shapes += `<circle cx="${it.x}" cy="${Y(it.y)}" r="${dot}" fill="${c}"/>`;
+        if (it.l) {
+          const p = it.pos || 'ne';
+          const dx = p.includes('e') ? off : p.includes('w') ? -off : 0;
+          const dy = p.includes('n') ? -off : p.includes('s') ? off * 1.6 : 0;
+          const anchor = p === 'n' || p === 's' ? 'middle' : (p.includes('w') ? 'end' : 'start');
+          labels += `<text x="${it.x + dx}" y="${Y(it.y) + dy}" font-size="${fs}" fill="${c}" text-anchor="${anchor}" font-weight="bold">${esc(it.l)}</text>`;
+        }
+      } else if (it.t === 'seg') {
+        shapes += `<line x1="${it.p[0]}" y1="${Y(it.p[1])}" x2="${it.q[0]}" y2="${Y(it.q[1])}" stroke="${c}" stroke-width="${w}"${dash}/>`;
+      } else if (it.t === 'poly') {
+        shapes += `<polygon points="${it.pts.map(p => `${p[0]},${Y(p[1])}`).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+      } else if (it.t === 'circle') {
+        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="none" stroke="${c}" stroke-width="${w}"${dash}/>`;
+      } else if (it.t === 'line') {
+        const [a, b] = far(it.p, it.q);
+        shapes += `<line x1="${a[0]}" y1="${Y(a[1])}" x2="${b[0]}" y2="${Y(b[1])}" stroke="${c}" stroke-width="${w}"/>`;
+      } else if (it.t === 'fn') {
+        const fn = new Function('x', 'return ' + it.expr);
+        let d = '', pen = false;
+        for (let i = 0; i <= 240; i++) {
+          const x = x0 - 1 + (x1 - x0 + 2) * i / 240;
+          const y = fn(x);
+          if (!isFinite(y) || Math.abs(y) > 1e6) { pen = false; continue; }
+          d += (pen ? 'L' : 'M') + `${x},${Y(y)} `;
+          pen = true;
+        }
+        shapes += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+      } else if (it.t === 'arrow') {
+        const [p, q] = it.p && it.q ? [it.p, it.q] : [[0, 0], [1, 0]];
+        shapes += `<line x1="${p[0]}" y1="${Y(p[1])}" x2="${q[0]}" y2="${Y(q[1])}" stroke="${c}" stroke-width="${w}" marker-end="url(#${cid}a)"/>`;
+      }
+    }
+    const marker = `<marker id="${cid}a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${sw * 4}" markerHeight="${sw * 4}" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f08a24"/></marker>`;
+    return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="100%" style="max-width:380px;display:block;margin:6px auto 0" role="img" aria-label="${esc(f.caption)}">
+      <defs><clipPath id="${cid}"><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}"/></clipPath>${marker}</defs>
+      <g clip-path="url(#${cid})">${grid}${axes}${shapes}</g>${labels}
+    </svg>`;
+  }
+
+  function renderFigure(f) {
+    return `<div class="fig"><div class="fig-cap">그림. ${esc(f.caption)}</div>${figSvg(f)}</div>`;
+  }
+
   function renderSub(s) {
-    const core = `<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const fig = FIGS[s.no] ? renderFigure(FIGS[s.no]) : '';
+    const core =`<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     const formulas = s.formulas?.length
       ? `<div class="label">공식·정리</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
       : '';
@@ -149,7 +221,7 @@
           return e ? `<div class="exam-link">· ${esc(e[0])} ${e[1]}번 (정답 ${esc(e[2])})</div>` : '';
         }).join('')}`
       : '';
-    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}</h3>${core}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
+    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}</h3>${core}${fig}${formulas}${examples}${practice}${mistakes}${exam}</div>`;
   }
 
   function renderChapter(data) {
@@ -184,9 +256,11 @@
       return;
     }
     CH = await res.json();
+    FIGS = await fetch('concept/gong2/figs1.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     renderToc(CH);
     renderChapter(CH);
   }
+  let FIGS = {};
   init();
 </script>
 </body>

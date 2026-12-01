@@ -42,7 +42,7 @@
             "no": "1.1.4", "title": "삼각형 내각의 이등분선의 성질",
             "core": ["∠A의 이등분선이 변 BC와 만나는 점을 D라 하면 BD : DC = AB : AC 입니다.", "외각의 이등분선은 BC를 바깥쪽에서 같은 비율로 나눕니다(외분)."],
             "formulas": [{ "name": "내각 이등분선", "tex": "\\overline{BD}:\\overline{DC}=\\overline{AB}:\\overline{AC}" }],
-            "examples": [{ "q": "AB = 6, AC = 3, BC = 9인 삼각형 ABC에서 ∠A의 이등분선이 BC와 만나는 점을 D라 할 때, BD의 길이를 구하시오.", "sol": ["BD : DC = 6 : 3 = 2 : 1 이고 BD + DC = 9 입니다.", "BD = 9 × 2/3 = 6"], "a": "6" }],
+            "examples": [{ "q": "AB = 6, AC = 4, BC = 5인 삼각형 ABC에서 ∠A의 이등분선이 BC와 만나는 점을 D라 할 때, BD의 길이를 구하시오.", "sol": ["BD : DC = 6 : 4 = 3 : 2 이고 BD + DC = 5 입니다.", "BD = 5 × 3/5 = 3"], "a": "3" }],
             "practice": [{ "q": "AB = 4, AC = 6, BC = 5인 삼각형에서 ∠A의 이등분선이 BC와 만나는 점을 D라 할 때, DC의 길이는?", "a": "3" }],
             "mistakes": ["비율을 BD : DC 가 아니라 AC : AB 로 놓는 실수 (BD는 AB 쪽에 가까운 쪽입니다)."],
             "exam": []
