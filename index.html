@@ -310,6 +310,10 @@
         <button class="side-btn subj-btn" data-subject="확률과통계">확통</button>
       </div>
       <div class="side-row">
+        <span class="row-label">NCS</span>
+        <button class="side-btn ncs-btn" id="ncsBtn">NCS</button>
+      </div>
+      <div class="side-row">
         <span class="row-label">전국연합</span>
         <button class="side-btn grade-btn" data-grade="고1">고1</button>
         <button class="side-btn grade-btn" data-grade="고2">고2</button>
@@ -1003,7 +1007,7 @@
   // 개념 / 전국연합 선택
   // 개념 과목 또는 전국연합 학년 중 하나만 선택됩니다.
   function setSelected(btn) {
-    document.querySelectorAll('.subj-btn, .grade-btn, .progress-btn').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.subj-btn, .grade-btn, .progress-btn, .ncs-btn').forEach(b => b.classList.toggle('active', b === btn));
   }
 
   // 개념 버튼: 과목별 개념 페이지(개념.html)로 이동합니다.
@@ -1012,6 +1016,14 @@
       window.location.href = '개념.html?subject=' + encodeURIComponent(btn.dataset.subject);
     };
   });
+  // NCS 버튼: 아직 자료가 없으므로 준비 중 안내를 표시합니다.
+  const ncsBtn = $('ncsBtn');
+  if (ncsBtn) ncsBtn.onclick = () => {
+    setSelected(ncsBtn);
+    $('heading').textContent = 'NCS';
+    const ex = $('examPanel');
+    if (ex) ex.textContent = 'NCS 자료는 준비 중입니다.';
+  };
   document.querySelectorAll('.grade-btn').forEach(btn => {
     btn.onclick = () => {
       setSelected(btn);
