@@ -309,6 +309,22 @@
     .hero-pill { padding: 14px 10px; }
   }
   @media (max-width: 420px) { .hero .pills { grid-template-columns: 1fr 1fr; gap: 10px; } }
+
+  /* 과목명도 공식처럼 텍스트로 흩어져 배치됩니다(클릭 없음). */
+  .hero .subj { display: block; white-space: nowrap; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-style: normal; font-weight: 800; color: #fff; text-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: clamp(16px, 2.4vw, 30px); letter-spacing: -0.01em; }
+  .hero .subj.s1 { top: 14%; left: 7%; transform: rotate(-6deg); }
+  .hero .subj.s2 { top: 9%; left: 45%; transform: rotate(4deg); font-size: clamp(18px, 2.8vw, 34px); color: #e9d5ff; }
+  .hero .subj.s3 { top: 44%; left: 20%; transform: rotate(-3deg); color: #fdba74; }
+  .hero .subj.s4 { top: 36%; right: 27%; transform: rotate(6deg); }
+  .hero .subj.s5 { top: 67%; left: 40%; transform: rotate(-5deg); color: #f0abfc; }
+  .hero .subj.s6 { top: 60%; right: 12%; transform: rotate(3deg); }
+  .hero .subj.s7 { top: 22%; right: 7%; transform: rotate(-4deg); color: #86efac; font-size: clamp(18px, 2.8vw, 34px); }
+  @media (max-width: 760px) {
+    .hero .subj.s1 { top: 18%; left: 6%; } .hero .subj.s2 { top: 8%; left: 52%; }
+    .hero .subj.s3 { top: 46%; left: 10%; } .hero .subj.s4 { top: 38%; right: 8%; }
+    .hero .subj.s5 { top: 70%; left: 14%; } .hero .subj.s6 { top: 64%; right: 8%; }
+    .hero .subj.s7 { top: 24%; right: 6%; }
+  }
 </style>
 </head>
 <body>
@@ -377,15 +393,13 @@
       <span class="fx fx6">θ ← θ − α∇J(θ)</span>
       <span class="fx fx7">P(A|B) = P(B|A)P(A) / P(B)</span>
       <span class="fx fx8">lim<sub>x→0</sub> sin x / x = 1</span>
-      <div class="pills">
-        <button class="hero-pill p-white" onclick="heroGo('공통수학1')">공통수학1</button>
-        <button class="hero-pill p-orange" onclick="heroGo('공통수학2')">공통수학2</button>
-        <button class="hero-pill p-purple" onclick="heroGo('대수')">대수</button>
-        <button class="hero-pill p-white" onclick="heroGo('기하')">기하</button>
-        <button class="hero-pill p-magenta" onclick="heroGo('미적분1')">미적분1</button>
-        <button class="hero-pill p-white" onclick="heroGo('미적분2')">미적분2</button>
-        <button class="hero-pill p-green" onclick="heroGo('NCS')">NCS</button>
-      </div>
+      <span class="fx subj s1">공통수학1</span>
+      <span class="fx subj s2">대수</span>
+      <span class="fx subj s3">공통수학2</span>
+      <span class="fx subj s4">기하</span>
+      <span class="fx subj s5">미적분1</span>
+      <span class="fx subj s6">미적분2</span>
+      <span class="fx subj s7">NCS</span>
     </div>
   </h2>
     <div class="sub" id="sub"></div>
