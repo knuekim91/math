@@ -127,16 +127,18 @@
       const lead = m.match(/^\s*/)[0], trail = m.match(/\s*$/)[0];
       let t = m.trim();
       if (!/[A-Za-z0-9²³₁₂√]/.test(t)) return m;
-      t = t.replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√([0-9A-Za-z]+)/g, '\\sqrt{$1}')
+      t = t.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')
+        .replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√([0-9A-Za-z]+)/g, '\\sqrt{$1}')
         .replace(/²/g, '^2').replace(/³/g, '^3').replace(/₁/g, '_1').replace(/₂/g, '_2')
         .replace(/−/g, '-').replace(/·/g, '\\cdot ').replace(/≠/g, '\\ne ').replace(/≤/g, '\\le ')
         .replace(/≥/g, '\\ge ').replace(/±/g, '\\pm ');
       return lead + '\\(' + t + '\\)' + trail;
     };
-    const run = '[A-Za-z0-9()+\\-−=·,.|²³₁₂√≤≥≠±/]+';
+    const run = '[A-Za-z0-9()+\\-−=·,.|²³₁₂√≤≥≠±/<>]+';
     return s.replace(new RegExp(`${run}(?: ${run})*`, 'g'), conv);
   }
-  const T = (s) => mathify(esc(s));
+  // 내용은 우리가 쓴 데이터이므로 HTML 이스케이프 없이 수식만 변환합니다. (&lt; 같은 문자가 그대로 보이는 문제 방지)
+  const T = (s) => mathify(String(s ?? ''));
 
   // 좌표평면 그림: 데이터(figs1.json)를 SVG로 그립니다. 직접 그린 그림입니다.
   let figCounter = 0;
