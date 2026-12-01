@@ -1586,6 +1586,13 @@
     { t: "부분적분 (ln x)", f: "\\int \\ln x\\,dx=x\\ln x-x+C" },
     { t: "부분적분 (x·ln x)", f: "\\int x\\ln x\\,dx=\\frac{x^2}{2}\\ln x-\\frac{x^2}{4}+C" },
   ];
+  // 수식 조판: MathJax 가 다 불러와질 때까지 기다렸다가 공식 카드를 그립니다.
+  function typesetHero(el) {
+    const go = () => { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise(el ? [el] : undefined); return true; } return false; };
+    if (go()) return;
+    let n = 0;
+    const t = setInterval(() => { if (go() || ++n > 60) clearInterval(t); }, 200);
+  }
   // 공식 카드 3개: 처음에는 무작위 3개를 보여 주고, 5초마다 한 칸씩 차례로 다른 공식으로 바꿉니다.
   (function rotateHeroFormulas() {
     const pool = HERO_FORMULAS.slice();
@@ -1597,7 +1604,7 @@
       if (!el) return;
       el.classList.add('hh-fade');
       setTimeout(() => {
-        el.innerHTML = '<div class="hh-card-t">' + item.t + '</div><div class="hh-card-f">\(' + item.f + '\)</div>'; if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]);
+        el.innerHTML = '<div class="hh-card-t">' + item.t + '</div><div class="hh-card-f">\(' + item.f + '\)</div>'; typesetHero(el);
         el.classList.remove('hh-fade');
       }, 350);
     };
