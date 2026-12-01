@@ -418,21 +418,6 @@
   cv.addEventListener('pointercancel', endDraw);
   window.addEventListener('resize', () => { if (document.getElementById('solo').classList.contains('open')) resizeCv(); });
 
-  // 풀이 등록: 태블릿 풀이판에 적은 내용을 PNG 파일로 저장합니다(학생 기기에 내려받기).
-  function saveSolution(i) {
-    const it = CUR.items[i];
-    if (!cv.width) { alert('먼저 「태블릿으로 풀기」에서 풀이를 적어 주세요.'); return; }
-    const out = document.createElement('canvas');
-    out.width = cv.width; out.height = cv.height;
-    const o = out.getContext('2d');
-    o.fillStyle = '#ffffff'; o.fillRect(0, 0, out.width, out.height);
-    o.drawImage(cv, 0, 0);
-    const a = document.createElement('a');
-    a.href = out.toDataURL('image/png');
-    a.download = `NCS_${CUR_CH}단원_${it.id}_풀이.png`;
-    a.click();
-  }
-
   // 인쇄/PDF용: 문제지(정답 없음) + 마지막 쪽에 정답·해설
   function buildPrint() {
     if (!CUR) return;
