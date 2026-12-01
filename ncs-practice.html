@@ -199,6 +199,7 @@
         <b>${st.done ? (st.sel === it.answer ? '정답입니다.' : '오답입니다. 정답: ' + CIRCLE[it.answer]) : ''}</b><br>
         해설: ${esc(it.sol)}
       </div>
+      <div class="msg" id="saveMsg"></div>
       <div class="msg">풀이 시간은 '응시 시작'을 누르면 기록됩니다. 종이에 풀거나 '태블릿으로 풀기'를 이용하세요.</div>`;
     renderList();
     if (timer) { clearInterval(timer); timer = null; }
@@ -232,16 +233,19 @@
 
   // 풀이 기록 저장: 로그인한 경우에만 서버(ncs_attempts)에 남깁니다.
   async function saveAttempt(it, st) {
+    const show = (t) => { const m = document.getElementById("saveMsg"); if (m) m.textContent = t; };
     try {
       const { data } = await window.db.auth.getSession();
       const token = data.session?.access_token;
-      if (!token) return;
-      await fetch(window.SB.url + "/rest/v1/ncs_attempts", {
+      if (!token) { show("저장 안 됨: 로그인 세션이 없습니다. 메인 화면에서 다시 로그인해 주세요."); return; }
+      const res = await fetch(window.SB.url + "/rest/v1/ncs_attempts", {
         method: "POST",
         headers: { apikey: window.SB.key, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ chapter: CUR_CH, item_id: it.id, level: it.level, answer: st.sel + 1, is_correct: st.sel === it.answer, time_sec: st.sec })
       });
-    } catch (e) { /* 저장 실패해도 풀이 화면은 그대로 둡니다 */ }
+      if (res.ok) show("풀이가 저장되었습니다.");
+      else show("저장 실패(" + res.status + "): " + (await res.text()).slice(0, 200));
+    } catch (e) { show("저장 실패: " + e.message); }
   }
   function submitAnswer() {
     const it = CUR.items[IDX];
