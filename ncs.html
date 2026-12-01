@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NCS 수리 개념 | 데프니의 수능 수학 탐구</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] },
+    startup: { typeset: false }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  /* NCS 전용 색: 수능 페이지(파랑)와 대비되도록 보라색 중심 */
+  :root { --main: #6d28d9; --main-dark: #4c1d95; --main-light: #f3e8ff; --accent: #c026d3; --tip: #fdf4ff; --tip-line: #d946ef; --bg: #faf7ff; --line: #e4d9f5; --text: #1f1638; --muted: #6b5f85; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: linear-gradient(90deg, var(--main-dark), var(--main)); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 19px; margin: 0; flex: 1 1 auto; }
+  header a, header button { color: var(--main); background: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer; }
+  header a.home-btn { display: inline-block; min-width: 64px; text-align: center; box-sizing: border-box; }
+  .wrap { display: grid; grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
+  nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
+  .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; cursor: pointer; }
+  .toc-ch.soon { color: var(--muted); cursor: default; }
+  .toc-body.hidden { display: none; }
+  .toc-sec { margin-bottom: 4px; }
+  .toc-sec.closed .sub { display: none; }
+  .toc-sec a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13.5px; cursor: pointer; }
+  .toc-sec a:hover { background: var(--main-light); }
+  .toc-sec .sub { padding-left: 22px; color: var(--muted); }
+  main { min-width: 0; }
+  .ch-head { background: linear-gradient(135deg, var(--main-light), #fff); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
+  .ch-head h2 { margin: 0 0 6px; font-size: 22px; color: var(--main-dark); }
+  .ch-head p { margin: 0 0 8px; color: var(--muted); line-height: 1.6; }
+  .plan { font-size: 13px; color: var(--main-dark); background: #fff; border: 1px dashed var(--main); border-radius: 8px; padding: 8px 10px; line-height: 1.7; }
+  .sec-title { font-size: 19px; color: var(--main-dark); margin: 22px 0 10px; border-bottom: 3px solid var(--accent); padding-bottom: 4px; }
+  .sub-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; scroll-margin-top: 12px; }
+  .sub-card h3 { margin: 0 0 10px; font-size: 16px; }
+  .sub-card h3 .no { color: var(--accent); margin-right: 6px; }
+  .label { font-size: 12px; font-weight: bold; color: var(--muted); margin: 12px 0 4px; letter-spacing: 0.02em; }
+  ul.core { margin: 0; padding-left: 18px; line-height: 1.7; }
+  .time { display: inline-block; font-size: 12px; font-weight: bold; color: var(--main-dark); background: var(--main-light); border-radius: 6px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 6px; }
+  .tool { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; font-size: 13px; line-height: 1.5; }
+  .tool b { color: var(--main-dark); display: block; margin-bottom: 2px; }
+  .photo { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .photo img { width: 100%; max-height: 360px; object-fit: contain; display: block; background: #fafafa; }
+  .photo .cap, .photo-slot { font-size: 13px; color: var(--muted); padding: 8px 10px; text-align: center; }
+  .photo-slot { border: 2px dashed #c4b5fd; border-radius: 10px; padding: 18px; background: #fff; margin: 10px 0 4px; }
+  .fig { margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .fig-cap { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; }
+  .formula { background: var(--main-light); border-left: 4px solid var(--main); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
+  .formula .fname { font-size: 12px; color: var(--main-dark); font-weight: bold; }
+  .tip { background: var(--tip); border-left: 4px solid var(--tip-line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; line-height: 1.7; font-size: 14px; }
+  .tip b { color: #86198f; }
+  .ex { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
+  .ex .q { font-weight: bold; line-height: 1.6; }
+  .ex ol, .ex ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; color: #374151; }
+  .toggle { margin-top: 6px; background: #fff; border: 1px solid var(--main); color: var(--main); border-radius: 7px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+  .answer { display: none; margin-top: 6px; color: var(--main-dark); font-weight: bold; }
+  .answer.open { display: block; }
+  .mistake { color: #831843; }
+  .placeholder { color: var(--muted); padding: 30px; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
+  @media (max-width: 860px) {
+    .wrap { grid-template-columns: 1fr; }
+    nav.toc { position: static; max-height: none; }
+  }
+  @media print {
+    header, nav.toc, .toggle, .no-print { display: none !important; }
+    body { background: #fff; }
+    .wrap { display: block; padding: 0; }
+    .sub-card, .ch-head { break-inside: avoid; border: none; padding: 8px 0; }
+    .answer { display: block !important; }
+    .ex { break-inside: avoid; }
+    .sec-title { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">NCS 수리 개념</h1>
+  <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
+  <a class="no-print home-btn" href="index.html">홈</a>
+</header>
+
+<div class="wrap">
+  <nav class="toc no-print" id="toc">
+    <div id="tocBody"><div>목차 불러오는 중…</div></div>
+  </nav>
+  <main id="content"><div class="placeholder">내용을 불러오는 중입니다…</div></main>
+</div>
+
+<script>
+  // NCS 수리 단원 목록. file 이 있는 단원만 내용을 보여 주고, 나머지는 "준비 중"으로 표시합니다.
+  const CHAPTERS = [
+    { file: 'concept/ncs/ch1.json', no: 1, title: '기초연산과 비율' },
+    { file: 'concept/ncs/ch2.json', no: 2, title: '거리·속력·시간' },
+    { file: 'concept/ncs/ch3.json', no: 3, title: '농도' },
+    { no: 4, title: '작업량과 일률' },
+    { no: 5, title: '경우의 수와 확률' },
+    { no: 6, title: '집합' },
+    { no: 7, title: '금액 계산 (원가·이익·할인)' },
+    { no: 8, title: '날짜와 요일' },
+    { no: 9, title: '기초통계' },
+    { no: 10, title: '도표분석' },
+    { no: 11, title: '도표작성' },
+    { no: 12, title: '종합 실전' },
+  ];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // 수식 변환 (개념.html과 같은 규칙)
+  function mathify(s) {
+    if (/\\/.test(s)) return s;
+    const conv = (m) => {
+      const lead = m.match(/^\s*/)[0], trail = m.match(/\s*$/)[0];
+      let t = m.trim();
+      if (!/[A-Za-z0-9²³₁₂√]/.test(t)) return m;
+      t = t.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')
+        .replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√([0-9A-Za-z]+)/g, '\\sqrt{$1}')
+        .replace(/²/g, '^2').replace(/³/g, '^3').replace(/₁/g, '_1').replace(/₂/g, '_2')
+        .replace(/−/g, '-').replace(/·/g, '\\cdot ').replace(/≠/g, '\\ne ').replace(/≤/g, '\\le ')
+        .replace(/≥/g, '\\ge ').replace(/±/g, '\\pm ');
+      return lead + '\\(' + t + '\\)' + trail;
+    };
+    const run = '[A-Za-z0-9()+\\-−=·,.|²³₁₂√≤≥≠±/<>]+';
+    return s.replace(new RegExp(`${run}(?: ${run})*`, 'g'), conv);
+  }
+  const T = (s) => mathify(String(s ?? ''));
+
+  // 그림(SVG): 데이터로 그립니다. 직접 그린 도해입니다.
+  let figCounter = 0;
+  function figSvg(f) {
+    const [x0, x1] = f.xr, [y0, y1] = f.yr;
+    const pad = 0.4;
+    const vx = x0 - pad, vw = (x1 - x0) + 2 * pad;
+    const vy = -(y1 + pad), vh = (y1 - y0) + 2 * pad;
+    const cid = 'nc' + (++figCounter);
+    const sw = vw / 260, dot = vw / 120, fs = vw / 30, off = vw / 45;
+    const col = (c) => c || '#6d28d9';
+    const Y = (y) => -y;
+    let shapes = '', labels = '';
+    for (const it of f.items || []) {
+      const c = col(it.color), w = (it.w || 1.4) * sw;
+      const dash = it.dash ? ` stroke-dasharray="${sw * 4} ${sw * 3}"` : '';
+      if (it.t === 'pt') {
+        shapes += `<circle cx="${it.x}" cy="${Y(it.y)}" r="${dot}" fill="${c}"/>`;
+        if (it.l) labels += `<text x="${it.x + off}" y="${Y(it.y) - off}" font-size="${fs}" fill="${c}" font-weight="bold">${esc(it.l)}</text>`;
+      } else if (it.t === 'seg') {
+        shapes += `<line x1="${it.p[0]}" y1="${Y(it.p[1])}" x2="${it.q[0]}" y2="${Y(it.q[1])}" stroke="${c}" stroke-width="${w}"${dash}/>`;
+      } else if (it.t === 'circle') {
+        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="none" stroke="${c}" stroke-width="${w}"${dash}/>`;
+      } else if (it.t === 'disk') {
+        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="${sw * 1.6}"/>`;
+      } else if (it.t === 'rect') {
+        shapes += `<rect x="${it.x}" y="${-(it.y + it.h)}" width="${it.w}" height="${it.h}" fill="${it.fill ? c : 'none'}" fill-opacity="${it.fill ? 0.12 : 1}" stroke="${c}" stroke-width="${sw * 1.2}"/>`;
+      } else if (it.t === 'vtext') {
+        labels += `<text x="${it.x}" y="${Y(it.y)}" font-size="${fs * (it.s || 1.15)}" fill="${c}" text-anchor="middle" font-weight="bold">${esc(it.text)}</text>`;
+      } else if (it.t === 'arrow') {
+        shapes += `<line x1="${it.p[0]}" y1="${Y(it.p[1])}" x2="${it.q[0]}" y2="${Y(it.q[1])}" stroke="${c}" stroke-width="${w}" marker-end="url(#${cid}a)"/>`;
+      }
+    }
+    const marker = `<marker id="${cid}a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${sw * 4}" markerHeight="${sw * 4}" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c026d3"/></marker>`;
+    return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="100%" style="max-width:380px;display:block;margin:6px auto 0" role="img" aria-label="${esc(f.caption)}">
+      <defs>${marker}</defs>${shapes}${labels}
+    </svg>`;
+  }
+  function renderFigure(f) {
+    return `<div class="fig"><div class="fig-cap">그림. ${T(f.caption)}</div>${figSvg(f)}</div>`;
+  }
+
+  // 실제 사진: concept/ncs/images 에 파일을 넣고 sub.photo 에 파일명을 적으면 표시됩니다. 없으면 자리 표시만 나옵니다.
+  function renderPhoto(p) {
+    if (!p) return '';
+    if (p.src) return `<div class="photo"><img src="${esc(p.src)}" alt="${esc(p.cap)}" onerror="this.parentElement.innerHTML='<div class=&quot;photo-slot&quot;>사진 파일을 찾지 못했습니다: ${esc(p.src)}</div>'"><div class="cap">사진. ${T(p.cap)}</div></div>`;
+    return `<div class="photo-slot">📷 실제 사진 자리: ${T(p.cap)}<br><small>${esc(p.hint || '')}</small></div>`;
+  }
+
+  function renderSub(s, figs) {
+    const fig = s.fig && figs[s.fig] ? renderFigure(figs[s.fig]) : '';
+    const tools = s.tools?.length
+      ? `<div class="label">준비물·도구</div><div class="tools">${s.tools.map(t => `<div class="tool"><b>${esc(t.name)}</b>${T(t.desc)}</div>`).join('')}</div>`
+      : '';
+    const core = `<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${T(x)}</li>`).join('')}</ul>`;
+    const formulas = s.formulas?.length
+      ? `<div class="label">핵심 공식</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
+      : '';
+    const tips = s.tips?.length
+      ? s.tips.map(t => `<div class="tip"><b>TIP · ${esc(t.title)}</b><br>${T(t.body)}</div>`).join('')
+      : '';
+    const examples = s.examples?.length
+      ? `<div class="label">예제</div>${s.examples.map((e, i) => `
+          <div class="ex">
+            <div class="q">예 ${i + 1}. ${T(e.q)}</div>
+            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">풀이 보기</button>
+            <div class="answer"><ol>${e.sol.map(x => `<li>${T(x)}</li>`).join('')}</ol>
+              <div>답: ${T(e.a)}</div></div>
+          </div>`).join('')}`
+      : '';
+    const practice = s.practice?.length
+      ? `<div class="label">연습 문제</div>${s.practice.map((p, i) => `
+          <div class="ex">
+            <div class="q">연습 ${i + 1}. ${T(p.q)}</div>
+            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">정답 보기</button>
+            <div class="answer">답: ${T(p.a)}</div>
+          </div>`).join('')}`
+      : '';
+    const mistakes = s.mistakes?.length
+      ? `<div class="label">자주 하는 실수</div><ul class="core mistake">${s.mistakes.map(x => `<li>${T(x)}</li>`).join('')}</ul>`
+      : '';
+    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}${s.min ? ` <span class="time">${esc(s.min)}</span>` : ''}</h3>${renderPhoto(s.photo)}${tools}${core}${fig}${formulas}${tips}${examples}${practice}${mistakes}</div>`;
+  }
+
+  function renderTocChapter(data) {
+    const secs = data.chapter.sections.map(sec => `
+      <div class="toc-sec">
+        <a href="#sec-${sec.no}" onclick="this.parentElement.classList.toggle('closed')"><strong>▾ ${esc(sec.no)} ${esc(sec.title)}</strong></a>
+        ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
+      </div>`).join('');
+    return `<div class="toc-ch" onclick="this.nextElementSibling.classList.toggle('hidden')">▾ ${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body">${secs}</div>`;
+  }
+
+  function renderToc(list) {
+    document.getElementById('tocBody').innerHTML = CHAPTERS.map(c => {
+      const d = list.find(x => x.chapter.no === c.no);
+      return d ? renderTocChapter(d) : `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span>(준비 중)</span></div>`;
+    }).join('');
+  }
+
+  function renderChapter(list, figs) {
+    const html = list.map(data => {
+      const ch = data.chapter;
+      const body = ch.sections.map(sec => `
+        <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
+        ${sec.subs.map(s => renderSub(s, figs)).join('')}`).join('');
+      return `<div class="ch-head" id="ch-${ch.no}"><h2>${ch.no}. ${esc(ch.title)}</h2><p>${T(ch.intro)}</p><div class="plan">⏱ 권장 2시간 구성: ${esc(ch.plan)}</div></div>${body}`;
+    }).join('');
+    document.getElementById('content').innerHTML = html;
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
+  }
+
+  async function init() {
+    const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    const files = CHAPTERS.filter(c => c.file);
+    const list = (await Promise.all(files.map(c => get(c.file)))).filter(Boolean);
+    const figs = (await get('concept/ncs/figs.json')) || {};
+    renderToc(list);
+    if (!list.length) {
+      document.getElementById('content').innerHTML = '<div class="placeholder">NCS 수리 개념을 준비 중입니다.</div>';
+      return;
+    }
+    renderChapter(list, figs);
+  }
+  init();
+</script>
+</body>
+</html>

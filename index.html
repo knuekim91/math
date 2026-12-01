@@ -1016,14 +1016,9 @@
       window.location.href = '개념.html?subject=' + encodeURIComponent(btn.dataset.subject);
     };
   });
-  // NCS 버튼: 아직 자료가 없으므로 준비 중 안내를 표시합니다.
+  // NCS 버튼: NCS 수리 개념 페이지(ncs.html)로 이동합니다.
   const ncsBtn = $('ncsBtn');
-  if (ncsBtn) ncsBtn.onclick = () => {
-    setSelected(ncsBtn);
-    $('heading').textContent = 'NCS';
-    const ex = $('examPanel');
-    if (ex) ex.textContent = 'NCS 자료는 준비 중입니다.';
-  };
+  if (ncsBtn) ncsBtn.onclick = () => { window.location.href = 'ncs.html'; };
   document.querySelectorAll('.grade-btn').forEach(btn => {
     btn.onclick = () => {
       setSelected(btn);
