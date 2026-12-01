@@ -57,6 +57,18 @@
   .signal { margin-top: 12px; font-weight: bold; padding: 8px 12px; border-radius: 8px; display: inline-block; }
   .sig-ok { background: #dcfce7; color: var(--ok); } .sig-ng { background: #fee2e2; color: var(--bad); } .sig-late { background: #ffedd5; color: #c2410c; }
   .choice.pick[disabled] { opacity: .55; }
+  .timer { font-size: 15px; font-weight: bold; color: var(--main); margin: 12px 0 8px; }
+  .timer.warn { color: #dc2626; }
+  .signal { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: bold; }
+  .sig-ok { background: #059669; color: #fff; } .sig-ng { background: #dc2626; color: #fff; } .sig-late { background: #ea580c; color: #fff; }
+  .my-ans { margin: 12px 0 10px; }
+  .pick-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pick, .submit-btn { box-sizing: border-box; height: 30px; min-width: 34px; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-family: inherit; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
+  .pick.on { background: var(--main); color: #fff; border-color: var(--main); }
+  .submit-btn { background: var(--main); color: #fff; border-color: var(--main); font-weight: bold; }
+  .submit-btn:disabled { opacity: .5; cursor: default; }
+  .ans-res { font-size: 14px; margin-top: 8px; }
+  .ok-t { color: #059669; } .ng-t { color: #dc2626; }
   .print-area { display: none; }
   @media (max-width: 860px) {
     .wrap { grid-template-columns: 1fr; }
@@ -206,10 +218,16 @@
     if (!r) return '';
     const n = stOf(it.id).attempts.length;
     let cls, text;
-    if (r.timed_out) { cls = 'sig-late'; text = '⏰ 시간 초과'; }
-    else if (r.is_correct) { cls = 'sig-ok'; text = '○ 정답!'; }
-    else { cls = 'sig-ng'; text = '× 오답'; }
-    return `<div class="signal ${cls}">${text} · ${n}회</div>`;
+    if (r.timed_out) { cls = 'sig-late'; text = '시간초과'; }
+    else if (r.is_correct) { cls = 'sig-ok'; text = '정답'; }
+    else { cls = 'sig-ng'; text = '오답'; }
+    return `<span class="signal ${cls}">${text} · ${n}회</span>`;
+  }
+
+  function histText(it) {
+    const a = stOf(it.id).attempts;
+    if (!a.length) return '';
+    return a.map((x, n) => `${n + 1}회 <span class="${x.timed_out || !x.is_correct ? 'ng-t' : 'ok-t'}">${x.timed_out ? '시간초과' : x.is_correct ? '맞음' : '틀림'}</span>`).join(' · ');
   }
 
   function renderItem(i) {
@@ -220,35 +238,36 @@
     const limit = LIMIT[it.level] || 150;
     const running = !!st.running;
     const left = running ? Math.max(0, limit - Math.floor((Date.now() - st.running) / 1000)) : limit;
-    const picks = it.choices.map((c, k) =>
-      `<button class="choice pick ${st.sel === k ? 'sel' : ''}" ${running ? '' : 'disabled'} onclick="pickChoice(${k})">${CIRCLE[k]} ${esc(c)}</button>`).join('');
-    const hist = stOf(it.id).attempts.map((a, n) => {
-      const res = a.timed_out ? '시간 초과' : a.is_correct ? '맞음' : '틀림';
-      return `${n + 1}회 ${res}${a.time_sec != null && !a.timed_out ? ` (${fmt(a.time_sec)})` : ''}`;
-    }).join(' · ');
+    const list = it.choices.map((c, k) => `${CIRCLE[k]} ${esc(c)}`).join('&nbsp;&nbsp;&nbsp;&nbsp;');
+    const picks = [0, 1, 2, 3, 4].slice(0, it.choices.length).map(k =>
+      `<button class="pick ${st.sel === k ? 'on' : ''}" onclick="pickChoice(${k})">${CIRCLE[k]}</button>`).join('');
+    const body = running
+      ? `<div class="timer" id="timer">남은 시간 ${fmt(left)}</div>
+         <div class="pick-row">${picks}<button class="submit-btn" onclick="submitAnswer()" ${st.sel === null ? 'disabled' : ''}>제출</button></div>`
+      : `<div class="timer" id="timer">제한 시간 ${fmt(limit)}</div>
+         <div class="pick-row"><button class="pick" style="min-width:64px" onclick="startItem()">응시</button></div>`;
+    const hist = histText(it);
     document.getElementById('view').innerHTML = `
       <div class="meta">
         <span class="num">${i + 1}번</span>
         <span class="badge ${lvCls}">${esc(it.level)}</span>
-        <span class="timer" id="timer">${running ? '남은 시간 ' + fmt(left) : '제한 시간 ' + fmt(limit)}</span>
       </div>
       <div class="qtext">${esc(it.q)}</div>
-      <div class="choices">${picks}</div>
+      <div class="msg" style="font-size:15px;color:var(--text)">${list}</div>
+      <div class="my-ans">
+        ${body}
+        <div style="margin-top:8px" id="sigline">${signalText(it)}</div>
+        ${hist ? `<div class="ans-res">${hist}</div>` : ''}
+      </div>
       <div class="actions">
-        ${running
-          ? `<button class="btn primary" onclick="submitAnswer()" ${st.sel === null ? 'disabled' : ''}>제출</button>`
-          : `<button class="btn primary" onclick="startItem()">응시 시작</button>`}
         <button class="btn" onclick="openSolo()">태블릿으로 풀기</button>
-        <button class="btn" onclick="toggleSol()">해설 보기</button>
+        <button class="btn" onclick="toggleSol()">정답 보기</button>
         ${i > 0 ? '<button class="btn" onclick="renderItem(' + (i - 1) + ')">이전</button>' : ''}
         ${i < CUR.items.length - 1 ? '<button class="btn" onclick="renderItem(' + (i + 1) + ')">다음</button>' : ''}
       </div>
-      <div id="sigline">${signalText(it)}</div>
-      ${hist ? `<div class="msg">${esc(hist)}</div>` : ''}
       <div class="sol" id="sol">
         <b>정답: ${CIRCLE[it.answer]}</b><br>해설: ${esc(it.sol)}
-      </div>
-      <div class="msg">응시 시작을 누르면 제한 시간이 흐르고, 시간 안에 보기를 골라 제출합니다. 제출 기록은 저장됩니다.</div>`;
+      </div>`;
     renderList();
     if (st.running) { clearInterval(st.iv); st.iv = setInterval(() => tick(it.id), 250); }
   }
@@ -277,7 +296,7 @@
     const left = limit - Math.floor((Date.now() - st.running) / 1000);
     const el = document.getElementById('timer');
     if (left <= 0) return record(id, null, true);
-    if (el && CUR.items[IDX].id === id) el.textContent = '남은 시간 ' + fmt(left);
+    if (el && CUR.items[IDX].id === id) { el.textContent = '남은 시간 ' + fmt(left); el.classList.toggle('warn', left <= 10); }
   }
 
   function pickChoice(k) {
