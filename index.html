@@ -454,9 +454,9 @@
         <p class="hh-sub">교과 순서대로 개념을 쌓고, 유형 연습과 실전 문제로 완성합니다.</p>
       </div>
       <div class="hh-cards">
-        <div class="hh-card"><div class="hh-card-t">피타고라스 정리</div><div class="hh-card-f">a² + b² = c²</div></div>
-        <div class="hh-card"><div class="hh-card-t">오일러 공식</div><div class="hh-card-f">e<sup>iπ</sup> + 1 = 0</div></div>
-        <div class="hh-card"><div class="hh-card-t">미적분의 기본정리</div><div class="hh-card-f">∫ₐᵇ f′(x) dx = f(b) − f(a)</div></div>
+        <div class="hh-card" id="hc1"></div>
+        <div class="hh-card" id="hc2"></div>
+        <div class="hh-card" id="hc3"></div>
       </div>
       <div class="hh-subjects" aria-label="교과 선택">
         <button class="hh-subj s-ncs" onclick="heroGo('NCS')"><span class="hs-ic">✓</span><span class="hs-tx">NCS 수리</span></button>
@@ -1501,6 +1501,34 @@
   }
 
 
+
+  // 메인 공식 카드: 새로고침할 때마다 공식 목록에서 3개를 무작위로 골라 보여 줍니다.
+  const HERO_FORMULAS = [
+    { t: '피타고라스 정리', f: 'a<sup>2</sup> + b<sup>2</sup> = c<sup>2</sup>' },
+    { t: '오일러 공식', f: 'e<sup>iπ</sup> + 1 = 0' },
+    { t: '미적분의 기본정리', f: '∫<sub>a</sub><sup>b</sup> f′(x) dx = f(b) − f(a)' },
+    { t: '근의 공식', f: 'x = (−b ± √(b² − 4ac)) / 2a' },
+    { t: '황금비', f: 'φ = (1 + √5) / 2' },
+    { t: '미분의 정의', f: "f′(x) = lim<sub>h→0</sub> (f(x+h) − f(x)) / h" },
+    { t: '정규분포 확률밀도', f: 'f(x) = 1/(σ√(2π)) · e<sup>−(x−μ)²/2σ²</sup>' },
+    { t: '등차수열의 합', f: 'Σ<sub>k=1</sub><sup>n</sup> k = n(n+1) / 2' },
+    { t: '삼각함수 기본 관계', f: 'sin²θ + cos²θ = 1' },
+    { t: '로그의 성질', f: 'log(ab) = log a + log b' },
+    { t: '이항정리', f: '(a+b)<sup>n</sup> = Σ C(n,k) a<sup>n−k</sup> b<sup>k</sup>' },
+    { t: '극한의 기본 공식', f: 'lim<sub>x→0</sub> sin x / x = 1' },
+    { t: '베이즈 정리', f: 'P(A|B) = P(B|A)P(A) / P(B)' },
+    { t: '오일러 다면체 정리', f: 'V − E + F = 2' },
+    { t: '시그모이드 함수', f: 'σ(z) = 1 / (1 + e<sup>−z</sup>)' },
+    { t: '경사하강법', f: 'θ ← θ − α∇J(θ)' },
+  ];
+  (function pickHeroFormulas() {
+    const pool = HERO_FORMULAS.slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    [1, 2, 3].forEach((n, k) => {
+      const el = document.getElementById('hc' + n);
+      if (el) el.innerHTML = '<div class="hh-card-t">' + pool[k].t + '</div><div class="hh-card-f">' + pool[k].f + '</div>';
+    });
+  })();
   // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
   window.heroGo = (name) => {
     if (name === 'NCS') return (window.location.href = 'ncs.html');
