@@ -276,6 +276,9 @@
     .prog-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
     .prog-ncs { margin-top: 0; position: sticky; top: 12px; background: #fff; border: 1px solid #e4d9f5; border-radius: 12px; padding: 12px; }
   }
+  .user-prog { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .user-prog th, .user-prog td { border-bottom: 1px solid #e5e7eb; padding: 8px 6px; text-align: center; }
+  .user-prog thead th { background: #f3f4f6; }
 </style>
 </head>
 <body>
@@ -306,6 +309,7 @@
       <div class="side-row">
         <span class="row-label">내 학습</span>
         <button class="side-btn progress-btn" id="progressBtn">내 진도</button>
+        <button class="side-btn progress-btn" id="userProgBtn" hidden>사용자별 진도</button>
       </div>
       <div class="side-row">
         <span class="row-label">개념</span>
@@ -562,6 +566,8 @@
   window.editName = () => { nameEditing = true; renderAuth(window.CURRENT_USER); };
 
   function renderAuth(user) {
+    const upb = $('userProgBtn');
+    if (upb) upb.hidden = !(user && user.app_metadata?.role === 'admin');
     window.CURRENT_USER = user || null;
     // 로그인 상태가 바뀌면(로그인/로그아웃) 이전 사용자의 답·좋아요 표시를 지우고 목록을 다시 그립니다.
     const loggedIn = !!user;
@@ -1177,6 +1183,48 @@
       </div>`;
   }
   // 내 진도: 로그인한 계정이 푼 문항을 단원/전국연합 회차별로 모아, 풀이 수·정답률·문항별 결과를 보여 줍니다.
+  // 사용자별 진도 (관리자 전용): 계정마다 전국연합·NCS 풀이 수와 정답 수를 표로 보여 줍니다.
+  $('userProgBtn').onclick = () => {
+    setSelected($('userProgBtn'));
+    const side = $('side');
+    side.classList.remove('view-exam', 'view-concept');
+    $('qFab').hidden = true;
+    closeQSheet();
+    showUserProgress();
+  };
+  async function showUserProgress() {
+    $('heading').textContent = '사용자별 진도';
+    $('sub').textContent = '';
+    $('examPanel').textContent = '';
+    $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
+    const token = await currentToken();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_user_progress`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: '{}'
+    });
+    if (!res.ok) { $('items').innerHTML = '<div class="empty">관리자만 볼 수 있습니다. (' + res.status + ')</div>'; return; }
+    const rows = await res.json();
+    const fmtDate = (t) => t ? new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+    const body = rows.map(r => `
+      <tr>
+        <td><strong>${esc(r.name)}</strong></td>
+        <td>${r.exam_tried}</td><td>${r.exam_right}</td>
+        <td>${r.exam_tried ? Math.round(r.exam_right / r.exam_tried * 100) : 0}%</td>
+        <td>${r.ncs_tried}</td><td>${r.ncs_right}</td>
+        <td>${r.ncs_tried ? Math.round(r.ncs_right / r.ncs_tried * 100) : 0}%</td>
+        <td>${fmtDate(r.last_at)}</td>
+      </tr>`).join('');
+    $('items').innerHTML = `
+      <div class="prog-group">
+        <table class="user-prog">
+          <thead><tr><th rowspan="2">이름</th><th colspan="3">전국연합</th><th colspan="3">NCS 실전문제</th><th rowspan="2">최근 풀이</th></tr>
+          <tr><th>푼 문항</th><th>정답</th><th>정답률</th><th>푼 문항</th><th>정답</th><th>정답률</th></tr></thead>
+          <tbody>${body || '<tr><td colspan="8" class="muted">풀이 기록이 있는 사용자가 없습니다.</td></tr>'}</tbody>
+        </table>
+      </div>`;
+  }
+
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
     const side = $('side');
