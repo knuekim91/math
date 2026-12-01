@@ -352,7 +352,7 @@
       for (const el of cards) { if (el.getBoundingClientRect().top <= limit) current = el; else break; }
       if (current) localStorage.setItem(LAST_KEY, current.id);
     };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(save); } }, { passive: true });
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; setTimeout(save, 200); } }, { passive: true });
   }
 
   function renderToc(list) {
