@@ -211,7 +211,14 @@
     const fig = FIGS[s.no] ? renderFigure(FIGS[s.no]) : '';
     const core =`<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${T(x)}</li>`).join('')}</ul>`;
     const formulas = s.formulas?.length
-      ? `<div class="label">공식·정리</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
+      ? `<div class="label">공식·정리</div>${s.formulas.map((f, i) => {
+          const steps = (PROOFS[s.no] || [])[i];
+          const proof = steps
+            ? `<button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">증명 보기</button>
+               <div class="answer proof"><ol>${steps.map(x => `<li>${T(x)}</li>`).join('')}</ol></div>`
+            : '';
+          return `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]${proof}</div>`;
+        }).join('')}`
       : '';
     const examples = s.examples?.length
       ? `<div class="label">예제</div>${s.examples.map((e, i) => `
@@ -275,10 +282,12 @@
     }
     CH = await res.json();
     FIGS = await fetch('concept/gong2/figs1.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+    PROOFS = await fetch('concept/gong2/proofs1.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
     renderToc(CH);
     renderChapter(CH);
   }
   let FIGS = {};
+  let PROOFS = {};
   init();
 </script>
 </body>
