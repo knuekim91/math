@@ -54,6 +54,9 @@
   .work-bar button, .work-bar select, .work-bar input { font-size: 13px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
   .work-bar button.on { background: var(--main); color: #fff; }
   #cv { flex: 1; width: 100%; touch-action: none; background: #fff; }
+  .signal { margin-top: 12px; font-weight: bold; padding: 8px 12px; border-radius: 8px; display: inline-block; }
+  .sig-ok { background: #dcfce7; color: var(--ok); } .sig-ng { background: #fee2e2; color: var(--bad); } .sig-late { background: #ffedd5; color: #c2410c; }
+  .choice.pick[disabled] { opacity: .55; }
   .print-area { display: none; }
   @media (max-width: 860px) {
     .wrap { grid-template-columns: 1fr; }
@@ -134,13 +137,18 @@
     { no: 3, title: '농도', file: null },
   ];
   const LEVEL_ORDER = ['기본', '응용', '고난도'];
+  // 제한 시간(초): 전국연합 응시 방식과 같이 문항마다 시간이 정해져 있습니다.
+  const LIMIT = { '기본': 150, '응용': 240, '고난도': 240 };
   const CIRCLE = ['①', '②', '③', '④', '⑤'];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
   let CUR = null;      // 현재 단원 데이터
   let CUR_CH = null;   // 현재 단원 번호
   let IDX = 0;         // 현재 문항 인덱스
-  const STATE = {};    // 문항별 선택/채점 상태
-  let timer = null, startedAt = 0;
+  // 문항별 상태: attempts(제출 기록), running(응시 시작 시각), sel(고른 보기), iv(타이머)
+  const STATE = {};
+  const stOf = (id) => STATE[id] || (STATE[id] = { attempts: [], running: 0, sel: null, iv: null, last: 0 });
 
   function renderTabs() {
     document.getElementById('tabs').innerHTML = CHAPTERS.map(c =>
@@ -156,106 +164,173 @@
     IDX = 0;
     document.getElementById('title').textContent = `NCS 실전문제 · ${ch.no}. ${ch.title}`;
     renderTabs();
+    await loadHistory();
     renderList();
     renderItem(0);
     buildPrint();
+  }
+
+  // 로그인한 계정의 이전 풀이 기록을 불러와 문항 상태에 채웁니다.
+  async function loadHistory() {
+    try {
+      const { data } = await window.db.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token || !CUR) return;
+      const rows = await fetch(`${window.SB.url}/rest/v1/ncs_attempts?select=item_id,answer,is_correct,time_sec,created_at&chapter=eq.${CUR_CH}&order=created_at.asc`, {
+        headers: { apikey: window.SB.key, Authorization: 'Bearer ' + token }
+      }).then(r => r.json());
+      if (!Array.isArray(rows)) return;
+      rows.forEach(r => {
+        const st = stOf(r.item_id);
+        st.attempts.push({ answer: r.answer, is_correct: r.is_correct, time_sec: r.time_sec, timed_out: r.answer === null });
+      });
+    } catch (e) { /* 기록을 못 불러와도 풀이는 할 수 있습니다 */ }
+  }
+
+  function latestOf(id) {
+    const a = stOf(id).attempts;
+    return a.length ? a[a.length - 1] : null;
   }
 
   function renderList() {
     const items = CUR.items;
     document.getElementById('list').innerHTML = LEVEL_ORDER.map(lv => {
       const btns = items.map((it, i) => it.level === lv
-        ? `<button class="qbtn ${i === IDX ? 'on' : ''} ${STATE[it.id]?.done ? 'done' : ''}" onclick="renderItem(${i})">${i + 1}</button>` : '').join('');
+        ? `<button class="qbtn ${i === IDX ? 'on' : ''} ${stOf(it.id).attempts.length ? 'done' : ''}" onclick="renderItem(${i})">${i + 1}</button>` : '').join('');
       return `<div class="grp">${lv}</div><div>${btns}</div>`;
     }).join('');
+  }
+
+  function signalText(it) {
+    const r = latestOf(it.id);
+    if (!r) return '';
+    const n = stOf(it.id).attempts.length;
+    let cls, text;
+    if (r.timed_out) { cls = 'sig-late'; text = '⏰ 시간 초과'; }
+    else if (r.is_correct) { cls = 'sig-ok'; text = '○ 정답!'; }
+    else { cls = 'sig-ng'; text = '× 오답'; }
+    return `<div class="signal ${cls}">${text} · ${n}회</div>`;
   }
 
   function renderItem(i) {
     IDX = i;
     const it = CUR.items[i];
-    const st = STATE[it.id] || (STATE[it.id] = { sel: null, done: false, sec: 0 });
+    const st = stOf(it.id);
     const lvCls = it.level === '고난도' ? 'hard' : it.level === '응용' ? 'adv' : '';
+    const limit = LIMIT[it.level] || 150;
+    const running = !!st.running;
+    const left = running ? Math.max(0, limit - Math.floor((Date.now() - st.running) / 1000)) : limit;
+    const picks = it.choices.map((c, k) =>
+      `<button class="choice pick ${st.sel === k ? 'sel' : ''}" ${running ? '' : 'disabled'} onclick="pickChoice(${k})">${CIRCLE[k]} ${esc(c)}</button>`).join('');
+    const hist = stOf(it.id).attempts.map((a, n) => {
+      const res = a.timed_out ? '시간 초과' : a.is_correct ? '맞음' : '틀림';
+      return `${n + 1}회 ${res}${a.time_sec != null && !a.timed_out ? ` (${fmt(a.time_sec)})` : ''}`;
+    }).join(' · ');
     document.getElementById('view').innerHTML = `
       <div class="meta">
         <span class="num">${i + 1}번</span>
         <span class="badge ${lvCls}">${esc(it.level)}</span>
-        <span class="timer" id="timer">${fmt(st.sec)}</span>
+        <span class="timer" id="timer">${running ? '남은 시간 ' + fmt(left) : '제한 시간 ' + fmt(limit)}</span>
       </div>
       <div class="qtext">${esc(it.q)}</div>
-      <div class="choices">${it.choices.map((c, k) => {
-        let cls = 'choice';
-        if (st.sel === k) cls += ' sel';
-        if (st.done) { if (k === it.answer) cls += ' right'; else if (st.sel === k) cls += ' wrong'; }
-        return `<button class="${cls}" ${st.done ? 'disabled' : ''} onclick="choose(${k})">${CIRCLE[k]} ${esc(c)}</button>`;
-      }).join('')}</div>
+      <div class="choices">${picks}</div>
       <div class="actions">
-        <button class="btn primary" id="startBtn" onclick="startTimer()" ${st.done ? 'disabled' : ''}>응시 시작</button>
-        <button class="btn" onclick="submitAnswer()" ${st.done || st.sel === null ? 'disabled' : ''}>답 제출</button>
+        ${running
+          ? `<button class="btn primary" onclick="submitAnswer()" ${st.sel === null ? 'disabled' : ''}>제출</button>`
+          : `<button class="btn primary" onclick="startItem()">응시 시작</button>`}
         <button class="btn" onclick="openSolo()">태블릿으로 풀기</button>
+        <button class="btn" onclick="toggleSol()">해설 보기</button>
         ${i > 0 ? '<button class="btn" onclick="renderItem(' + (i - 1) + ')">이전</button>' : ''}
         ${i < CUR.items.length - 1 ? '<button class="btn" onclick="renderItem(' + (i + 1) + ')">다음</button>' : ''}
       </div>
-      <div class="sol ${st.done ? 'open' : ''}" id="sol">
-        <b>${st.done ? (st.sel === it.answer ? '정답입니다.' : '오답입니다. 정답: ' + CIRCLE[it.answer]) : ''}</b><br>
-        해설: ${esc(it.sol)}
+      <div id="sigline">${signalText(it)}</div>
+      ${hist ? `<div class="msg">${esc(hist)}</div>` : ''}
+      <div class="sol" id="sol">
+        <b>정답: ${CIRCLE[it.answer]}</b><br>해설: ${esc(it.sol)}
       </div>
-      <div class="msg" id="saveMsg"></div>
-      <div class="msg">풀이 시간은 '응시 시작'을 누르면 기록됩니다. 종이에 풀거나 '태블릿으로 풀기'를 이용하세요.</div>`;
+      <div class="msg">응시 시작을 누르면 제한 시간이 흐르고, 시간 안에 보기를 골라 제출합니다. 제출 기록은 저장됩니다.</div>`;
     renderList();
-    if (timer) { clearInterval(timer); timer = null; }
-    if (st.running && !st.done) { startedAt = Date.now() - st.sec * 1000; timer = setInterval(tick, 1000); tick(); }
+    if (st.running) { clearInterval(st.iv); st.iv = setInterval(() => tick(it.id), 250); }
   }
 
-  function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
-  function startTimer() {
-    const st = STATE[CUR.items[IDX].id];
-    if (st.done) return;
-    st.running = true;
-    startedAt = Date.now() - st.sec * 1000;
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, 1000);
-    tick();
-    document.getElementById('startBtn').disabled = true;
+  function toggleSol() {
+    const el = document.getElementById('sol');
+    if (el) el.classList.toggle('open');
   }
-  function tick() {
+
+  // 응시 시작: 보기가 열리고 제한 시간이 흐르기 시작합니다.
+  function startItem() {
     const it = CUR.items[IDX];
-    const st = STATE[it.id];
-    if (!st.done) st.sec = Math.floor((Date.now() - startedAt) / 1000);
-    const el = document.getElementById('timer');
-    if (el) el.textContent = fmt(st.sec);
+    const st = stOf(it.id);
+    if (st.running) return;
+    st.running = Date.now();
+    st.sel = null;
+    st.iv = setInterval(() => tick(it.id), 250);
+    renderItem(IDX);
   }
-  function choose(k) {
-    const st = STATE[CUR.items[IDX].id];
-    if (st.done) return;
+
+  function tick(id) {
+    const st = stOf(id);
+    if (!st.running) return;
+    const it = CUR.items.find(x => x.id === id);
+    const limit = LIMIT[it.level] || 150;
+    const left = limit - Math.floor((Date.now() - st.running) / 1000);
+    const el = document.getElementById('timer');
+    if (left <= 0) return record(id, null, true);
+    if (el && CUR.items[IDX].id === id) el.textContent = '남은 시간 ' + fmt(left);
+  }
+
+  function pickChoice(k) {
+    const it = CUR.items[IDX];
+    const st = stOf(it.id);
+    if (!st.running) return;
     st.sel = k;
     renderItem(IDX);
   }
 
+  function submitAnswer() {
+    const it = CUR.items[IDX];
+    const st = stOf(it.id);
+    if (!st.running || st.sel === null) return;
+    record(it.id, st.sel, false);
+  }
+
+  // 제출 1회를 기록합니다. 시간 초과는 answer 가 null 로 저장되고 오답으로 셉니다.
+  function record(id, sel, timedOut) {
+    const st = stOf(id);
+    if (!st.running) return;
+    const it = CUR.items.find(x => x.id === id);
+    const limit = LIMIT[it.level] || 150;
+    const elapsed = Math.min(limit, Math.round((Date.now() - st.running) / 1000));
+    clearInterval(st.iv);
+    st.iv = null;
+    st.running = 0;
+    st.sel = null;
+    const row = {
+      answer: timedOut ? null : sel + 1,
+      is_correct: !timedOut && sel === it.answer,
+      time_sec: timedOut ? limit : elapsed,
+      timed_out: timedOut,
+    };
+    st.attempts.push(row);
+    saveAttempt(it, row);
+    renderItem(CUR.items.findIndex(x => x.id === id));
+  }
+
   // 풀이 기록 저장: 로그인한 경우에만 서버(ncs_attempts)에 남깁니다.
-  async function saveAttempt(it, st) {
-    const show = (t) => { const m = document.getElementById("saveMsg"); if (m) m.textContent = t; };
+  async function saveAttempt(it, row) {
+    const show = (t) => { const m = document.getElementById('sigline'); if (m) m.insertAdjacentHTML('beforeend', `<div class="msg">${esc(t)}</div>`); };
     try {
       const { data } = await window.db.auth.getSession();
       const token = data.session?.access_token;
-      if (!token) { show("저장 안 됨: 로그인 세션이 없습니다. 메인 화면에서 다시 로그인해 주세요."); return; }
-      const res = await fetch(window.SB.url + "/rest/v1/ncs_attempts", {
-        method: "POST",
-        headers: { apikey: window.SB.key, Authorization: "Bearer " + token, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ chapter: CUR_CH, item_id: it.id, level: it.level, answer: st.sel + 1, is_correct: st.sel === it.answer, time_sec: st.sec })
+      if (!token) { show('저장 안 됨: 로그인 세션이 없습니다. 메인 화면에서 다시 로그인해 주세요.'); return; }
+      const res = await fetch(window.SB.url + '/rest/v1/ncs_attempts', {
+        method: 'POST',
+        headers: { apikey: window.SB.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ chapter: CUR_CH, item_id: it.id, level: it.level, answer: row.answer, is_correct: row.is_correct, time_sec: row.time_sec })
       });
-      if (res.ok) show("풀이가 저장되었습니다.");
-      else show("저장 실패(" + res.status + "): " + (await res.text()).slice(0, 200));
-    } catch (e) { show("저장 실패: " + e.message); }
-  }
-  function submitAnswer() {
-    const it = CUR.items[IDX];
-    const st = STATE[it.id];
-    if (st.sel === null) return;
-    st.done = true;
-    st.running = false;
-    saveAttempt(it, st);
-    if (timer) { clearInterval(timer); timer = null; }
-    renderItem(IDX);
+      if (!res.ok) show('저장 실패(' + res.status + '): ' + (await res.text()).slice(0, 200));
+    } catch (e) { show('저장 실패: ' + e.message); }
   }
 
   // 태블릿 풀이 창: 문제 텍스트를 왼쪽에, 풀이 캔버스를 오른쪽에 둡니다.
