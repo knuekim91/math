@@ -292,7 +292,7 @@
     const examples = s.examples?.length
       ? `<div class="label">예제</div>${s.examples.map((e, i) => `
           <div class="ex">
-            <div class="q">예 ${i + 1}. ${T(e.q)}</div>
+            <div class="q">예 ${i + 1}. ${T(e.q).replace(/\s*([㉠㉡㉢㉣]|[ㄱㄴㄷ][.)])/g, '<br>$1')}</div>
             <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">풀이 보기</button>
             <div class="answer"><ol>${e.sol.map(x => `<li>${T(x)}</li>`).join('')}</ol>
               <div>답: ${T(e.a)}</div></div>
