@@ -248,6 +248,8 @@
     #side.open #sidePanel { width: 100%; }
     #navTab { writing-mode: horizontal-tb; width: 100%; height: 36px; padding: 0 16px; letter-spacing: 1px; text-align: left; }
     #sidePanel { height: auto; }
+    /* 닫혀 있을 때는 패널을 완전히 숨겨서, 너비 0 안에서 버튼이 세로로 쌓여 빈 공간을 만드는 것을 막습니다. */
+    #side:not(.open) #sidePanel { display: none; }
     #nav { max-height: 260px; }
     #side.view-exam #examPanel { display: none; }
     .qnav-grid { grid-template-columns: repeat(10, 1fr); }
