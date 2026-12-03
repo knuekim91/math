@@ -285,7 +285,8 @@
   }
 
   function renderSub(s) {
-    const fig = FIGS[s.no] ? renderFigure(FIGS[s.no]) : '';
+    // 한 소단원에 그림이 여러 장이면(배열) 차례로 모두 보여 줍니다.
+    const fig = [].concat(FIGS[s.no] || []).map(renderFigure).join('');
     const core =`<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${T(x)}</li>`).join('')}</ul>`;
     const formulas = s.formulas?.length
       ? `<div class="label">공식·정리</div>${s.formulas.map((f, i) => {
@@ -359,7 +360,7 @@
       document.getElementById('content').innerHTML = '<div class="placeholder">개념 내용을 불러오지 못했습니다.</div>';
       return;
     }
-    const figFiles = ['concept/gong2/figs1.json', 'concept/gong2/figs2.json'];
+    const figFiles = ['concept/gong2/figs1.json', 'concept/gong2/figs2.json', 'concept/gong2/figs3.json'];
     const proofFiles = ['concept/gong2/proofs1.json', 'concept/gong2/proofs2.json'];
     for (const u of figFiles) Object.assign(FIGS, (await get(u)) || {});
     for (const u of proofFiles) Object.assign(PROOFS, (await get(u)) || {});
