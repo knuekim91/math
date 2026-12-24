@@ -226,7 +226,7 @@
   .exam-chip:hover { background: var(--main-light); }
   .exam-chip.on { background: var(--main); color: #fff; }
   .exam-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .exam-grades { display: flex; gap: 8px; }
+  .exam-grades { display: flex; gap: 8px; } .help-list { display: grid; gap: 8px; } .help-item { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
   .exam-grade { background: #fff; color: var(--main); border: 2px solid var(--main); border-radius: 10px; padding: 7px 18px; font-size: 15px; font-weight: bold; cursor: pointer; }
   .exam-grade.on { background: var(--main); color: #fff; }
   .my-ans { margin: 12px 0 10px; }
@@ -435,6 +435,7 @@
         <span class="row-label">내 학습</span>
         <button class="side-btn progress-btn" id="progressBtn">내 진도</button>
         <button class="side-btn progress-btn" id="userProgBtn" hidden>사용자별 진도</button>
+        <button class="side-btn progress-btn" id="helpBtn" hidden>help</button>
       </div>
       <div class="side-row">
         <span class="row-label">개념</span>
@@ -735,6 +736,7 @@
   function renderAuth(user) {
     const upb = $('userProgBtn');
     if (upb) upb.hidden = !(user && user.app_metadata?.role === 'admin');
+    const hpb = $('helpBtn'); if (hpb) hpb.hidden = !(user && user.app_metadata?.role === 'admin');
     window.CURRENT_USER = user || null;
     // 로그인 상태가 바뀌면(로그인/로그아웃) 이전 사용자의 답·좋아요 표시를 지우고 목록을 다시 그립니다.
     const loggedIn = !!user;
@@ -1127,7 +1129,7 @@
       </div>`;
     const actions = `
       <div class="actions">
-        <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답 보기</button>
+        <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답</button>
         <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 · 다른 풀이</button>
       </div>`;
     return `
@@ -1390,6 +1392,38 @@
       </div>`;
   }
 
+
+  // 쌤 help: 학생이 문항에 도움을 요청합니다. 요청 목록은 관리자만 볼 수 있습니다(DB 권한으로도 막힘).
+  const HELP_GRADE = { 'EXAM-1G': '고1', 'EXAM-2G': '고2', 'EXAM-3G': '고3', 'NCS': 'NCS' };
+  window.askHelp = async (id, btn) => {
+    if (!window.CURRENT_USER) { openAuth('login'); return; }
+    const { error } = await db.from('help_requests').insert({ item_id: id });
+    if (error) { showError('help 요청 실패: ' + error.message); return; }
+    btn.textContent = '요청됨 ✓';
+    btn.disabled = true;
+  };
+  $('helpBtn').onclick = async () => {
+    setSelected($('helpBtn'));
+    const side = $('side');
+    side.classList.remove('view-exam', 'view-concept');
+    $('qFab').hidden = true;
+    closeQSheet();
+    $('heading').textContent = 'help 요청 목록';
+    $('sub').textContent = '학생이 쌤 help를 누른 문항입니다. 문항을 누르면 해당 문항으로 이동합니다.';
+    $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
+    const { data, error } = await db.from('help_requests').select('item_id, created_at').order('created_at', { ascending: false });
+    if (error) { $('items').innerHTML = '<div class="empty">' + esc(error.message) + '</div>'; return; }
+    const agg = {};
+    (data || []).forEach(r => { const a = agg[r.item_id] || (agg[r.item_id] = { n: 0, last: r.created_at }); a.n++; });
+    const ids = Object.keys(agg);
+    if (!ids.length) { $('items').innerHTML = '<div class="empty">아직 help 요청이 없습니다.</div>'; return; }
+    $('items').innerHTML = '<div class="help-list">' + ids.map(id => {
+      const pre = Object.keys(HELP_GRADE).find(p => id.startsWith(p));
+      const g = pre ? HELP_GRADE[pre] : '';
+      const href = g ? 'index.html?view=exam&grade=' + encodeURIComponent(g) + '#q-' + encodeURIComponent(id) : '#';
+      return '<a class="help-item" href="' + href + '">' + esc(id) + ' · ' + esc(g) + ' · ' + agg[id].n + '건 · 최근 ' + esc(new Date(agg[id].last).toLocaleString('ko-KR')) + '</a>';
+    }).join('') + '</div>';
+  };
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
     const side = $('side');
@@ -1983,9 +2017,10 @@
         <div class="actions">
           <button class="ghost" id="start-${it.id}" onclick="startExam('${it.id}')">응시</button>
           <span class="signal" id="sig-${it.id}"></span>
-          <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답 보기</button>
+          <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답</button>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 등록</button>
-          <button class="ghost" onclick="toggleWork('${it.id}')">태블릿으로 풀기</button>
+          <button class="ghost" onclick="toggleWork('${it.id}')">태블릿모드</button>
+          <button class="ghost" onclick="askHelp('${it.id}', this)">쌤 help</button>
         </div>
         ${answerBlock}
         ${workBlock(it.id)}
