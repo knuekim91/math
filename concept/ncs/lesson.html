@@ -210,11 +210,11 @@ window.pick = (btn, ok) => {
       if (!b || b.id === 'navTab') return;
       e.preventDefault();
       let url = null;
-      if (b.id === 'progressBtn') url = 'index.html?view=progress';
-      else if (b.id === 'userProgBtn') url = 'index.html?view=userprog';
-      else if (b.id === 'ncsBtn') url = 'ncs.html';
-      else if (b.dataset.subject) url = '개념.html?subject=' + encodeURIComponent(b.dataset.subject);
-      else if (b.dataset.grade) url = 'index.html?view=exam&grade=' + encodeURIComponent(b.dataset.grade);
+      if (b.id === 'progressBtn') url = '../../index.html?view=progress';
+      else if (b.id === 'userProgBtn') url = '../../index.html?view=userprog';
+      else if (b.id === 'ncsBtn') url = '../../ncs.html';
+      else if (b.dataset.subject) url = '../../개념.html?subject=' + encodeURIComponent(b.dataset.subject);
+      else if (b.dataset.grade) url = '../../index.html?view=exam&grade=' + encodeURIComponent(b.dataset.grade);
       if (url) window.location.href = url;
     }, true);
   })();
