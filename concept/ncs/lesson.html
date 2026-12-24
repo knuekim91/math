@@ -5,63 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCS 수리 개념 | 데프니의 수능 수학 탐구</title>
 <style>
-  :root { --ink:#1f1b2e; --muted:#6b5f85; --p1:#2e1065; --p2:#5b21b6; --p3:#7c3aed; --soft:#faf5ff; --line:#ddd6fe; }
+  /* 색 3가지: 청록(주색) · 코랄(강조) · 노랑(포인트) + 진한 남색 글씨 */
+  :root { --teal:#0E7C86; --teal2:#E3F4F4; --coral:#FF6F61; --coral2:#FFE7E4; --sun:#FFC857; --sun2:#FFF6DA; --ink:#23313F; --mute:#5E6B78; --bg:#FFFBF5; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:#f4f1fb; line-height:1.7; }
-  .wrap { max-width:860px; margin:0 auto; padding:18px 16px 60px; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
-  .top a { color:var(--p2); text-decoration:none; font-weight:700; font-size:14px; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
+  .wrap { max-width:880px; margin:0 auto; padding:16px 16px 64px; }
+  .nav { display:flex; justify-content:space-between; font-size:14px; margin-bottom:12px; }
+  .nav a { color:var(--teal); font-weight:700; text-decoration:none; }
   /* 표지 */
-  .cover { background:linear-gradient(160deg,var(--p1),var(--p2) 55%,var(--p3)); color:#fff; border-radius:20px; padding:34px 30px; margin-bottom:18px; }
-  .cover .tag { display:inline-block; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:3px 12px; font-size:12px; }
-  .cover .no { font-size:64px; font-weight:900; opacity:.28; line-height:1; margin-top:14px; }
-  .cover h1 { margin:0 0 8px; font-size:30px; }
-  .cover p { margin:0; opacity:.92; font-size:15px; }
-  /* 섹션 */
-  .sec { display:flex; align-items:center; gap:10px; margin:26px 0 12px; }
-  .sec .bar { width:6px; height:24px; background:var(--p3); border-radius:3px; }
-  .sec h2 { margin:0; font-size:19px; color:var(--p1); }
-  .sec .sub { margin-left:auto; font-size:12px; color:var(--muted); }
+  .hero { background:var(--teal); color:#fff; border-radius:22px; padding:28px 30px; position:relative; overflow:hidden; margin-bottom:20px; }
+  .hero .chip { display:inline-block; background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 13px; font-size:12px; font-weight:800; }
+  .hero .no { position:absolute; right:22px; top:6px; font-size:96px; font-weight:900; color:rgba(255,255,255,.18); line-height:1; }
+  .hero h1 { margin:12px 0 6px; font-size:30px; }
+  .hero p { margin:0; font-size:15px; opacity:.95; max-width:620px; }
+  /* 섹션 머리 */
+  .sec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
+  .sec .dot { width:14px; height:14px; border-radius:4px; background:var(--coral); }
+  .sec h2 { margin:0; font-size:20px; color:var(--teal); }
+  .sec small { margin-left:auto; color:var(--mute); font-size:13px; }
   /* 개념 */
-  .concepts { list-style:none; margin:0; padding:0; counter-reset:c; }
-  .concepts li { position:relative; padding:11px 14px 11px 48px; margin-bottom:8px; background:#fff; border:1px solid var(--line); border-radius:12px; }
-  .concepts li:before { counter-increment:c; content:counter(c); position:absolute; left:14px; top:12px; width:24px; height:24px; border-radius:50%; background:var(--p3); color:#fff; font-size:12px; font-weight:800; text-align:center; line-height:24px; }
+  .cons { list-style:none; margin:0; padding:0; counter-reset:c; }
+  .cons li { counter-increment:c; position:relative; background:#fff; border-radius:14px; padding:12px 14px 12px 56px; margin-bottom:9px; border:2px solid var(--teal2); }
+  .cons li:before { content:counter(c); position:absolute; left:12px; top:11px; width:30px; height:30px; border-radius:50%; background:var(--teal); color:#fff; font-weight:800; text-align:center; line-height:30px; }
   /* 공식 */
   .fgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .fcard { background:#fff; border:1px solid #c4b5fd; border-radius:14px; padding:12px 16px; }
-  .fcard .nm { font-size:12px; color:var(--p3); font-weight:800; letter-spacing:.5px; }
+  .fcard { background:#fff; border-radius:16px; padding:12px 16px; border-left:6px solid var(--coral); box-shadow:0 2px 0 var(--coral2); }
+  .fcard:nth-child(3n+2) { border-left-color:var(--teal); box-shadow:0 2px 0 var(--teal2); }
+  .fcard:nth-child(3n) { border-left-color:var(--sun); box-shadow:0 2px 0 var(--sun2); }
+  .fcard .nm { font-size:12px; font-weight:800; color:var(--mute); }
   .fcard .fx { font-size:17px; margin-top:4px; overflow-x:auto; }
-  /* 표 */
-  table.tb { width:100%; border-collapse:separate; border-spacing:0; border:1px solid #c4b5fd; border-radius:12px; overflow:hidden; font-size:14px; background:#fff; margin:6px 0 14px; }
-  table.tb th { background:var(--p2); color:#fff; padding:8px 4px; }
-  table.tb td { text-align:center; padding:8px 4px; border-top:1px solid var(--line); }
-  table.tb tr td:first-child { background:var(--soft); font-weight:800; color:#4c1d95; }
-  .tooltitle { font-weight:800; color:var(--p1); margin-top:10px; }
-  .tooldesc { color:#4b4363; font-size:14px; }
-  /* 문항 */
-  .card { background:#fff; border:1.5px solid #c4b5fd; border-radius:16px; padding:14px 18px 12px; margin-bottom:14px; }
-  .top2 { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
-  .num { width:28px; height:28px; border-radius:50%; background:var(--p2); color:#fff; font-weight:800; font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
-  .pill { display:inline-block; background:#ede9fe; color:var(--p2); border-radius:999px; padding:2px 11px; font-size:12px; font-weight:800; }
-  .q { font-size:15px; font-weight:600; }
-  .sol { margin:8px 0 0 18px; padding:0; color:#4b4363; font-size:14px; }
-  .sol li { margin-bottom:3px; }
-  .note { background:#fef9c3; border-left:4px solid #eab308; border-radius:8px; padding:8px 12px; margin:10px 0; font-size:14px; color:#713f12; }
-  .work { height:70px; border:1px dashed #c4b5fd; border-radius:10px; margin:10px 0; background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f1edfb 25px,#f1edfb 26px); }
-  .ans { text-align:right; font-size:15px; margin-top:6px; }
-  .ans b { color:var(--p2); }
-  .btn { background:none; border:1px solid var(--p2); color:var(--p2); border-radius:999px; padding:4px 12px; font-size:13px; cursor:pointer; font-weight:700; }
-  .hidden { display:none; }
-  .choices { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin:10px 0 0 4px; font-size:15px; }
-  .choices button { text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:15px; font-family:inherit; cursor:pointer; }
-  .choices button:hover { border-color:var(--p3); }
-  .choices button.right { background:#dcfce7; border-color:#22c55e; }
-  .choices button.wrong { background:#fee2e2; border-color:#ef4444; }
-  .lv { background:#dcfce7; color:#166534; } .lv2 { background:#fef3c7; color:#92400e; } .lv3 { background:#fee2e2; color:#991b1b; }
-  .gate { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; text-align:center; }
-  .gate a { color:var(--p2); font-weight:800; }
-  .mj { font-size:1.05em; }
-  .frac-txt { display:inline; }
+  /* 도구 표 */
+  .tool { margin-bottom:12px; }
+  .tool b { color:var(--teal); }
+  table.tb { width:100%; border-collapse:separate; border-spacing:0; border-radius:14px; overflow:hidden; border:2px solid var(--teal2); font-size:14px; background:#fff; margin-top:6px; }
+  table.tb th { background:var(--teal); color:#fff; padding:8px 4px; }
+  table.tb td { text-align:center; padding:8px 4px; border-top:1px solid var(--teal2); }
+  table.tb td:first-child { background:var(--sun2); font-weight:800; }
+  /* 문항 박스 (예제·연습·실전 공통) */
+  .box { background:#fff; border:2.5px solid var(--teal); border-radius:18px; padding:16px 20px 14px; margin-bottom:16px; }
+  .box .head { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .num { width:30px; height:30px; border-radius:10px; background:var(--coral); color:#fff; font-weight:800; font-size:14px; display:inline-flex; align-items:center; justify-content:center; }
+  .tag { background:var(--sun); color:var(--ink); border-radius:999px; padding:2px 12px; font-size:12px; font-weight:800; }
+  .q { font-size:16px; font-weight:700; }
+  .sol { background:var(--teal2); border-radius:12px; padding:10px 14px 6px 34px; margin:10px 0 0; font-size:15px; }
+  .sol li { margin-bottom:4px; }
+  .tip { background:var(--sun2); border:2px dashed var(--sun); border-radius:12px; padding:9px 14px; margin-top:10px; font-size:14px; }
+  .tip b { color:#8a5a00; }
+  .ans { text-align:right; margin-top:10px; font-size:17px; font-weight:800; color:var(--coral); }
+  .work { height:74px; border:2px dashed var(--teal2); border-radius:12px; margin:10px 0 4px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#E9F6F6 25px,#E9F6F6 26px); }
+  .btn { background:var(--coral); color:#fff; border:0; border-radius:999px; padding:6px 16px; font-size:13px; font-weight:800; cursor:pointer; margin-top:6px; }
+  .btn.ghost { background:#fff; color:var(--coral); border:2px solid var(--coral); }
+  .hide { display:none; }
+  /* 실전 보기 */
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .choices button { text-align:left; background:#fff; border:2px solid var(--teal2); border-radius:12px; padding:9px 12px; font-size:15px; font-family:inherit; cursor:pointer; color:var(--ink); }
+  .choices button:hover:not(:disabled) { border-color:var(--teal); }
+  .choices button.ok { background:#DDF5E8; border-color:#2BB673; font-weight:800; }
+  .choices button.ng { background:var(--coral2); border-color:var(--coral); }
+  .lv1 { background:#CFEFEF; color:var(--teal); } .lv2 { background:var(--sun); } .lv3 { background:var(--coral2); color:#B3261E; }
+  .gate { background:#fff; border:2px solid var(--teal2); border-radius:18px; padding:28px; text-align:center; }
+  .gate a { color:var(--teal); font-weight:800; }
 </style>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
@@ -71,81 +74,84 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a href="../../ncs.html">← NCS 개념 목록</a><a href="../../index.html">홈</a></div>
+  <div class="nav"><a href="../../ncs.html">← NCS 개념 목록</a><a href="../../index.html">홈</a></div>
   <div id="gate" class="gate" hidden>
     <h2>로그인이 필요합니다</h2>
     <p>NCS 개념은 로그인 후 볼 수 있습니다. <a href="../../ncs.html">NCS 페이지에서 로그인</a>한 뒤 다시 열어 주세요.</p>
   </div>
-  <div id="content"><div style="color:var(--muted)">불러오는 중…</div></div>
+  <div id="content"></div>
 </div>
 
 <script>
 const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_' };
 const CIRC = ['①', '②', '③', '④', '⑤'];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-// 본문의 a/b 는 교과서처럼 위·아래 분수로 바꿉니다.
+// 본문의 a/b 는 위·아래 분수로 바꿉니다.
 const fr = (s) => esc(s).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
-const KEY = 'ncs_last_lesson';
+const LV = { '기초': 'lv1', '보통': 'lv2', '심화': 'lv3' };
 
 function typeset(el) {
   const go = () => { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise([el]); return true; } return false; };
   if (!go()) { let n = 0; const t = setInterval(() => { if (go() || ++n > 60) clearInterval(t); }, 200); }
 }
 
-function render(d, ch) {
-  const c = d.chapter;
-  const pill = (x) => x ? `<span class="pill">${esc(x)}</span>` : '';
+function render(c) {
+  const tag = (x) => x ? `<span class="tag">${esc(x)}</span>` : '';
   const formulas = c.formulas.map(f => `<div class="fcard"><div class="nm">${esc(f.name)}</div><div class="fx">\\[${f.tex}\\]</div></div>`).join('');
-  const tools = c.tools.map(t => `<div class="tooltitle">${esc(t.name)}</div><div class="tooldesc">${fr(t.desc)}</div>` +
-    (t.table ? `<table class="tb"><tr>${t.table.headers.map(x => `<th>${fr(x)}</th>`).join('')}</tr>${t.table.rows.map(r => `<tr>${r.map(x => `<td>${fr(x)}</td>`).join('')}</tr>`).join('')}</table>` : '')).join('');
-  const examples = c.examples.map((x, i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span>${pill(x.tag)}</div>
+  const tools = c.tools.map(t => `<div class="tool"><b>${esc(t.name)}</b><div>${fr(t.desc)}</div>` +
+    (t.table ? `<table class="tb"><tr>${t.table.headers.map(x => `<th>${fr(x)}</th>`).join('')}</tr>${t.table.rows.map(r => `<tr>${r.map(x => `<td>${fr(x)}</td>`).join('')}</tr>`).join('')}</table>` : '') + `</div>`).join('');
+  // 예제: 문제 → 풀이 → 주의 팁(풀이 끝) → 정답(오른쪽)
+  const examples = c.examples.map((x, i) => `<div class="box">
+      <div class="head"><span class="num">${i + 1}</span>${tag(x.tag)}</div>
       <div class="q">${fr(x.q)}</div>
-      <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">풀이 보기</button>
-      <div class="hidden"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol>
-        ${x.note ? `<div class="note"><b>[주의]</b> ${fr(x.note)}</div>` : ''}</div>
-      <div class="ans"><b>답 ${fr(x.a)}</b></div></div>`).join('');
-  const practice = c.practice.map((x, i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span>${pill(x.tag)}</div>
+      <ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol>
+      ${x.note ? `<div class="tip"><b>[주의]</b> ${fr(x.note)}</div>` : ''}
+      <div class="ans">답 ${fr(x.a)}</div></div>`).join('');
+  // 연습: 문제 → 풀이 칸 → 정답(오른쪽)
+  const practice = c.practice.map((x, i) => `<div class="box">
+      <div class="head"><span class="num">${i + 1}</span>${tag(x.tag)}</div>
       <div class="q">${fr(x.q)}</div><div class="work"></div>
-      <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">정답 보기</button>
-      <div class="ans hidden"><b>답 ${fr(x.a)}</b></div></div>`).join('');
-  const lvCls = { '기초': 'lv', '보통': 'lv2', '심화': 'lv3' };
+      <button class="btn ghost" onclick="this.parentElement.querySelector('.ans').classList.toggle('hide')">정답 보기</button>
+      <div class="ans hide">답 ${fr(x.a)}</div></div>`).join('');
   const all = [...c.real.basic.map(x => [x, '기초']), ...c.real.mid.map(x => [x, '보통']), ...c.real.adv.map(x => [x, '심화'])];
-  const real = all.map(([x, lv], i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span><span class="pill ${lvCls[lv]}">${lv}</span></div>
+  // 실전: 보기를 고르면 정답/오답이 바로 표시되고, 풀이가 펼쳐집니다.
+  const real = all.map(([x, lv], i) => `<div class="box">
+      <div class="head"><span class="num">${i + 1}</span><span class="tag ${LV[lv]}">${lv}</span></div>
       <div class="q">${fr(x.q)}</div>
-      <div class="choices">${x.choices.map((ch2, k) => `<button onclick="pick(this, ${k === x.answer})">${CIRC[k]} ${fr(ch2)}</button>`).join('')}</div>
-      <div class="hidden" style="margin-top:8px"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol></div>
-      <div style="margin-top:6px"><button class="btn" onclick="this.previousElementSibling.classList.toggle('hidden')">풀이 보기</button></div></div>`).join('');
+      <div class="choices">${x.choices.map((ch, k) => `<button onclick="pick(this, ${k === x.answer})">${CIRC[k]} ${fr(ch)}</button>`).join('')}</div>
+      <div class="hide sol-wrap"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol></div>
+      <div class="ans hide">정답 ${CIRC[x.answer]} ${fr(x.choices[x.answer])}</div></div>`).join('');
   document.getElementById('content').innerHTML = `
-    <div class="cover"><span class="tag">NCS 수리능력 개념서</span><div class="no">${c.no}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>
-    <div class="sec"><div class="bar"></div><h2>핵심 개념</h2></div>
-    <ol class="concepts">${c.concepts.map(x => `<li>${fr(x)}</li>`).join('')}</ol>
-    <div class="sec"><div class="bar"></div><h2>공식</h2></div>
+    <div class="hero"><span class="chip">NCS 수리능력 · 개념서</span><div class="no">${c.no}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>
+    <div class="sec"><span class="dot"></span><h2>핵심 개념</h2></div>
+    <ol class="cons">${c.concepts.map(x => `<li>${fr(x)}</li>`).join('')}</ol>
+    <div class="sec"><span class="dot"></span><h2>공식</h2></div>
     <div class="fgrid">${formulas}</div>
-    <div class="sec"><div class="bar"></div><h2>단위·도구</h2></div>${tools}
-    <div class="sec"><div class="bar"></div><h2>예제</h2><span class="sub">풀이 보기 버튼으로 확인</span></div>${examples}
-    <div class="sec"><div class="bar"></div><h2>연습</h2><span class="sub">정답 보기 버튼으로 확인</span></div>${practice}
-    <div class="sec"><div class="bar"></div><h2>실전에 도전</h2><span class="sub">기초 7 · 보통 10 · 심화 3</span></div>${real}`;
+    <div class="sec"><span class="dot"></span><h2>단위·도구</h2></div>${tools}
+    <div class="sec"><span class="dot"></span><h2>예제</h2><small>풀이를 먼저 읽고 답을 확인하세요</small></div>${examples}
+    <div class="sec"><span class="dot"></span><h2>연습</h2><small>여백에 풀어 보고 정답을 확인하세요</small></div>${practice}
+    <div class="sec"><span class="dot"></span><h2>실전에 도전</h2><small>기초 7 · 보통 10 · 심화 3</small></div>${real}`;
   typeset(document.getElementById('content'));
 }
 
 window.pick = (btn, ok) => {
-  const row = btn.parentElement;
-  if (row.dataset.done) return;
-  row.dataset.done = '1';
-  btn.classList.add(ok ? 'right' : 'wrong');
-  [...row.children].forEach(b => { if (b !== btn && b.dataset) b.disabled = true; });
-  if (!ok) [...row.children].forEach(b => { if (b.textContent.includes('')) {} });
-  row.nextElementSibling.classList.remove('hidden');
+  const box = btn.closest('.box');
+  if (box.dataset.done) return;
+  box.dataset.done = '1';
+  btn.classList.add(ok ? 'ok' : 'ng');
+  box.querySelectorAll('.choices button').forEach(b => { b.disabled = true; });
+  if (!ok) box.querySelectorAll('.choices button').forEach((b, k) => { if (b.onclick.toString().includes('true')) b.classList.add('ok'); });
+  box.querySelector('.sol-wrap').classList.remove('hide');
+  box.querySelector('.ans').classList.remove('hide');
 };
 
 (async () => {
   const CH = new URLSearchParams(location.search).get('ch') || '1';
   const supabase = window.supabase.createClient(SB.url, SB.key);
   const { data } = await supabase.auth.getSession();
-  if (!data.session) { document.getElementById('content').innerHTML = ''; document.getElementById('gate').hidden = false; return; }
+  if (!data.session) { document.getElementById('gate').hidden = false; return; }
   const d = await fetch('ch' + CH + '_new.json?x=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
-  localStorage.setItem(KEY, CH);
-  render(d, CH);
+  render(d.chapter);
 })();
 </script>
 </body>
