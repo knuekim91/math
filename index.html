@@ -434,8 +434,8 @@
       <div class="side-row">
         <span class="row-label">내 학습</span>
         <button class="side-btn progress-btn" id="progressBtn">내 진도</button>
+        <button class="side-btn progress-btn" id="helpBtn" hidden>쌤 help</button>
         <button class="side-btn progress-btn" id="userProgBtn" hidden>사용자별 진도</button>
-        <button class="side-btn progress-btn" id="helpBtn" hidden>help</button>
       </div>
       <div class="side-row">
         <span class="row-label">개념</span>
@@ -737,7 +737,7 @@
   function renderAuth(user) {
     const upb = $('userProgBtn');
     if (upb) upb.hidden = !(user && user.app_metadata?.role === 'admin');
-    const hpb = $('helpBtn'); if (hpb) hpb.hidden = !(user && user.app_metadata?.role === 'admin');
+    const hpb = $('helpBtn'); if (hpb) hpb.hidden = !user;
     window.CURRENT_USER = user || null;
     // 로그인 상태가 바뀌면(로그인/로그아웃) 이전 사용자의 답·좋아요 표시를 지우고 목록을 다시 그립니다.
     const loggedIn = !!user;
@@ -1462,7 +1462,7 @@
       const { error } = await db.from('help_requests').update({ reply, replied_at: new Date().toISOString() }).eq('id', rowId);
       if (error) { showError('답변 저장 실패: ' + error.message); return; }
       box.hidden = true;
-      box.parentElement.insertAdjacentHTML('beforeend', '<div class="help-reply"><b>쌤 답변</b> ' + esc(reply) + '</div>');
+      box.parentElement.insertAdjacentHTML('beforeend', '<div class="help-reply"><b>쌤 답변 :</b> ' + esc(reply) + '</div>');
     };
   };
   $('helpBtn').onclick = async () => {
@@ -1471,12 +1471,13 @@
     side.classList.remove('view-exam', 'view-concept');
     $('qFab').hidden = true;
     closeQSheet();
-    $('heading').textContent = 'help 요청 · 비밀번호 요청';
-    $('sub').textContent = '학생의 질문을 확인하고, 문항을 누르면 해당 문항으로 이동합니다.';
+    const isAdm = window.CURRENT_USER?.app_metadata?.role === 'admin';
+    $('heading').textContent = isAdm ? 'help 요청 · 비밀번호 요청' : '쌤 help 내역';
+    $('sub').textContent = isAdm ? '학생의 질문을 확인하고 답변할 수 있습니다. 항목을 누르면 문제와 풀이가 펼쳐집니다.' : '내가 보낸 질문과 쌤 답변입니다. 항목을 누르면 문제가 펼쳐집니다.';
     $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
     const [h, p] = await Promise.all([
       db.from('help_requests').select('id, item_id, student_name, message, created_at, reply').order('created_at', { ascending: false }),
-      db.from('password_reset_requests').select('id, name, created_at').order('created_at', { ascending: false })
+      (isAdm ? db.from('password_reset_requests').select('id, name, created_at').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }))
     ]);
     if (h.error) { $('items').innerHTML = '<div class="empty">' + esc(h.error.message) + '</div>'; return; }
     const pw = (p.data || []).map(r => '<div class="help-item">🔑 비밀번호 초기화 요청 · <b>' + esc(r.name) + '</b> · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '<br><small>Supabase에서 이 이름 계정의 비밀번호를 바꿔 주세요.</small></div>').join('');
@@ -1485,9 +1486,9 @@
       const g = pre ? HELP_GRADE[pre] : '';
       return '<div class="help-item" data-row="' + r.id + '" data-item="' + esc(r.item_id) + '">' +
         '<div class="help-row"><button class="help-head" onclick="toggleHelpDetail(' + r.id + ')"><b>' + esc(r.item_id) + '</b> · ' + esc(g) + ' · ' + esc(r.student_name || '익명') + ' · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '</button>' +
-        '<button class="btn ghost" onclick="replyHelp(' + r.id + ')">답변하기</button></div>' +
+        (isAdm ? '<button class="btn ghost" onclick="replyHelp(' + r.id + ')">답변하기</button>' : '') + '</div>' +
         (r.message ? '<div class="help-msg">' + esc(r.message) + '</div>' : '<div class="help-msg muted">(질문 내용 없음)</div>') +
-        (r.reply ? '<div class="help-reply"><b>쌤 답변</b> ' + esc(r.reply) + '</div>' : '') +
+        (r.reply ? '<div class="help-reply"><b>쌤 답변 :</b> ' + esc(r.reply) + '</div>' : '') +
         '<div class="help-detail" id="hd-' + r.id + '" hidden></div>' +
         '<div class="help-replybox" id="hr-' + r.id + '" hidden></div>' +
         '</div>';
