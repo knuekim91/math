@@ -149,7 +149,7 @@ window.pick = (btn, ok) => {
   const CH = new URLSearchParams(location.search).get('ch') || '1';
   const supabase = window.supabase.createClient(SB.url, SB.key);
   const { data } = await supabase.auth.getSession();
-  if (!data.session) { document.getElementById('gate').hidden = false; return; }
+  
   const d = await fetch('ch' + CH + '_new.json?x=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
   render(d.chapter);
 })();

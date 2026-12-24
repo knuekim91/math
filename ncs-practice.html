@@ -120,7 +120,7 @@
   }
 </style>
 </head>
-<body class="locked">
+<body>
 <div id="gate"><h2>로그인이 필요합니다</h2><p>NCS 개념과 실전문제는 로그인 후 이용할 수 있습니다.</p><button type="button" class="gate-btn" id="gateOpenBtn" onclick="showGateLogin()">로그인</button><form id="gateForm" hidden onsubmit="return gateSignIn(event)"><input id="gateEmail" type="email" placeholder="이메일" required autocomplete="username"><input id="gatePw" type="password" placeholder="비밀번호" required autocomplete="current-password"><button class="gate-btn" type="submit">로그인하기</button><span id="gateMsg" class="gate-msg"></span></form><a href="index.html">메인 화면으로 가기</a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -128,8 +128,7 @@
   window.db = supabase.createClient(window.SB.url, window.SB.key);
   window.gateReady = (async () => {
     const { data } = await window.db.auth.getSession();
-    if (data.session) { document.body.classList.remove("locked"); }
-    else { document.getElementById("gate").style.display = "flex"; }
+    document.body.classList.remove("locked");
   })();
   // 인트로 화면의 로그인 버튼: 같은 사이트의 로그인 세션을 공유하므로 성공하면 페이지를 새로 읽습니다.
   window.showGateLogin = () => {
