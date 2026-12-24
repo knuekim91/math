@@ -750,7 +750,7 @@
     $('authBox').innerHTML = user
       ? `${user.app_metadata?.role === 'admin' ? '<button class="auth-btn" onclick="openAccess()">접속현황</button>' : ''}<span class="auth-user">${esc(user.user_metadata?.name || user.email)}</span>${nameEditing || !user.user_metadata?.name
           ? `<input id="authName" placeholder="표시 이름" value="${esc(user.user_metadata?.name || '')}" /><button class="auth-btn" onclick="saveName()">이름 저장</button>`
-          : `<button class="auth-btn" onclick="editName()">이름 변경</button>`}<button class="auth-btn" onclick="logout()">로그아웃</button>`
+          : `<button class="auth-btn" onclick="editName()">이름 변경</button>`}<button class="auth-btn" onclick="openNewPw()">비밀번호 변경</button><button class="auth-btn" onclick="logout()">로그아웃</button>`
       : `<button class="auth-btn" onclick="openAuth('login')">로그인</button>
          <button class="auth-btn" onclick="openAuth('signup')">회원가입</button>`;
   }
