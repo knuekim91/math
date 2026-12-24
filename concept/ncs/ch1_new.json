@@ -24,7 +24,7 @@
       },
       {
         "name": "연속 변화",
-        "tex": "100\\text{원을 }10\\%\\text{ 올리면 }100\\left(1+\\dfrac{10}{100}\\right)=110\\text{원}",
+        "tex": "\\color{red}{100}\\text{원을 }\\color{blue}{10}\\%\\text{ 올리면 }\\color{red}{100}\\left(1+\\dfrac{\\color{blue}{10}}{\\color{blue}{100}}\\right)=\\color{red}{110}\\text{원}",
         "text": "100원을 10% 올리면 100 × (1 + 10/100) = 110원",
         "html": "100원을 10% 올리면 100 × (1 + <span class=\"frac\"><span>10</span><span>100</span></span>) = 110원"
       }
