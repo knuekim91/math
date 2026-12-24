@@ -515,6 +515,7 @@
 </div>
 <div id="pwModal" class="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="modal-close" onclick="closePwModal()" aria-label="닫기" style="position:absolute;right:12px;top:10px;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280">×</button>
     <h3>새 비밀번호 설정</h3>
     <input id="newPw" type="password" placeholder="새 비밀번호 (6자 이상)" />
     <button class="modal-submit" onclick="setNewPw()">저장</button>
@@ -819,6 +820,13 @@
     $('pwModal').hidden = false;
     $('newPw').focus();
   };
+
+  window.closePwModal = () => { $('pwModal').hidden = true; $('newPw').value = ''; $('pwMsg').textContent = ''; history.replaceState(null, '', location.pathname); };
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = document.querySelectorAll('.modal:not([hidden])');
+    open.forEach(m => { if (m.id === 'pwModal') closePwModal(); else m.hidden = true; });
+  });
   window.setNewPw = async () => {
     const pw = $('newPw').value;
     if (pw.length < 6) { $('pwMsg').textContent = '비밀번호는 6자 이상이어야 합니다.'; return; }
