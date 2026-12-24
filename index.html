@@ -509,7 +509,7 @@
     <input id="authPw" type="password" placeholder="비밀번호 (6자 이상)" />
     <label class="keep"><input type="checkbox" id="authKeep" checked /> 로그인 유지</label>
     <button id="authSubmit" class="modal-submit" onclick="submitAuth()"></button>
-    <button id="forgotBtn" class="modal-link" onclick="forgotPw()">비밀번호를 잊으셨나요?</button>
+    <button id="forgotBtn" class="modal-link" onclick="forgotPw()">비밀번호를 잊으셨나요? (관리자에게 초기화 요청)</button>
     <span id="authMsg" class="auth-msg"></span>
   </div>
 </div>
@@ -785,7 +785,7 @@
     $('authTitle').textContent = mode === 'login' ? '로그인' : '회원가입';
     $('authSubmit').textContent = mode === 'login' ? '로그인' : '회원가입';
     $('authMsg').textContent = '';
-    $('forgotBtn').hidden = true; // 이름 계정은 메일을 받을 수 없으므로 비밀번호 찾기 숨김
+    $('forgotBtn').hidden = mode !== 'login';
     $('authModal').hidden = false;
     $('authEmail').focus();
   };
@@ -809,10 +809,10 @@
 
   // 비밀번호 재설정: 메일 발송 → 메일 링크로 들어오면 새 비밀번호 설정 팝업
   window.forgotPw = async () => {
-    const email = $('authEmail').value.trim();
-    if (!email) { $('authMsg').textContent = '비밀번호를 찾을 이메일을 입력해 주세요.'; return; }
-    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
-    $('authMsg').textContent = error ? `오류: ${error.message}` : '재설정 메일을 보냈습니다. 메일의 링크를 열어 주세요.';
+    const name = $('authEmail').value.trim();
+    if (!name || name.includes('@')) { $('authMsg').textContent = '초기화를 요청할 이름을 입력해 주세요.'; return; }
+    const { error } = await db.from('password_reset_requests').insert({ name });
+    $('authMsg').textContent = error ? '요청 실패: ' + error.message : '초기화 요청을 보냈습니다. 선생님이 확인한 뒤 알려 드릴게요.';
   };
   window.openNewPw = () => {
     $('pwMsg').textContent = '';
@@ -1401,12 +1401,26 @@
 
   // 쌤 help: 학생이 문항에 도움을 요청합니다. 요청 목록은 관리자만 볼 수 있습니다(DB 권한으로도 막힘).
   const HELP_GRADE = { 'EXAM-1G': '고1', 'EXAM-2G': '고2', 'EXAM-3G': '고3', 'NCS': 'NCS' };
-  window.askHelp = async (id, btn) => {
+  window.askHelp = (id, btn) => {
     if (!window.CURRENT_USER) { openAuth('login'); return; }
-    const { error } = await db.from('help_requests').insert({ item_id: id });
-    if (error) { showError('help 요청 실패: ' + error.message); return; }
-    btn.textContent = '요청됨 ✓';
-    btn.disabled = true;
+    let ov = document.getElementById('helpModal');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'helpModal'; ov.className = 'modal'; ov.hidden = true;
+      ov.innerHTML = '<div class="modal-box"><h3 style="margin:0">쌤에게 무엇을 도와드릴까요?</h3><textarea id="helpText" rows="5" placeholder="어디가 막히는지, 궁금한 점을 적어 주세요." style="width:100%;padding:8px;font-size:15px;font-family:inherit"></textarea><button class="modal-submit" id="helpSend">보내기</button><span id="helpMsg" class="auth-msg"></span><button class="modal-link" onclick="document.getElementById(\'helpModal\').hidden=true">닫기</button></div>';
+      document.body.appendChild(ov);
+    }
+    ov.hidden = false;
+    $('helpText').value = ''; $('helpMsg').textContent = '';
+    $('helpSend').onclick = async () => {
+      const message = $('helpText').value.trim();
+      if (!message) { $('helpMsg').textContent = '질문 내용을 적어 주세요.'; return; }
+      const student_name = window.CURRENT_USER.user_metadata?.name || window.CURRENT_USER.email || '';
+      const { error } = await db.from('help_requests').insert({ item_id: id, message, student_name });
+      if (error) { $('helpMsg').textContent = '전송 실패: ' + error.message; return; }
+      ov.hidden = true;
+      btn.textContent = '요청됨 ✓'; btn.disabled = true;
+    };
   };
   $('helpBtn').onclick = async () => {
     setSelected($('helpBtn'));
@@ -1414,21 +1428,23 @@
     side.classList.remove('view-exam', 'view-concept');
     $('qFab').hidden = true;
     closeQSheet();
-    $('heading').textContent = 'help 요청 목록';
-    $('sub').textContent = '학생이 쌤 help를 누른 문항입니다. 문항을 누르면 해당 문항으로 이동합니다.';
+    $('heading').textContent = 'help 요청 · 비밀번호 요청';
+    $('sub').textContent = '학생의 질문을 확인하고, 문항을 누르면 해당 문항으로 이동합니다.';
     $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
-    const { data, error } = await db.from('help_requests').select('item_id, created_at').order('created_at', { ascending: false });
-    if (error) { $('items').innerHTML = '<div class="empty">' + esc(error.message) + '</div>'; return; }
-    const agg = {};
-    (data || []).forEach(r => { const a = agg[r.item_id] || (agg[r.item_id] = { n: 0, last: r.created_at }); a.n++; });
-    const ids = Object.keys(agg);
-    if (!ids.length) { $('items').innerHTML = '<div class="empty">아직 help 요청이 없습니다.</div>'; return; }
-    $('items').innerHTML = '<div class="help-list">' + ids.map(id => {
-      const pre = Object.keys(HELP_GRADE).find(p => id.startsWith(p));
+    const [h, p] = await Promise.all([
+      db.from('help_requests').select('id, item_id, student_name, message, created_at').order('created_at', { ascending: false }),
+      db.from('password_reset_requests').select('id, name, created_at').order('created_at', { ascending: false })
+    ]);
+    if (h.error) { $('items').innerHTML = '<div class="empty">' + esc(h.error.message) + '</div>'; return; }
+    const pw = (p.data || []).map(r => '<div class="help-item">🔑 비밀번호 초기화 요청 · <b>' + esc(r.name) + '</b> · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '<br><small>Supabase에서 이 이름 계정의 비밀번호를 바꿔 주세요.</small></div>').join('');
+    const rows = (h.data || []).map(r => {
+      const pre = Object.keys(HELP_GRADE).find(x => r.item_id.startsWith(x));
       const g = pre ? HELP_GRADE[pre] : '';
-      const href = g ? 'index.html?view=exam&grade=' + encodeURIComponent(g) + '#q-' + encodeURIComponent(id) : '#';
-      return '<a class="help-item" href="' + href + '">' + esc(id) + ' · ' + esc(g) + ' · ' + agg[id].n + '건 · 최근 ' + esc(new Date(agg[id].last).toLocaleString('ko-KR')) + '</a>';
-    }).join('') + '</div>';
+      const href = g ? 'index.html?view=exam&grade=' + encodeURIComponent(g) + '#q-' + encodeURIComponent(r.item_id) : '#';
+      return '<div class="help-item"><a href="' + href + '"><b>' + esc(r.item_id) + '</b> · ' + esc(g) + ' · ' + esc(r.student_name || '익명') + ' · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '</a>' +
+        (r.message ? '<div class="help-msg">' + esc(r.message) + '</div>' : '<div class="help-msg muted">(질문 내용 없음)</div>') + '</div>';
+    }).join('');
+    $('items').innerHTML = '<div class="help-list">' + pw + rows + ((pw || rows) ? '' : '<div class="empty">아직 요청이 없습니다.</div>') + '</div>';
   };
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
