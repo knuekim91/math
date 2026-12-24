@@ -369,7 +369,8 @@
       const body = ch.sections.map(sec => `
         <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
         ${sec.subs.map(s => renderSub(s, figs)).join('')}`).join('');
-      return `<div class="ch-head" id="ch-${ch.no}"><h2>${ch.no}. ${esc(ch.title)}</h2><p>${T(ch.intro)}</p><div class="plan">⏱ 권장 2시간 구성: ${esc(ch.plan)}</div></div>${body}`;
+      const bookLink = ch.bookUrl ? `<p><a href="${esc(ch.bookUrl)}" target="_blank" rel="noopener" style="display:inline-block;background:#5b21b6;color:#fff;border-radius:999px;padding:6px 16px;text-decoration:none;font-weight:bold;font-size:13px">책자 디자인으로 보기 →</a></p>` : '';
+      return `<div class="ch-head" id="ch-${ch.no}">${bookLink}<h2>${ch.no}. ${esc(ch.title)}</h2><p>${T(ch.intro)}</p><div class="plan">⏱ 권장 2시간 구성: ${esc(ch.plan)}</div></div>${body}`;
     }).join('');
     document.getElementById('content').innerHTML = html;
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
