@@ -54,10 +54,14 @@
   .tip { background:var(--sun2); border:2px dashed var(--sun); border-radius:12px; padding:9px 14px; margin-top:10px; font-size:14px; }
   .tip b { color:#8a5a00; }
   .ans { text-align:right; margin-top:10px; font-size:17px; font-weight:800; color:var(--coral); }
-  .work { height:74px; border:2px dashed var(--teal2); border-radius:12px; margin:10px 0 4px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#E9F6F6 25px,#E9F6F6 26px); }
+  .work { min-height:74px; height:auto; border:2px dashed var(--teal2); border-radius:12px; margin:10px 0 4px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#E9F6F6 25px,#E9F6F6 26px); }
   .btn { background:var(--coral); color:#fff; border:0; border-radius:999px; padding:6px 16px; font-size:13px; font-weight:800; cursor:pointer; margin-top:6px; }
   .btn.ghost { background:#fff; color:var(--coral); border:2px solid var(--coral); }
   .hide { display:none; }
+  .pbtns { display:flex; gap:8px; margin-top:8px; }
+  .psol { margin:6px 0 0; padding:4px 0 0 20px; font-size:15px; }
+  .psol li { margin-bottom:4px; }
+  .psol .tip { margin-top:8px; }
   /* 실전 보기 */
   .choices { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
   .choices button { text-align:left; background:#fff; border:2px solid var(--teal2); border-radius:12px; padding:9px 12px; font-size:15px; font-family:inherit; cursor:pointer; color:var(--ink); }
