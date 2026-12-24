@@ -147,12 +147,13 @@ function render(c) {
   const tools = c.tools.map(t => `<div class="tool"><b>${esc(t.name)}</b><div>${fr(t.desc)}</div>` +
     (t.table ? `<table class="tb"><tr>${t.table.headers.map(x => `<th>${fr(x)}</th>`).join('')}</tr>${t.table.rows.map(r => `<tr>${r.map(x => `<td>${fr(x)}</td>`).join('')}</tr>`).join('')}</table>` : '') + `</div>`).join('');
   // 예제: 문제 → 풀이 → 주의 팁(풀이 끝) → 정답(오른쪽)
+  // 예제: 연습과 같은 형식. 문제 → 빈 칸(풀이·주의) → [풀이] [정답] 버튼 → 오른쪽 아래 정답.
   const examples = c.examples.map((x, i) => `<div class="box">
       <div class="head"><span class="num">${i + 1}</span>${tag(x.tag)}</div>
       <div class="q">${fr(x.q)}</div>
-      <ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol>
-      ${x.note ? `<div class="tip"><b>[주의]</b> ${fr(x.note)}</div>` : ''}
-      <div class="ans">답 ${fr(x.a)}</div></div>`).join('');
+      <div class="work"><div class="psol hide"><ol>${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol>${x.note ? `<div class="tip"><b>[주의]</b> ${fr(x.note)}</div>` : ''}</div></div>
+      <div class="pbtns"><button class="btn ghost" onclick="togglePart(this, 'psol')">풀이</button><button class="btn ghost" onclick="togglePart(this, 'ans')">정답</button></div>
+      <div class="ans hide">답 ${fr(x.a)}</div></div>`).join('');
   // 연습: 문제 → 풀이 칸 → 정답(오른쪽)
   // 연습: 문제 → 빈 풀이 칸 → [풀이] [정답] 버튼. 풀이는 빈 칸에, 정답은 오른쪽 아래에 나옵니다.
   const practice = c.practice.map((x, i) => `<div class="box">
