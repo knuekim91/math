@@ -24,9 +24,9 @@
       },
       {
         "name": "연속 변화",
-        "tex": "\\text{가격 }P\\text{ 를 }a\\%\\text{ 올리면 }P\\left(1+\\dfrac{a}{100}\\right)",
-        "text": "가격 P 를 a % 올리면 P × (1 + a/100)",
-        "html": "가격 P 를 a % 올리면 P × (1 + <span class=\"frac\"><span>a</span><span>100</span></span>)"
+        "tex": "100\\text{원을 }10\\%\\text{ 올리면 }100\\left(1+\\dfrac{10}{100}\\right)=110\\text{원}",
+        "text": "100원을 10% 올리면 100 × (1 + 10/100) = 110원",
+        "html": "100원을 10% 올리면 100 × (1 + <span class=\"frac\"><span>10</span><span>100</span></span>) = 110원"
       }
     ],
     "tools": [
