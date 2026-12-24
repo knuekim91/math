@@ -1486,7 +1486,8 @@
       get(`concepts?select=id,subject,unit,name,kind&kind=eq.교과`),
       get(`ncs_attempts?select=chapter,item_id,level,is_correct,time_sec,created_at&user_id=eq.${user.id}&order=created_at.asc`),
     ]);
-    const ncsRows = Array.isArray(ncsAttempts) ? ncsAttempts : [];
+    // NCS 실전문제 기록은 student_attempts(NCS-단원-번호)에 저장되므로 거기서 읽습니다.
+    const ncsRows = (Array.isArray(attempts) ? attempts : []).filter(a => String(a.item_id || '').startsWith('NCS-')).map(a => ({ chapter: Number(String(a.item_id).split('-')[1]), item_id: a.item_id, is_correct: a.is_correct }));
     if (!Array.isArray(attempts) || !Array.isArray(items)) {
       $('items').innerHTML = '<div class="empty">학습 기록을 불러오지 못했습니다.</div>';
       return;
@@ -1569,7 +1570,7 @@
 
   // NCS 실전문제 진도: 단원별 풀이 현황을 오른쪽 패널에 보여 줍니다.
   const NCS_PRACTICE_CHAPTERS = [
-    { no: 1, title: '기초연산과 비율', total: 0 },
+    { no: 1, title: '기초연산과 비율', total: 20 },
     { no: 2, title: '거리·속력·시간', total: 15 },
     { no: 3, title: '농도', total: 0 },
   ];
@@ -1583,7 +1584,7 @@
       const right = mine.filter(r => r.is_correct).length;
       const rate = solved ? Math.round(right / solved * 100) : 0;
       const chips = Array.from({ length: ch.total }, (_, i) => {
-        const id = ch.no + '-' + String(i + 1).padStart(2, '0');
+        const id = 'NCS-' + ch.no + '-' + String(i + 1).padStart(2, '0');
         const r = latest[ch.no + '|' + id];
         const cls = !r ? 'none' : r.is_correct ? 'ok' : 'ng';
         const label = !r ? '미풀이' : r.is_correct ? '정답' : '오답';
