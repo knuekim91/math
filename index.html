@@ -1710,7 +1710,7 @@
   const EXAM_PREFIX = { '고1': 'EXAM-1G-%', '고2': 'EXAM-2G-%', '고3': 'EXAM-3G-%', 'NCS': 'NCS-%' };
   async function showExam(grade) {
     // 제목 오른쪽에 학년 전환 버튼(고1·고2·고3)을 둡니다. 누르면 그 학년으로 바뀝니다.
-    $('heading').innerHTML = `<div class="exam-head"><span>${grade === 'NCS' ? '실전문제' : '전국연합 ' + grade}</span><span class="exam-grades">${['고1', '고2', '고3', 'NCS'].map(g =>
+    $('heading').innerHTML = `<div class="exam-head"><span>${grade === 'NCS' ? '실전문제' : '전국연합 ' + grade}</span><span class="exam-grades"><a class="exam-grade" href="index.html" style="text-decoration:none">홈</a>${['고1', '고2', '고3', 'NCS'].map(g =>
       `<button class="exam-grade${g === grade ? ' on' : ''}" data-grade="${g}">${g === 'NCS' ? '실전문제' : g}</button>`).join('')}</span></div>`;
     document.querySelectorAll('#heading .exam-grade').forEach(b => b.onclick = () => showExam(b.dataset.grade));
     if (!EXAM_PREFIX[grade]) {
