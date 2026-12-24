@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCS 수리 개념 | 데프니의 수능 수학 탐구</title>
+<style>
+  :root { --ink:#1f1b2e; --muted:#6b5f85; --p1:#2e1065; --p2:#5b21b6; --p3:#7c3aed; --soft:#faf5ff; --line:#ddd6fe; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:#f4f1fb; line-height:1.7; }
+  .wrap { max-width:860px; margin:0 auto; padding:18px 16px 60px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+  .top a { color:var(--p2); text-decoration:none; font-weight:700; font-size:14px; }
+  /* 표지 */
+  .cover { background:linear-gradient(160deg,var(--p1),var(--p2) 55%,var(--p3)); color:#fff; border-radius:20px; padding:34px 30px; margin-bottom:18px; }
+  .cover .tag { display:inline-block; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:3px 12px; font-size:12px; }
+  .cover .no { font-size:64px; font-weight:900; opacity:.28; line-height:1; margin-top:14px; }
+  .cover h1 { margin:0 0 8px; font-size:30px; }
+  .cover p { margin:0; opacity:.92; font-size:15px; }
+  /* 섹션 */
+  .sec { display:flex; align-items:center; gap:10px; margin:26px 0 12px; }
+  .sec .bar { width:6px; height:24px; background:var(--p3); border-radius:3px; }
+  .sec h2 { margin:0; font-size:19px; color:var(--p1); }
+  .sec .sub { margin-left:auto; font-size:12px; color:var(--muted); }
+  /* 개념 */
+  .concepts { list-style:none; margin:0; padding:0; counter-reset:c; }
+  .concepts li { position:relative; padding:11px 14px 11px 48px; margin-bottom:8px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .concepts li:before { counter-increment:c; content:counter(c); position:absolute; left:14px; top:12px; width:24px; height:24px; border-radius:50%; background:var(--p3); color:#fff; font-size:12px; font-weight:800; text-align:center; line-height:24px; }
+  /* 공식 */
+  .fgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .fcard { background:#fff; border:1px solid #c4b5fd; border-radius:14px; padding:12px 16px; }
+  .fcard .nm { font-size:12px; color:var(--p3); font-weight:800; letter-spacing:.5px; }
+  .fcard .fx { font-size:17px; margin-top:4px; overflow-x:auto; }
+  /* 표 */
+  table.tb { width:100%; border-collapse:separate; border-spacing:0; border:1px solid #c4b5fd; border-radius:12px; overflow:hidden; font-size:14px; background:#fff; margin:6px 0 14px; }
+  table.tb th { background:var(--p2); color:#fff; padding:8px 4px; }
+  table.tb td { text-align:center; padding:8px 4px; border-top:1px solid var(--line); }
+  table.tb tr td:first-child { background:var(--soft); font-weight:800; color:#4c1d95; }
+  .tooltitle { font-weight:800; color:var(--p1); margin-top:10px; }
+  .tooldesc { color:#4b4363; font-size:14px; }
+  /* 문항 */
+  .card { background:#fff; border:1.5px solid #c4b5fd; border-radius:16px; padding:14px 18px 12px; margin-bottom:14px; }
+  .top2 { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .num { width:28px; height:28px; border-radius:50%; background:var(--p2); color:#fff; font-weight:800; font-size:13px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .pill { display:inline-block; background:#ede9fe; color:var(--p2); border-radius:999px; padding:2px 11px; font-size:12px; font-weight:800; }
+  .q { font-size:15px; font-weight:600; }
+  .sol { margin:8px 0 0 18px; padding:0; color:#4b4363; font-size:14px; }
+  .sol li { margin-bottom:3px; }
+  .note { background:#fef9c3; border-left:4px solid #eab308; border-radius:8px; padding:8px 12px; margin:10px 0; font-size:14px; color:#713f12; }
+  .work { height:70px; border:1px dashed #c4b5fd; border-radius:10px; margin:10px 0; background:repeating-linear-gradient(to bottom,transparent 0,transparent 25px,#f1edfb 25px,#f1edfb 26px); }
+  .ans { text-align:right; font-size:15px; margin-top:6px; }
+  .ans b { color:var(--p2); }
+  .btn { background:none; border:1px solid var(--p2); color:var(--p2); border-radius:999px; padding:4px 12px; font-size:13px; cursor:pointer; font-weight:700; }
+  .hidden { display:none; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin:10px 0 0 4px; font-size:15px; }
+  .choices button { text-align:left; background:#fff; border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:15px; font-family:inherit; cursor:pointer; }
+  .choices button:hover { border-color:var(--p3); }
+  .choices button.right { background:#dcfce7; border-color:#22c55e; }
+  .choices button.wrong { background:#fee2e2; border-color:#ef4444; }
+  .lv { background:#dcfce7; color:#166534; } .lv2 { background:#fef3c7; color:#92400e; } .lv3 { background:#fee2e2; color:#991b1b; }
+  .gate { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; text-align:center; }
+  .gate a { color:var(--p2); font-weight:800; }
+  .mj { font-size:1.05em; }
+  .frac-txt { display:inline; }
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' }, startup: { typeset: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../../ncs.html">← NCS 개념 목록</a><a href="../../index.html">홈</a></div>
+  <div id="gate" class="gate" hidden>
+    <h2>로그인이 필요합니다</h2>
+    <p>NCS 개념은 로그인 후 볼 수 있습니다. <a href="../../ncs.html">NCS 페이지에서 로그인</a>한 뒤 다시 열어 주세요.</p>
+  </div>
+  <div id="content"><div style="color:var(--muted)">불러오는 중…</div></div>
+</div>
+
+<script>
+const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_' };
+const CIRC = ['①', '②', '③', '④', '⑤'];
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// 본문의 a/b 는 교과서처럼 위·아래 분수로 바꿉니다.
+const fr = (s) => esc(s).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
+const KEY = 'ncs_last_lesson';
+
+function typeset(el) {
+  const go = () => { if (window.MathJax && MathJax.typesetPromise) { MathJax.typesetPromise([el]); return true; } return false; };
+  if (!go()) { let n = 0; const t = setInterval(() => { if (go() || ++n > 60) clearInterval(t); }, 200); }
+}
+
+function render(d, ch) {
+  const c = d.chapter;
+  const pill = (x) => x ? `<span class="pill">${esc(x)}</span>` : '';
+  const formulas = c.formulas.map(f => `<div class="fcard"><div class="nm">${esc(f.name)}</div><div class="fx">\\[${f.tex}\\]</div></div>`).join('');
+  const tools = c.tools.map(t => `<div class="tooltitle">${esc(t.name)}</div><div class="tooldesc">${fr(t.desc)}</div>` +
+    (t.table ? `<table class="tb"><tr>${t.table.headers.map(x => `<th>${fr(x)}</th>`).join('')}</tr>${t.table.rows.map(r => `<tr>${r.map(x => `<td>${fr(x)}</td>`).join('')}</tr>`).join('')}</table>` : '')).join('');
+  const examples = c.examples.map((x, i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span>${pill(x.tag)}</div>
+      <div class="q">${fr(x.q)}</div>
+      <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">풀이 보기</button>
+      <div class="hidden"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol>
+        ${x.note ? `<div class="note"><b>[주의]</b> ${fr(x.note)}</div>` : ''}</div>
+      <div class="ans"><b>답 ${fr(x.a)}</b></div></div>`).join('');
+  const practice = c.practice.map((x, i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span>${pill(x.tag)}</div>
+      <div class="q">${fr(x.q)}</div><div class="work"></div>
+      <button class="btn" onclick="this.nextElementSibling.classList.toggle('hidden')">정답 보기</button>
+      <div class="ans hidden"><b>답 ${fr(x.a)}</b></div></div>`).join('');
+  const lvCls = { '기초': 'lv', '보통': 'lv2', '심화': 'lv3' };
+  const all = [...c.real.basic.map(x => [x, '기초']), ...c.real.mid.map(x => [x, '보통']), ...c.real.adv.map(x => [x, '심화'])];
+  const real = all.map(([x, lv], i) => `<div class="card"><div class="top2"><span class="num">${i + 1}</span><span class="pill ${lvCls[lv]}">${lv}</span></div>
+      <div class="q">${fr(x.q)}</div>
+      <div class="choices">${x.choices.map((ch2, k) => `<button onclick="pick(this, ${k === x.answer})">${CIRC[k]} ${fr(ch2)}</button>`).join('')}</div>
+      <div class="hidden" style="margin-top:8px"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol></div>
+      <div style="margin-top:6px"><button class="btn" onclick="this.previousElementSibling.classList.toggle('hidden')">풀이 보기</button></div></div>`).join('');
+  document.getElementById('content').innerHTML = `
+    <div class="cover"><span class="tag">NCS 수리능력 개념서</span><div class="no">${c.no}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>
+    <div class="sec"><div class="bar"></div><h2>핵심 개념</h2></div>
+    <ol class="concepts">${c.concepts.map(x => `<li>${fr(x)}</li>`).join('')}</ol>
+    <div class="sec"><div class="bar"></div><h2>공식</h2></div>
+    <div class="fgrid">${formulas}</div>
+    <div class="sec"><div class="bar"></div><h2>단위·도구</h2></div>${tools}
+    <div class="sec"><div class="bar"></div><h2>예제</h2><span class="sub">풀이 보기 버튼으로 확인</span></div>${examples}
+    <div class="sec"><div class="bar"></div><h2>연습</h2><span class="sub">정답 보기 버튼으로 확인</span></div>${practice}
+    <div class="sec"><div class="bar"></div><h2>실전에 도전</h2><span class="sub">기초 7 · 보통 10 · 심화 3</span></div>${real}`;
+  typeset(document.getElementById('content'));
+}
+
+window.pick = (btn, ok) => {
+  const row = btn.parentElement;
+  if (row.dataset.done) return;
+  row.dataset.done = '1';
+  btn.classList.add(ok ? 'right' : 'wrong');
+  [...row.children].forEach(b => { if (b !== btn && b.dataset) b.disabled = true; });
+  if (!ok) [...row.children].forEach(b => { if (b.textContent.includes('')) {} });
+  row.nextElementSibling.classList.remove('hidden');
+};
+
+(async () => {
+  const CH = new URLSearchParams(location.search).get('ch') || '1';
+  const supabase = window.supabase.createClient(SB.url, SB.key);
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) { document.getElementById('content').innerHTML = ''; document.getElementById('gate').hidden = false; return; }
+  const d = await fetch('ch' + CH + '_new.json?x=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+  localStorage.setItem(KEY, CH);
+  render(d, CH);
+})();
+</script>
+</body>
+</html>
