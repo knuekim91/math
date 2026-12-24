@@ -90,7 +90,7 @@
   <div class="hero"><span class="chip">NCS 수리능력</span><h1>NCS 수리 개념</h1><p>단원을 골라 개념, 공식, 예제, 연습, 실전 문제까지 차례대로 공부하세요.</p></div>
   <div id="login" class="login">
     <p style="margin:0 0 8px;font-weight:800">로그인하면 단원을 볼 수 있습니다.</p>
-    <input id="email" type="email" placeholder="이메일" autocomplete="username">
+    <input id="email" type="text" placeholder="이름" autocomplete="username">
     <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
     <button class="btn" onclick="signIn()">로그인</button>
     <div id="msg" class="msg"></div>
@@ -125,7 +125,9 @@ function drawList() {
 }
 async function signIn() {
   const msg = document.getElementById('msg'); msg.textContent = '로그인 중...';
-  const { error } = await db.auth.signInWithPassword({ email: document.getElementById('email').value.trim(), password: document.getElementById('pw').value });
+  const v = document.getElementById('email').value.trim();
+  const email = v.includes('@') ? v : 'u' + [...new TextEncoder().encode(v.normalize('NFC'))].map(b => b.toString(16).padStart(2, '0')).join('') + '@member.daphne.local';
+  const { error } = await db.auth.signInWithPassword({ email, password: document.getElementById('pw').value });
   if (error) { msg.textContent = '로그인 실패: ' + error.message; return; }
   location.reload();
 }
