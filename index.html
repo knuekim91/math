@@ -1788,7 +1788,9 @@
     if (!(history.state && history.state.solo)) history.pushState({ solo: id }, '');
     const img = card.querySelector('.exam-img');
     $('soloTitle').textContent = `${card.querySelector('.card-title')?.textContent || ''} 태블릿 풀이`;
-    $('soloLeft').innerHTML = img ? `<img src="${esc(img.getAttribute('src'))}" alt="문항" />` : '';
+    const ncsQ = card.querySelector('.ncs-q');
+    $('soloLeft').innerHTML = img ? `<img src="${esc(img.getAttribute('src'))}" alt="문항" />` : (ncsQ ? ncsQ.outerHTML : '');
+    if (!img && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('soloLeft')]);
     $('soloRight').appendChild(work);
     work.hidden = false;
     // 응시 모드: 문제 아래 왼쪽 칸에 응시 버튼과 답안 입력을 함께 둡니다.
@@ -1963,7 +1965,7 @@
   // 텍스트 문항용: 특수 문자 이스케이프, a/b 는 위·아래 분수(MathJax)로 표시
   const textQ = (t) => esc(t).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
   function examCard(it) {
-    const pts = it.points ? `${it.points}점` : '';
+    const pts = it.points && !it.question_text ? `${it.points}점` : '';
     const answerBlock = `
       <div class="block" id="ansb-${it.id}" hidden>
         <div class="block-title">정답</div>
