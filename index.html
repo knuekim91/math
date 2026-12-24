@@ -226,7 +226,7 @@
   .exam-chip:hover { background: var(--main-light); }
   .exam-chip.on { background: var(--main); color: #fff; }
   .exam-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .exam-grades { display: flex; gap: 8px; } .help-list { display: grid; gap: 8px; } .help-item { display: block; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
+  .exam-grades { display: flex; gap: 8px; } .help-list { display: grid; gap: 8px; } .help-row { display: flex; align-items: center; gap: 8px; } .help-head { flex: 1; text-align: left; background: none; border: none; font-size: 15px; color: var(--main); cursor: pointer; padding: 4px 0; font-family: inherit; } .help-msg { margin-top: 6px; color: var(--ink, #1f2937); } .help-reply { margin-top: 8px; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; } .help-detail { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px; } .help-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 6px; } .help-sol { margin-top: 10px; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 14px; } .help-replybox { margin-top: 8px; } .help-item { display: block; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
   .exam-grade { background: #fff; color: var(--main); border: 2px solid var(--main); border-radius: 10px; padding: 7px 18px; font-size: 15px; font-weight: bold; cursor: pointer; }
   .exam-grade.on { background: var(--main); color: #fff; }
   .my-ans { margin: 12px 0 10px; }
@@ -1430,6 +1430,41 @@
       btn.textContent = '요청됨 ✓'; btn.disabled = true;
     };
   };
+
+  // 목록에서 항목을 누르면 아래에 문제와 풀이가 펼쳐집니다(페이지 이동 없음).
+  window.toggleHelpDetail = async (rowId) => {
+    const box = document.getElementById('hd-' + rowId);
+    if (!box) return;
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false;
+    if (box.dataset.loaded) return;
+    const itemId = box.parentElement.dataset.item;
+    box.innerHTML = '<div class="muted">불러오는 중…</div>';
+    const { data, error } = await db.from('items').select('question_text, choices, image_url, solution_steps, answer, number').eq('id', itemId).maybeSingle();
+    if (error || !data) { box.innerHTML = '<div class="muted">문항 정보를 찾을 수 없습니다.</div>'; return; }
+    const ch = (data.choices || []).map((c, k) => '<span>' + '①②③④⑤'[k] + ' ' + textQ(c) + '</span>').join('');
+    box.innerHTML = '<div class="help-q">' + (data.question_text ? textQ(data.question_text) + '<div class="help-ch">' + ch + '</div>' : (data.image_url ? '<img src="' + esc(data.image_url) + '" class="exam-img" alt="문항" />' : '')) +
+      '<div class="help-sol"><b>정답</b> ' + esc(data.answer || '') + '<br>' + (data.solution_steps || []).map(x => textQ(x)).join('<br>') + '</div></div>';
+    box.dataset.loaded = '1';
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([box]);
+  };
+  // 답변하기: 입력창을 열고 저장하면 학생에게 보이는 답변으로 기록됩니다.
+  window.closeReplyBox = (rowId) => { const b = document.getElementById('hr-' + rowId); if (b) b.hidden = true; };
+  window.replyHelp = (rowId) => {
+    const box = document.getElementById('hr-' + rowId);
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = '<textarea rows="3" style="width:100%;padding:8px;font-size:14px;font-family:inherit" placeholder="답변을 입력하세요"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn" id="hr-save-' + rowId + '">저장</button><button class="btn ghost" onclick="closeReplyBox(' + rowId + ')">취소</button></div>';
+    box.querySelector('textarea').focus();
+    document.getElementById('hr-save-' + rowId).onclick = async () => {
+      const reply = box.querySelector('textarea').value.trim();
+      if (!reply) return;
+      const { error } = await db.from('help_requests').update({ reply, replied_at: new Date().toISOString() }).eq('id', rowId);
+      if (error) { showError('답변 저장 실패: ' + error.message); return; }
+      box.hidden = true;
+      box.parentElement.insertAdjacentHTML('beforeend', '<div class="help-reply"><b>쌤 답변</b> ' + esc(reply) + '</div>');
+    };
+  };
   $('helpBtn').onclick = async () => {
     setSelected($('helpBtn'));
     const side = $('side');
@@ -1440,7 +1475,7 @@
     $('sub').textContent = '학생의 질문을 확인하고, 문항을 누르면 해당 문항으로 이동합니다.';
     $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
     const [h, p] = await Promise.all([
-      db.from('help_requests').select('id, item_id, student_name, message, created_at').order('created_at', { ascending: false }),
+      db.from('help_requests').select('id, item_id, student_name, message, created_at, reply').order('created_at', { ascending: false }),
       db.from('password_reset_requests').select('id, name, created_at').order('created_at', { ascending: false })
     ]);
     if (h.error) { $('items').innerHTML = '<div class="empty">' + esc(h.error.message) + '</div>'; return; }
@@ -1448,9 +1483,14 @@
     const rows = (h.data || []).map(r => {
       const pre = Object.keys(HELP_GRADE).find(x => r.item_id.startsWith(x));
       const g = pre ? HELP_GRADE[pre] : '';
-      const href = g ? 'index.html?view=exam&grade=' + encodeURIComponent(g) + '#q-' + encodeURIComponent(r.item_id) : '#';
-      return '<div class="help-item"><a href="' + href + '"><b>' + esc(r.item_id) + '</b> · ' + esc(g) + ' · ' + esc(r.student_name || '익명') + ' · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '</a>' +
-        (r.message ? '<div class="help-msg">' + esc(r.message) + '</div>' : '<div class="help-msg muted">(질문 내용 없음)</div>') + '</div>';
+      return '<div class="help-item" data-row="' + r.id + '" data-item="' + esc(r.item_id) + '">' +
+        '<div class="help-row"><button class="help-head" onclick="toggleHelpDetail(' + r.id + ')"><b>' + esc(r.item_id) + '</b> · ' + esc(g) + ' · ' + esc(r.student_name || '익명') + ' · ' + esc(new Date(r.created_at).toLocaleString('ko-KR')) + '</button>' +
+        '<button class="btn ghost" onclick="replyHelp(' + r.id + ')">답변하기</button></div>' +
+        (r.message ? '<div class="help-msg">' + esc(r.message) + '</div>' : '<div class="help-msg muted">(질문 내용 없음)</div>') +
+        (r.reply ? '<div class="help-reply"><b>쌤 답변</b> ' + esc(r.reply) + '</div>' : '') +
+        '<div class="help-detail" id="hd-' + r.id + '" hidden></div>' +
+        '<div class="help-replybox" id="hr-' + r.id + '" hidden></div>' +
+        '</div>';
     }).join('');
     $('items').innerHTML = '<div class="help-list">' + pw + rows + ((pw || rows) ? '' : '<div class="empty">아직 요청이 없습니다.</div>') + '</div>';
   };
