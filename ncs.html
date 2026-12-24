@@ -1,420 +1,93 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCS 수리 개념 | 데프니의 수능 수학 탐구</title>
-<script>
-  window.MathJax = {
-    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
-    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] },
-    startup: { typeset: false }
-  };
-</script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
-  /* NCS 전용 색: 수능 페이지(파랑)와 대비되도록 보라색 중심 */
-  :root { --main: #6d28d9; --main-dark: #4c1d95; --main-light: #f3e8ff; --accent: #c026d3; --tip: #fdf4ff; --tip-line: #d946ef; --bg: #faf7ff; --line: #e4d9f5; --text: #1f1638; --muted: #6b5f85; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--text); }
-  header { background: linear-gradient(90deg, var(--main-dark), var(--main)); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  header h1 { font-size: 19px; margin: 0; flex: 1 1 auto; }
-  header a, header button { color: var(--main); background: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: bold; text-decoration: none; cursor: pointer; }
-  header a.home-btn { display: inline-block; min-width: 64px; text-align: center; box-sizing: border-box; }
-  .wrap { display: grid; grid-template-columns: 280px 1fr; gap: 18px; padding: 18px; max-width: 1280px; margin: 0 auto; }
-  nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 40px); overflow: auto; }
-  .toc-ch { font-weight: bold; margin: 12px 0 6px; font-size: 14px; cursor: pointer; background: linear-gradient(90deg, #ede9fe, #f5f3ff); border-left: 4px solid #6d28d9; border-radius: 8px; padding: 8px 10px; color: #4c1d95; }
-  .toc-ch .arr { display: inline-block; width: 14px; }
-  .toc-ch.current { background: linear-gradient(90deg, #ddd6fe, #ede9fe); }
-  .toc-ch.soon { color: var(--muted); cursor: default; }
-  .toc-body.hidden { display: none; }
-  .toc-sec { margin-bottom: 4px; }
-  .toc-sec.closed .sub { display: none; }
-  .toc-sec a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 13.5px; cursor: pointer; }
-  .toc-sec a:hover { background: var(--main-light); }
-  .toc-sec .sub { padding-left: 22px; color: var(--muted); }
-  main { min-width: 0; }
-  .ch-head { background: linear-gradient(135deg, var(--main-light), #fff); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 14px; }
-  .ch-head h2 { margin: 0 0 6px; font-size: 22px; color: var(--main-dark); }
-  .ch-head p { margin: 0 0 8px; color: var(--muted); line-height: 1.6; }
-  .plan { font-size: 13px; color: var(--main-dark); background: #fff; border: 1px dashed var(--main); border-radius: 8px; padding: 8px 10px; line-height: 1.7; }
-  .sec-title { font-size: 19px; color: var(--main-dark); margin: 22px 0 10px; border-bottom: 3px solid var(--accent); padding-bottom: 4px; }
-  .sub-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; scroll-margin-top: 12px; }
-  .sub-card h3 { margin: 0 0 10px; font-size: 16px; }
-  .sub-card h3 .no { color: var(--accent); margin-right: 6px; }
-  .label { font-size: 12px; font-weight: bold; color: var(--muted); margin: 12px 0 4px; letter-spacing: 0.02em; }
-  ul.core { margin: 0; padding-left: 18px; line-height: 1.7; }
-  .time { display: inline-block; font-size: 12px; font-weight: bold; color: var(--main-dark); background: var(--main-light); border-radius: 6px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
-  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 6px; }
-  .tool { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; font-size: 13px; line-height: 1.5; }
-  .tool b { color: var(--main-dark); display: block; margin-bottom: 2px; }
-  .photo { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
-  .photo img { width: 100%; max-height: 360px; object-fit: contain; display: block; background: #fafafa; }
-  .photo .cap, .photo-slot { font-size: 13px; color: var(--muted); padding: 8px 10px; text-align: center; }
-  .photo-slot { border: 2px dashed #c4b5fd; border-radius: 10px; padding: 18px; background: #fff; margin: 10px 0 4px; }
-  .fig { margin: 10px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .fig-cap { font-size: 13px; color: var(--muted); text-align: center; margin-bottom: 4px; }
-  .formula { background: var(--main-light); border-left: 4px solid var(--main); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 15px; }
-  .formula .fname { font-size: 12px; color: var(--main-dark); font-weight: bold; }
-  .tip { background: var(--tip); border-left: 4px solid var(--tip-line); border-radius: 8px; padding: 8px 12px; margin: 8px 0; line-height: 1.7; font-size: 14px; }
-  .tip b { color: #86198f; }
-  .ex { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
-  .ex .q { font-weight: bold; line-height: 1.6; }
-  .ex ol, .ex ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.7; color: #374151; }
-  .toggle { margin-top: 6px; background: #fff; border: 1px solid var(--main); color: var(--main); border-radius: 7px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
-  .answer { display: none; margin-top: 6px; color: var(--main-dark); font-weight: bold; }
-  .answer.open { display: block; }
-  .mistake { color: #831843; }
-  .placeholder { color: var(--muted); padding: 30px; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
-  @media (max-width: 860px) {
-    .wrap { grid-template-columns: 1fr; }
-    nav.toc { position: static; max-height: none; }
-  }
-  @media print {
-    header, nav.toc, .toggle, .no-print { display: none !important; }
-    body { background: #fff; }
-    .wrap { display: block; padding: 0; }
-    .sub-card, .ch-head { break-inside: avoid; border: none; padding: 8px 0; }
-    .answer { display: block !important; }
-    .ex { break-inside: avoid; }
-    .sec-title { break-after: avoid; }
-  }
-
-  /* 로그인 확인 전에는 내용을 가리고, 로그인하지 않은 경우 안내를 보여 줍니다. */
-  body.locked > *:not(#gate) { display: none !important; }
-  #gate { display: none; position: fixed; inset: 0; background: #faf7ff; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px; font-family: "Malgun Gothic", sans-serif; z-index: 99; }
-  #gate h2 { color: #4c1d95; margin: 0; }
-  #gate p { color: #6b5f85; margin: 0; line-height: 1.7; }
-  #gate .gate-btn { background: #6d28d9; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: bold; font-size: 15px; cursor: pointer; font-family: inherit; }
-  #gate form { display: flex; flex-direction: column; gap: 8px; width: min(320px, 90vw); }
-  #gate input { border: 1px solid #d4c6f0; border-radius: 8px; padding: 10px 12px; font-size: 15px; font-family: inherit; }
-  #gate .gate-msg { color: #b91c1c; font-size: 13px; min-height: 1em; }
-  #gate a { background: #6d28d9; color: #fff; text-decoration: none; border-radius: 10px; padding: 10px 18px; font-weight: bold; }
-
-  /* 메인과 같은 왼쪽 MENU 사이드바 */
-  .site-layout { display: flex; align-items: stretch; min-height: calc(100vh - 70px); }
-  .site-layout > .wrap { flex: 1; min-width: 0; }
-  #side { display: flex; width: 40px; flex-shrink: 0; background: #fff; border-right: 1px solid #dfe4ec; position: sticky; top: 0; height: calc(100vh - 70px); transition: width .2s ease; }
-  #side.open { width: 300px; }
-  #sidePanel { width: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; transition: width .2s ease; }
-  #side.open #sidePanel { width: 260px; }
-  #side .side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #dfe4ec; }
-  #side .row-label { font-size: 12px; font-weight: bold; color: #6b7280; width: 100%; }
-  #side .side-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: bold; color: #1e4f8a; cursor: pointer; white-space: nowrap; font-family: inherit; }
-  #side .side-btn:hover { background: #e8f0fb; }
-  #side .side-btn[hidden] { display: none; }
-  #navTab { writing-mode: vertical-rl; width: 40px; flex-shrink: 0; background: #1e4f8a; color: #fff; border: none; cursor: pointer; font-size: 13px; font-weight: bold; letter-spacing: 4px; padding: 16px 0; font-family: inherit; }
-  #navTab:hover { background: #173b6b; }
-  @media (max-width: 860px) {
-    .site-layout { flex-direction: column; }
-    #side { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid #dfe4ec; flex-direction: column; }
-    #side.open { width: 100%; }
-    #side.open #sidePanel { width: 100%; }
-    #navTab { writing-mode: horizontal-tb; width: 100%; height: 36px; padding: 0 16px; letter-spacing: 1px; text-align: left; }
-    #sidePanel { height: auto; }
-  }
+  :root { --teal:#0E7C86; --teal2:#E3F4F4; --coral:#FF6F61; --coral2:#FFE7E4; --sun:#FFC857; --sun2:#FFF6DA; --ink:#23313F; --mute:#5E6B78; --bg:#FFFBF5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .wrap { max-width:880px; margin:0 auto; padding:16px 16px 60px; }
+  .nav { display:flex; justify-content:space-between; font-size:14px; margin-bottom:12px; }
+  .nav a { color:var(--teal); font-weight:800; text-decoration:none; }
+  .hero { background:var(--teal); color:#fff; border-radius:22px; padding:26px 28px; margin-bottom:18px; }
+  .hero .chip { display:inline-block; background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 13px; font-size:12px; font-weight:800; }
+  .hero h1 { margin:10px 0 4px; font-size:28px; }
+  .hero p { margin:0; opacity:.95; font-size:15px; }
+  .login { background:#fff; border:2px solid var(--teal2); border-radius:18px; padding:18px; margin-bottom:18px; display:none; }
+  .login.show { display:block; }
+  .login input { width:100%; border:2px solid var(--teal2); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; margin-bottom:8px; }
+  .btn { background:var(--coral); color:#fff; border:0; border-radius:999px; padding:9px 18px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; }
+  .msg { color:#b91c1c; font-size:13px; min-height:1em; }
+  .sec { display:flex; align-items:center; gap:10px; margin:24px 0 10px; }
+  .sec .dot { width:14px; height:14px; border-radius:4px; background:var(--coral); }
+  .sec h2 { margin:0; font-size:18px; color:var(--teal); }
+  .list { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ch { background:#fff; border:2px solid var(--teal2); border-radius:16px; padding:14px 16px; text-decoration:none; color:var(--ink); display:flex; gap:12px; align-items:center; }
+  .ch .no { width:40px; height:40px; border-radius:12px; background:var(--teal); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
+  .ch .tt { font-weight:800; font-size:15px; }
+  .ch .st { font-size:12px; color:var(--mute); }
+  a.ch:hover { border-color:var(--coral); }
+  a.ch.ready .no { background:var(--coral); }
+  .ch.soon { opacity:.55; }
+  .ch .go { margin-left:auto; font-size:12px; font-weight:800; color:var(--coral); }
+  .foot { margin-top:18px; font-size:14px; }
+  .foot a { color:var(--teal); font-weight:800; }
+  @media (max-width:640px) { .list { grid-template-columns:1fr; } }
 </style>
-</head>
-<body class="locked">
-<div id="gate"><h2>로그인이 필요합니다</h2><p>NCS 개념과 실전문제는 로그인 후 이용할 수 있습니다.</p><button type="button" class="gate-btn" id="gateOpenBtn" onclick="showGateLogin()">로그인</button><form id="gateForm" hidden onsubmit="return gateSignIn(event)"><input id="gateEmail" type="email" placeholder="이메일" required autocomplete="username"><input id="gatePw" type="password" placeholder="비밀번호" required autocomplete="current-password"><button class="gate-btn" type="submit">로그인하기</button><span id="gateMsg" class="gate-msg"></span></form><a href="index.html">메인 화면으로 가기</a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const db = supabase.createClient("https://utqvqickqqosvzgfxisv.supabase.co", "sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_");
-  window.db = db;
-  (async () => {
-    const { data } = await db.auth.getSession();
-    if (data.session) { document.body.classList.remove("locked"); }
-    else { document.getElementById("gate").style.display = "flex"; }
-  })();
-  // 인트로 화면의 로그인 버튼: 같은 사이트의 로그인 세션을 공유하므로 성공하면 페이지를 새로 읽습니다.
-  window.showGateLogin = () => {
-    document.getElementById("gateOpenBtn").hidden = true;
-    document.getElementById("gateForm").hidden = false;
-    document.getElementById("gateEmail").focus();
-  };
-  window.gateSignIn = async (e) => {
-    e.preventDefault();
-    const msg = document.getElementById("gateMsg");
-    msg.textContent = "로그인 중...";
-    const { error } = await db.auth.signInWithPassword({
-      email: document.getElementById("gateEmail").value.trim(),
-      password: document.getElementById("gatePw").value,
-    });
-    if (error) { msg.textContent = "로그인 실패: " + error.message; return false; }
-    location.reload();
-    return false;
-  };
-</script>
-<header>
-  <h1 id="pageTitle">NCS 수리 개념</h1>
-  <button class="no-print" onclick="window.print()">PDF로 저장 (인쇄)</button>
-  <a class="no-print home-btn" href="index.html">홈</a>
-</header>
-<div class="site-layout">
-<aside id="side">
-  <button id="navTab" aria-expanded="false">MENU</button>
-  <div id="sidePanel">
-    <div class="side-row">
-      <span class="row-label">내 학습</span>
-      <button class="side-btn" id="progressBtn">내 진도</button>
-      <button class="side-btn" id="userProgBtn" hidden>사용자별 진도</button>
-    </div>
-    <div class="side-row">
-      <span class="row-label">개념</span>
-      <button class="side-btn" data-subject="공통수학1">공수1</button>
-      <button class="side-btn" data-subject="공통수학2">공수2</button>
-      <button class="side-btn" data-subject="대수">대수</button>
-      <button class="side-btn" data-subject="미적분1">미적분1</button>
-      <button class="side-btn" data-subject="미적분2">미적분2</button>
-      <button class="side-btn" data-subject="확률과통계">확통</button>
-      <button class="side-btn" data-subject="기하">기하</button>
-    </div>
-    <div class="side-row">
-      <span class="row-label">전국연합</span>
-      <button class="side-btn" data-grade="고1">고1</button>
-      <button class="side-btn" data-grade="고2">고2</button>
-      <button class="side-btn" data-grade="고3">고3</button>
-    </div>
-    <div class="side-row">
-      <span class="row-label">NCS</span>
-      <button class="side-btn" id="ncsBtn">NCS</button>
-      <button class="side-btn" id="ncsPracticeBtn">실전문제</button>
-    </div>
-  </div>
-</aside>
-
+</head>
+<body>
 <div class="wrap">
-  <nav class="toc no-print" id="toc">
-    <div id="tocBody"><div>목차 불러오는 중…</div></div>
-  </nav>
-  <main id="content"><div class="placeholder">내용을 불러오는 중입니다…</div></main>
+  <div class="nav"><a href="index.html">← 홈</a><a href="ncs-practice.html">실전문제 →</a></div>
+  <div class="hero"><span class="chip">NCS 수리능력</span><h1>NCS 수리 개념</h1><p>단원을 골라 개념, 공식, 예제, 연습, 실전 문제까지 차례대로 공부하세요.</p></div>
+  <div id="login" class="login">
+    <p style="margin:0 0 8px;font-weight:800">로그인하면 단원을 볼 수 있습니다.</p>
+    <input id="email" type="email" placeholder="이메일" autocomplete="username">
+    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button class="btn" onclick="signIn()">로그인</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div class="sec"><span class="dot"></span><h2>단원 목록</h2></div>
+  <div class="list" id="list"></div>
+  <div class="foot">실전 문제만 따로 풀려면 <a href="ncs-practice.html">실전문제 페이지</a>로 가세요.</div>
 </div>
-</div>
-
 <script>
-  // NCS 수리 단원 목록. file 이 있는 단원만 내용을 보여 주고, 나머지는 "준비 중"으로 표시합니다.
-  const CHAPTERS = [
-    { file: 'concept/ncs/ch0.json', no: 0, title: 'NCS 수리 영역 안내' },
-    { file: 'concept/ncs/ch1.json', no: 1, title: '기초연산과 비율' },
-    { file: 'concept/ncs/ch2.json', no: 2, title: '거리·속력·시간' },
-    { file: 'concept/ncs/ch3.json', no: 3, title: '농도' },
-    { file: 'concept/ncs/ch4.json', no: 4, title: '작업량과 일률' },
-    { file: 'concept/ncs/ch5.json', no: 5, title: '비율·증감률 심화 (원가·정가·할인)' },
-    { file: 'concept/ncs/ch6.json', no: 6, title: '경우의 수와 확률' },
-    { file: 'concept/ncs/ch7.json', no: 7, title: '통계: 평균·분산·표준편차' },
-    { file: 'concept/ncs/ch8.json', no: 8, title: '자료해석 Ⅰ: 표 분석' },
-    { file: 'concept/ncs/ch9.json', no: 9, title: '자료해석 Ⅱ: 그래프·복합자료' },
-    { file: 'concept/ncs/ch10.json', no: 10, title: '집합' },
-    { file: 'concept/ncs/ch11.json', no: 11, title: '약수와 배수' },
-    { file: 'concept/ncs/ch12.json', no: 12, title: '종합 실전' },
-  ];
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  // 수식 변환 (개념.html과 같은 규칙)
-  function mathify(s) {
-    if (/\\/.test(s)) return s;
-    const conv = (m) => {
-      const lead = m.match(/^\s*/)[0], trail = m.match(/\s*$/)[0];
-      let t = m.trim();
-      if (!/[A-Za-z0-9²³₁₂√]/.test(t)) return m;
-      t = t.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')
-        .replace(/√\(([^()]*)\)/g, '\\sqrt{$1}').replace(/√([0-9A-Za-z]+)/g, '\\sqrt{$1}')
-        .replace(/²/g, '^2').replace(/³/g, '^3').replace(/₁/g, '_1').replace(/₂/g, '_2')
-        .replace(/−/g, '-').replace(/·/g, '\\cdot ').replace(/≠/g, '\\ne ').replace(/≤/g, '\\le ')
-        .replace(/≥/g, '\\ge ').replace(/±/g, '\\pm ');
-      return lead + '\\(' + t + '\\)' + trail;
-    };
-    const run = '[A-Za-z0-9()+\\-−=·,.|²³₁₂√≤≥≠±/<>]+';
-    return s.replace(new RegExp(`${run}(?: ${run})*`, 'g'), conv);
-  }
-  const T = (s) => mathify(String(s ?? ''));
-
-  // 그림(SVG): 데이터로 그립니다. 직접 그린 도해입니다.
-  let figCounter = 0;
-  function figSvg(f) {
-    const [x0, x1] = f.xr, [y0, y1] = f.yr;
-    const pad = 0.4;
-    const vx = x0 - pad, vw = (x1 - x0) + 2 * pad;
-    const vy = -(y1 + pad), vh = (y1 - y0) + 2 * pad;
-    const cid = 'nc' + (++figCounter);
-    const sw = vw / 260, dot = vw / 120, fs = vw / 30, off = vw / 45;
-    const col = (c) => c || '#6d28d9';
-    const Y = (y) => -y;
-    let shapes = '', labels = '';
-    for (const it of f.items || []) {
-      const c = col(it.color), w = (it.w || 1.4) * sw;
-      const dash = it.dash ? ` stroke-dasharray="${sw * 4} ${sw * 3}"` : '';
-      if (it.t === 'pt') {
-        shapes += `<circle cx="${it.x}" cy="${Y(it.y)}" r="${dot}" fill="${c}"/>`;
-        if (it.l) labels += `<text x="${it.x + off}" y="${Y(it.y) - off}" font-size="${fs}" fill="${c}" font-weight="bold">${esc(it.l)}</text>`;
-      } else if (it.t === 'seg') {
-        shapes += `<line x1="${it.p[0]}" y1="${Y(it.p[1])}" x2="${it.q[0]}" y2="${Y(it.q[1])}" stroke="${c}" stroke-width="${w}"${dash}/>`;
-      } else if (it.t === 'circle') {
-        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="none" stroke="${c}" stroke-width="${w}"${dash}/>`;
-      } else if (it.t === 'disk') {
-        shapes += `<circle cx="${it.c[0]}" cy="${Y(it.c[1])}" r="${it.r}" fill="${c}" fill-opacity="0.16" stroke="${c}" stroke-width="${sw * 1.6}"/>`;
-      } else if (it.t === 'rect') {
-        shapes += `<rect x="${it.x}" y="${-(it.y + it.h)}" width="${it.w}" height="${it.h}" fill="${it.fill ? c : 'none'}" fill-opacity="${it.fill ? 0.12 : 1}" stroke="${c}" stroke-width="${sw * 1.2}"/>`;
-      } else if (it.t === 'vtext') {
-        labels += `<text x="${it.x}" y="${Y(it.y)}" font-size="${fs * (it.s || 1.15)}" fill="${c}" text-anchor="middle" font-weight="bold">${esc(it.text)}</text>`;
-      } else if (it.t === 'arrow') {
-        shapes += `<line x1="${it.p[0]}" y1="${Y(it.p[1])}" x2="${it.q[0]}" y2="${Y(it.q[1])}" stroke="${c}" stroke-width="${w}" marker-end="url(#${cid}a)"/>`;
-      }
-    }
-    const marker = `<marker id="${cid}a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${sw * 4}" markerHeight="${sw * 4}" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c026d3"/></marker>`;
-    return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="100%" style="max-width:380px;display:block;margin:6px auto 0" role="img" aria-label="${esc(f.caption)}">
-      <defs>${marker}</defs>${shapes}${labels}
-    </svg>`;
-  }
-  function renderFigure(f) {
-    return `<div class="fig"><div class="fig-cap">그림. ${T(f.caption)}</div>${figSvg(f)}</div>`;
-  }
-
-  // 실제 사진: concept/ncs/images 에 파일을 넣고 sub.photo 에 파일명을 적으면 표시됩니다. 없으면 자리 표시만 나옵니다.
-  function renderPhoto(p) {
-    if (!p) return '';
-    if (p.src) return `<div class="photo"><img src="${esc(p.src)}" alt="${esc(p.cap)}" onerror="this.parentElement.innerHTML='<div class=&quot;photo-slot&quot;>사진 파일을 찾지 못했습니다: ${esc(p.src)}</div>'"><div class="cap">사진. ${T(p.cap)}</div></div>`;
-    return `<div class="photo-slot">📷 실제 사진 자리: ${T(p.cap)}<br><small>${esc(p.hint || '')}</small></div>`;
-  }
-
-  function renderSub(s, figs) {
-    const fig = s.fig && figs[s.fig] ? renderFigure(figs[s.fig]) : '';
-    const tools = s.tools?.length
-      ? `<div class="label">준비물·도구</div><div class="tools">${s.tools.map(t => `<div class="tool"><b>${esc(t.name)}</b>${T(t.desc)}</div>`).join('')}</div>`
-      : '';
-    const core = `<div class="label">핵심 정리</div><ul class="core">${s.core.map(x => `<li>${T(x)}</li>`).join('')}</ul>`;
-    const formulas = s.formulas?.length
-      ? `<div class="label">핵심 공식</div>${s.formulas.map(f => `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]</div>`).join('')}`
-      : '';
-    const tips = s.tips?.length
-      ? s.tips.map(t => `<div class="tip"><b>TIP · ${esc(t.title)}</b><br>${T(t.body)}</div>`).join('')
-      : '';
-    const examples = s.examples?.length
-      ? `<div class="label">예제</div>${s.examples.map((e, i) => `
-          <div class="ex">
-            <div class="q">예 ${i + 1}. ${T(e.q).replace(/\s*([㉠㉡㉢㉣]|[ㄱㄴㄷ][.)])/g, '<br>$1')}</div>
-            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">풀이 보기</button>
-            <div class="answer"><ol>${e.sol.map(x => `<li>${T(x)}</li>`).join('')}</ol>
-              <div>답: ${T(e.a)}</div></div>
-          </div>`).join('')}`
-      : '';
-    const practice = s.practice?.length
-      ? `<div class="label">연습 문제</div>${s.practice.map((p, i) => `
-          <div class="ex">
-            <div class="q">연습 ${i + 1}. ${T(p.q)}</div>
-            <button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">정답 보기</button>
-            <div class="answer">답: ${T(p.a)}</div>
-          </div>`).join('')}`
-      : '';
-    const mistakes = s.mistakes?.length
-      ? `<div class="label">자주 하는 실수</div><ul class="core mistake">${s.mistakes.map(x => `<li>${T(x)}</li>`).join('')}</ul>`
-      : '';
-    return `<div class="sub-card" id="sub-${s.no}"><h3><span class="no">${esc(s.no)}</span>${esc(s.title)}${s.min ? ` <span class="time">${esc(s.min)}</span>` : ''}</h3>${renderPhoto(s.photo)}${tools}${core}${fig}${formulas}${tips}${examples}${practice}${mistakes}</div>`;
-  }
-
-  function renderTocChapter(data) {
-    const secs = data.chapter.sections.map(sec => `
-      <div class="toc-sec">
-        <a href="#sec-${sec.no}"><strong>${esc(sec.no)} ${esc(sec.title)}</strong></a>
-        ${sec.subs.map(s => `<a class="sub" href="#sub-${s.no}">${esc(s.no)} ${esc(s.title)}</a>`).join('')}
-      </div>`).join('');
-    // 처음에는 모든 단원을 접어 두고, 제목을 누르면 펼칩니다.
-    return `<div class="toc-ch" data-ch="${data.chapter.no}" onclick="toggleTocCh(this)"><span class="arr">▸</span>${data.chapter.no}. ${esc(data.chapter.title)}</div><div class="toc-body hidden">${secs}</div>`;
-  }
-  window.toggleTocCh = (head) => {
-    const body = head.nextElementSibling;
-    const open = body.classList.toggle('hidden') === false;
-    head.querySelector('.arr').textContent = open ? '▾' : '▸';
-  };
-  function openTocChapter(head) {
-    head.nextElementSibling.classList.remove('hidden');
-    head.querySelector('.arr').textContent = '▾';
-    head.classList.add('current');
-  }
-  // 마지막으로 본 소단원을 기억해 두었다가, 다음에 열 때 그 단원의 메뉴를 펼치고 그 위치로 이동합니다.
-  const LAST_KEY = 'ncs_last_sub';
-  function restoreLast() {
-    const id = localStorage.getItem(LAST_KEY);
-    if (!id) return;
-    const link = document.querySelector('#tocBody a[href="#' + id + '"]');
-    const head = link && link.closest('.toc-body')?.previousElementSibling;
-    if (head) openTocChapter(head);
-    const target = document.getElementById(id);
-    if (target) setTimeout(() => target.scrollIntoView({ block: 'start' }), 300);
-  }
-  // 스크롤할 때마다 화면 위쪽 40% 안에 들어온 마지막 소단원을 기록합니다.
-  function watchLast() {
-    const cards = [...document.querySelectorAll('.sub-card')];
-    let ticking = false;
-    const save = () => {
-      ticking = false;
-      const limit = window.innerHeight * 0.4;
-      let current = null;
-      for (const el of cards) { if (el.getBoundingClientRect().top <= limit) current = el; else break; }
-      if (current) localStorage.setItem(LAST_KEY, current.id);
-    };
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; setTimeout(save, 200); } }, { passive: true });
-  }
-
-  function renderToc(list) {
-    document.getElementById('tocBody').innerHTML = CHAPTERS.map(c => {
-      const d = list.find(x => x.chapter.no === c.no);
-      return d ? renderTocChapter(d) : `<div class="toc-ch soon">${c.no}. ${esc(c.title)} <span>(준비 중)</span></div>`;
-    }).join('');
-  }
-
-  function renderChapter(list, figs) {
-    const html = list.map(data => {
-      const ch = data.chapter;
-      const body = ch.sections.map(sec => `
-        <h2 class="sec-title" id="sec-${sec.no}">${esc(sec.no)} ${esc(sec.title)}</h2>
-        ${sec.subs.map(s => renderSub(s, figs)).join('')}`).join('');
-      const bookLink = ch.bookUrl ? `<p><a href="${esc(ch.bookUrl)}" target="_blank" rel="noopener" style="display:inline-block;background:#5b21b6;color:#fff;border-radius:999px;padding:6px 16px;text-decoration:none;font-weight:bold;font-size:13px">책자 디자인으로 보기 →</a></p>` : '';
-      return `<div class="ch-head" id="ch-${ch.no}">${bookLink}<h2>${ch.no}. ${esc(ch.title)}</h2><p>${T(ch.intro)}</p><div class="plan">⏱ 권장 2시간 구성: ${esc(ch.plan)}</div></div>${body}`;
-    }).join('');
-    document.getElementById('content').innerHTML = html;
-    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('content')]);
-  }
-
-  async function init() {
-    const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
-    const files = CHAPTERS.filter(c => c.file);
-    const list = (await Promise.all(files.map(c => get(c.file)))).filter(Boolean);
-    const figs = (await get('concept/ncs/figs.json')) || {};
-    renderToc(list);
-    if (!list.length) {
-      document.getElementById('content').innerHTML = '<div class="placeholder">NCS 수리 개념을 준비 중입니다.</div>';
-      return;
-    }
-    renderChapter(list, figs);
-    restoreLast();
-    watchLast();
-  }
-  init();
-</script>
-
-<script>
-  // 왼쪽 MENU: 메인 화면과 같은 항목을 누르면 해당 화면으로 이동합니다.
-  (function () {
-    const side = document.getElementById('side');
-    document.getElementById('navTab').addEventListener('click', () => {
-      const open = side.classList.toggle('open');
-      document.getElementById('navTab').setAttribute('aria-expanded', String(open));
-    });
-    side.addEventListener('click', (e) => {
-      const b = e.target.closest('button');
-      if (!b || b.id === 'navTab') return;
-      e.preventDefault();
-      let url = null;
-      if (b.id === 'progressBtn') url = 'index.html?view=progress';
-      else if (b.id === 'userProgBtn') url = 'index.html?view=userprog';
-      else if (b.id === 'ncsBtn') url = 'ncs.html';
-      else if (b.id === 'ncsPracticeBtn') url = 'ncs-practice.html';
-      else if (b.dataset.subject) url = '개념.html?subject=' + encodeURIComponent(b.dataset.subject);
-      else if (b.dataset.grade) url = 'index.html?view=exam&grade=' + encodeURIComponent(b.dataset.grade);
-      if (url) window.location.href = url;
-    }, true);
-  })();
+const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_' };
+const db = supabase.createClient(SB.url, SB.key);
+// 단원 목록. 준비된 단원만 링크가 연결됩니다.
+const CHAPTERS = [
+  { no: 0, title: 'NCS 수리 영역 안내', href: null },
+  { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1' },
+  { no: 2, title: '거리·속력·시간', href: null },
+  { no: 3, title: '농도', href: null },
+  { no: 4, title: '작업량과 일률', href: null },
+  { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: null },
+  { no: 6, title: '경우의 수와 확률', href: null },
+  { no: 7, title: '통계: 평균·분산·표준편차', href: null },
+  { no: 8, title: '자료해석 Ⅰ: 표 분석', href: null },
+  { no: 9, title: '자료해석 Ⅱ: 그래프·복합자료', href: null },
+  { no: 10, title: '집합', href: null },
+  { no: 11, title: '약수와 배수', href: null },
+  { no: 12, title: '종합 실전', href: null },
+];
+function drawList() {
+  document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
+    ? `<a class="ch ready" href="${c.href}"><span class="no">${c.no}</span><div><div class="tt">${c.title}</div><div class="st">개념 · 공식 · 예제 · 연습 · 실전</div></div><span class="go">열기 →</span></a>`
+    : `<div class="ch soon"><span class="no">${c.no}</span><div><div class="tt">${c.title}</div><div class="st">준비 중</div></div></div>`).join('');
+}
+async function signIn() {
+  const msg = document.getElementById('msg'); msg.textContent = '로그인 중...';
+  const { error } = await db.auth.signInWithPassword({ email: document.getElementById('email').value.trim(), password: document.getElementById('pw').value });
+  if (error) { msg.textContent = '로그인 실패: ' + error.message; return; }
+  location.reload();
+}
+(async () => {
+  drawList();
+  const { data } = await db.auth.getSession();
+  if (!data.session) document.getElementById('login').classList.add('show');
+})();
 </script>
 </body>
 </html>
