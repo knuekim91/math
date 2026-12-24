@@ -10,7 +10,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.7; }
   .wrap { max-width:880px; margin:0 auto; padding:16px 16px 64px; }
-  .nav { display:flex; justify-content:space-between; font-size:14px; margin-bottom:12px; }
+  .nav { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+  .pbtn { display: inline-block; border: 2px solid var(--teal); color: var(--teal); background: #fff; border-radius: 999px; padding: 6px 16px; font-size: 14px; font-weight: 800; text-decoration: none; }
+  .pbtn-main { background: var(--coral); border-color: var(--coral); color: #fff; }
   .nav a { color:var(--teal); font-weight:700; text-decoration:none; }
   /* 표지 */
   .hero { background:var(--teal); color:#fff; border-radius:22px; padding:28px 30px; position:relative; overflow:hidden; margin-bottom:20px; }
@@ -118,7 +120,7 @@
       <button class="side-btn" data-grade="NCS">실전문제</button></div>
   </div>
 </aside><div class="wrap">
-  <div class="nav"><a href="../../ncs.html" onclick="if (history.length > 1) { history.back(); return false; }">← 이전으로</a><a href="../../index.html">홈</a></div>
+  <div class="nav"><a class="pbtn" href="../../ncs.html" onclick="if (history.length > 1) { history.back(); return false; }">이전으로</a><a class="pbtn" href="../../index.html">홈</a><a class="pbtn pbtn-main" href="../../index.html?view=exam&grade=NCS">실전문제</a></div>
   <div id="gate" class="gate" hidden>
     <h2>로그인이 필요합니다</h2>
     <p>NCS 개념은 로그인 후 볼 수 있습니다. <a href="../../ncs.html">NCS 페이지에서 로그인</a>한 뒤 다시 열어 주세요.</p>
