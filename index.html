@@ -1644,7 +1644,7 @@
   // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
   window.heroGo = (name) => {
     if (name === '전국연합') { const g = document.querySelector('.grade-btn[data-grade="고1"]'); if (g) g.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (name === 'NCS') return (window.location.href = 'index.html?view=exam&grade=NCS');
+    if (name === 'NCS') return (window.location.href = 'ncs.html');
     if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2', '확률과통계', '기하'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
     showError(name + ' 개념은 준비 중입니다.');
   };
