@@ -24,7 +24,7 @@
       },
       {
         "name": "연속 변화",
-        "tex": "\\color{red}{100}\\text{원을 }\\color{blue}{10}\\%\\text{ 올리면 }\\color{red}{100}\\left(1+\\dfrac{\\color{blue}{10}}{\\color{blue}{100}}\\right)=\\color{red}{110}\\text{원}",
+        "tex": "\\begin{aligned}\n&\\text{가격 }\\color{red}{100}\\text{원을 }\\color{blue}{10}\\%\\text{ 올리면} \\\\\n&\\color{red}{100}\\times\\left(1+\\dfrac{\\color{blue}{10}}{\\color{blue}{100}}\\right)=\\color{red}{100}\\times 1.\\color{blue}{1}=\\color{red}{110}\\text{원} \\\\\n&\\color{blue}{10}\\%=\\color{blue}{0.1},\\qquad 5\\%=0.05\n\\end{aligned}",
         "text": "100원을 10% 올리면 100 × (1 + 10/100) = 110원",
         "html": "100원을 10% 올리면 100 × (1 + <span class=\"frac\"><span>10</span><span>100</span></span>) = 110원"
       }
