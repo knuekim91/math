@@ -1670,7 +1670,7 @@
     }
     $('items').innerHTML = '<div class="muted">불러오는 중…</div>';
     const { data, error } = await db.from('items')
-      .select('id, source, number, points, image_url, answer, difficulty_level, solution_steps, alt_solutions')
+      .select('id, source, number, points, image_url, answer, difficulty_level, solution_steps, alt_solutions, question_text, choices, difficulty')
       .like('id', EXAM_PREFIX[grade])
       .order('id');
     if (error) return showError(error.message);
