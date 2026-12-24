@@ -239,7 +239,7 @@
   .ans-res { font-size: 14px; }
   .ok-t { color: #059669; }
   .ng-t { color: #dc2626; }
-  .exam-img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .ncs-q { font-size: 15px; line-height: 1.8; padding: 8px 4px; } .ncs-q .ncs-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 8px; font-size: 14px; } .exam-img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 
   @media (max-width: 760px) {
     .layout { flex-direction: column; }
@@ -451,6 +451,7 @@
         <button class="side-btn grade-btn" data-grade="고1">고1</button>
         <button class="side-btn grade-btn" data-grade="고2">고2</button>
         <button class="side-btn grade-btn" data-grade="고3">고3</button>
+        <button class="side-btn grade-btn" data-grade="NCS">NCS</button>
       </div>
       <div class="side-row">
         <span class="row-label">NCS</span>
@@ -1646,17 +1647,17 @@
   // 기본 화면 과목 선택: 과목은 개념 페이지, NCS 는 NCS 페이지로 이동합니다.
   window.heroGo = (name) => {
     if (name === '전국연합') { const g = document.querySelector('.grade-btn[data-grade="고1"]'); if (g) g.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    if (name === 'NCS') return (window.location.href = 'ncs.html');
+    if (name === 'NCS') return (window.location.href = 'index.html?view=exam&grade=NCS');
     if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2', '확률과통계', '기하'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
     showError(name + ' 개념은 준비 중입니다.');
   };
   $('side').classList.add('view-concept');
 
   // 전국연합 문항: DB(items)에서 EXAM-1G(고1) / EXAM-2G(고2) 문항을 읽어 카드로 보여줍니다.
-  const EXAM_PREFIX = { '고1': 'EXAM-1G-%', '고2': 'EXAM-2G-%', '고3': 'EXAM-3G-%' };
+  const EXAM_PREFIX = { '고1': 'EXAM-1G-%', '고2': 'EXAM-2G-%', '고3': 'EXAM-3G-%', 'NCS': 'NCS-%' };
   async function showExam(grade) {
     // 제목 오른쪽에 학년 전환 버튼(고1·고2·고3)을 둡니다. 누르면 그 학년으로 바뀝니다.
-    $('heading').innerHTML = `<div class="exam-head"><span>전국연합 ${grade}</span><span class="exam-grades">${['고1', '고2', '고3'].map(g =>
+    $('heading').innerHTML = `<div class="exam-head"><span>${grade === 'NCS' ? 'NCS 실전문제' : '전국연합 ' + grade}</span><span class="exam-grades">${['고1', '고2', '고3', 'NCS'].map(g =>
       `<button class="exam-grade${g === grade ? ' on' : ''}" data-grade="${g}">${g}</button>`).join('')}</span></div>`;
     document.querySelectorAll('#heading .exam-grade').forEach(b => b.onclick = () => showExam(b.dataset.grade));
     if (!EXAM_PREFIX[grade]) {
@@ -1697,6 +1698,7 @@
       $('examPanel').innerHTML = qnavHtml;
       $('qSheetBody').innerHTML = qnavHtml;
       $('qFab').hidden = false;
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('examBody')]);
       data.forEach(it => loadRating(it.id));
       applyDeleteVisibility();
       loadMyAnswers();
@@ -1958,6 +1960,8 @@
     document.body.appendChild(bg);
   }
 
+  // 텍스트 문항용: 특수 문자 이스케이프, a/b 는 위·아래 분수(MathJax)로 표시
+  const textQ = (t) => esc(t).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
   function examCard(it) {
     const pts = it.points ? `${it.points}점` : '';
     const answerBlock = `
@@ -1973,7 +1977,9 @@
           ${levelBadge(it.difficulty_level, it.id)}
           <span class="rate-badge" id="cr-${it.id}"></span>
         </div>
-        <img class="exam-img" loading="lazy" src="${esc(it.image_url)}" alt="${it.number}번 문항" />
+        ${it.question_text
+          ? `<div class="ncs-q" data-tex="1">${textQ(it.question_text)}<div class="ncs-ch">${(it.choices || []).map((c, k) => `<span>${'①②③④⑤'[k]} ${textQ(c)}</span>`).join('')}</div></div>`
+          : `<img class="exam-img" loading="lazy" src="${esc(it.image_url)}" alt="${it.number}번 문항" />`}
         ${answerForm(it)}
         <div class="actions">
           <button class="ghost" id="start-${it.id}" onclick="startExam('${it.id}')">응시</button>
