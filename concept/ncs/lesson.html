@@ -154,10 +154,12 @@ function render(c) {
       ${x.note ? `<div class="tip"><b>[주의]</b> ${fr(x.note)}</div>` : ''}
       <div class="ans">답 ${fr(x.a)}</div></div>`).join('');
   // 연습: 문제 → 풀이 칸 → 정답(오른쪽)
+  // 연습: 문제 → 빈 풀이 칸 → [풀이] [정답] 버튼. 풀이는 빈 칸에, 정답은 오른쪽 아래에 나옵니다.
   const practice = c.practice.map((x, i) => `<div class="box">
       <div class="head"><span class="num">${i + 1}</span>${tag(x.tag)}</div>
-      <div class="q">${fr(x.q)}</div><div class="work"></div>
-      <button class="btn ghost" onclick="this.parentElement.querySelector('.ans').classList.toggle('hide')">정답 보기</button>
+      <div class="q">${fr(x.q)}</div>
+      <div class="work"><ol class="psol hide">${(x.sol || []).map(s => `<li>${fr(s)}</li>`).join('')}</ol></div>
+      <div class="pbtns"><button class="btn ghost" onclick="togglePart(this, 'psol')">풀이</button><button class="btn ghost" onclick="togglePart(this, 'ans')">정답</button></div>
       <div class="ans hide">답 ${fr(x.a)}</div></div>`).join('');
   const all = [...c.real.basic.map(x => [x, '기초']), ...c.real.mid.map(x => [x, '보통']), ...c.real.adv.map(x => [x, '심화'])];
   // 실전: 보기를 고르면 정답/오답이 바로 표시되고, 풀이가 펼쳐집니다.
@@ -180,6 +182,7 @@ function render(c) {
   typeset(document.getElementById('content'));
 }
 
+window.togglePart = (btn, cls) => { const box = btn.closest('.box'); const el = box.querySelector('.' + cls); if (el) el.classList.toggle('hide'); };
 window.pick = (btn, ok) => {
   const box = btn.closest('.box');
   if (box.dataset.done) return;
