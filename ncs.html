@@ -96,14 +96,14 @@ const CHAPTERS = [
   { no: 2, title: '거리·속력·시간', href: 'concept/ncs/lesson.html?ch=2', sub: '거리 공식 · 단위 환산 · 평균 속력', pdf: 'concept/ncs/pdf/ncs_ch2.pdf' },
   { no: 3, title: '농도', href: 'concept/ncs/lesson.html?ch=3', sub: '농도 공식 · 소금물 섞기 · 증발', pdf: 'concept/ncs/pdf/ncs_ch3.pdf' },
   { no: 4, title: '작업량과 일률', href: 'concept/ncs/lesson.html?ch=4', sub: '작업량 · 일률 · 함께 일하기', pdf: 'concept/ncs/pdf/ncs_ch4.pdf' },
-  { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: null, sub: '' },
-  { no: 6, title: '경우의 수와 확률', href: null, sub: '' },
-  { no: 7, title: '통계: 평균·분산·표준편차', href: null, sub: '' },
-  { no: 8, title: '자료해석 Ⅰ: 표 분석', href: null, sub: '' },
-  { no: 9, title: '자료해석 Ⅱ: 그래프·복합자료', href: null, sub: '' },
-  { no: 10, title: '집합', href: null, sub: '' },
-  { no: 11, title: '약수와 배수', href: null, sub: '' },
-  { no: 12, title: '종합 실전', href: null, sub: '' },
+  { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: 'concept/ncs/lesson.html?ch=5', sub: '원가 · 정가 · 할인 · 이익률', pdf: 'concept/ncs/pdf/ncs_ch5.pdf' },
+  { no: 6, title: '경우의 수 (합의 법칙·곱의 법칙)', href: 'concept/ncs/lesson.html?ch=6', sub: '합의 법칙 · 곱의 법칙', pdf: 'concept/ncs/pdf/ncs_ch6.pdf' },
+  { no: 7, title: '순열 (순열·같은 것이 있는 순열·원순열·중복순열)', href: 'concept/ncs/lesson.html?ch=7', sub: 'nPr · 같은 것이 있는 순열 · 원순열 · 중복순열', pdf: 'concept/ncs/pdf/ncs_ch7.pdf' },
+  { no: 8, title: '조합 (조합·중복조합)', href: null, sub: '조합 · 중복조합' },
+  { no: 9, title: '확률 (덧셈정리·곱셈정리·조건부확률)', href: null, sub: '덧셈정리 · 곱셈정리 · 조건부확률' },
+  { no: 10, title: '통계: 평균·분산·표준편차', href: null, sub: '평균 · 분산 · 표준편차' },
+  { no: 11, title: '집합과 정수 (집합 연산·약수와 배수)', href: null, sub: '집합의 기본 연산 · 응용 · 약수와 배수' },
+  { no: 12, title: '표분석 및 복합자료 분석', href: null, sub: '표 분석 · 복합자료 분석' },
 ];
 document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
   ? `<div class="card open"><a class="cardlink" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span></a>${c.pdf ? `<a class="pdfbtn" href="${c.pdf}" target="_blank" rel="noopener">PDF 인쇄</a>` : ""}</div>`
