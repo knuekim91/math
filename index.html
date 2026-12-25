@@ -1405,8 +1405,8 @@
   function accExam() {
     const list = ACC.data.exam.map(r => ({
       ...r,
-      solved: (r.g1_solved || 0) + (r.g2_solved || 0) + (r.g3_solved || 0),
-      correct: (r.g1_correct || 0) + (r.g2_correct || 0) + (r.g3_correct || 0),
+      solved: (r.g1_solved || 0) + (r.g2_solved || 0) + (r.g3_solved || 0) + (r.ncs_solved || 0),
+      correct: (r.g1_correct || 0) + (r.g2_correct || 0) + (r.g3_correct || 0) + (r.ncs_correct || 0),
     })).sort((a, b) => ACC.examSort === 'name'
       ? String(a.name || '').localeCompare(String(b.name || ''))
       : (b.solved - a.solved) || (b.correct - a.correct));
@@ -1416,14 +1416,14 @@
       <div class="prog-group">
         ${sortBtns('examSort', [['total', '전체 풀이순'], ['name', '이름순']])}
         <table class="access-table">
-          <thead><tr><th>이름</th><th>이메일</th><th>고1 풀이</th><th>고2 풀이</th><th>고3 풀이</th><th>합계</th></tr></thead>
+          <thead><tr><th>이름</th><th>고1 풀이</th><th>고2 풀이</th><th>고3 풀이</th><th>NCS 실전 풀이</th><th>합계</th></tr></thead>
           <tbody>${list.map(r => `
-            <tr><td>${esc(r.name || '이름 없음')}</td><td>${esc(r.email || '')}</td>
+            <tr><td>${esc(r.name || '이름 없음')}</td>
               <td>${cell(r.g1_solved, r.g1_correct)}</td><td>${cell(r.g2_solved, r.g2_correct)}</td>
-              <td>${cell(r.g3_solved, r.g3_correct)}</td><td><strong>${r.solved}</strong></td></tr>`).join('')}
+              <td>${cell(r.g3_solved, r.g3_correct)}</td><td>${cell(r.ncs_solved, r.ncs_correct)}</td><td><strong>${r.solved}</strong></td></tr>`).join('')}
           </tbody>
         </table>
-        <div class="muted" style="margin-top:8px">풀이 = 서로 다른 문항 수. 고1/고2/고3은 문항 번호 체계(EXAM-1G/2G/3G) 기준입니다.</div>
+        <div class="muted" style="margin-top:8px">풀이 = 서로 다른 문항 수. 고1/고2/고3은 EXAM-1G/2G/3G, NCS 실전은 NCS-단원-번호 기준입니다.</div>
       </div>`;
   }
   // 내 진도: 로그인한 계정이 푼 문항을 단원/전국연합 회차별로 모아, 풀이 수·정답률·문항별 결과를 보여 줍니다.
