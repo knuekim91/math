@@ -226,7 +226,7 @@
   .exam-chip:hover { background: var(--main-light); }
   .exam-chip.on { background: var(--main); color: #fff; }
   .exam-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .exam-grades { display: flex; gap: 8px; } .help-list { display: grid; gap: 8px; } .help-row { display: flex; align-items: center; gap: 8px; } .help-head { flex: 1; text-align: left; background: none; border: none; font-size: 15px; color: var(--main); cursor: pointer; padding: 4px 0; font-family: inherit; } .help-msg { margin-top: 6px; color: var(--ink, #1f2937); } .help-reply { margin-top: 8px; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; } .help-detail { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px; } .help-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 6px; } .help-sol { margin-top: 10px; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 14px; } .help-replybox { margin-top: 8px; } .help-item { display: block; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
+  .exam-grades { display: flex; gap: 8px; } .rate-word { font-weight: bold; color: var(--main); margin-left: 6px; } .solvers { display: inline-flex; gap: 4px; margin-left: 8px; flex-wrap: wrap; } .sv { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; display: inline-block; } .sv-init { background: #1e4f8a; color: #fff; font-size: 12px; font-weight: bold; text-align: center; line-height: 26px; } .help-list { display: grid; gap: 8px; } .help-row { display: flex; align-items: center; gap: 8px; } .help-head { flex: 1; text-align: left; background: none; border: none; font-size: 15px; color: var(--main); cursor: pointer; padding: 4px 0; font-family: inherit; } .help-msg { margin-top: 6px; color: var(--ink, #1f2937); } .help-reply { margin-top: 8px; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; } .help-detail { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px; } .help-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 6px; } .help-sol { margin-top: 10px; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 14px; } .help-replybox { margin-top: 8px; } .help-item { display: block; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
   .exam-grade { background: #fff; color: var(--main); border: 2px solid var(--main); border-radius: 10px; padding: 7px 18px; font-size: 15px; font-weight: bold; cursor: pointer; }
   .exam-grade.on { background: var(--main); color: #fff; }
   .my-ans { margin: 12px 0 10px; }
@@ -697,18 +697,39 @@
 
   // 내가 준 난이도 별점: 3번째를 누르면 1~3번이 모두 채워집니다.
   const STAR_MINE = {};   // itemId -> 내가 매긴 별점 (1~5)
+  // 내가 고른 별 개수 → 쉬움 / 보통 / 어려움
+  function wordOf(n) { return n === 0 ? '' : n === 1 ? '쉬움' : n === 2 ? '보통' : n === 3 ? '어려움' : '매우 어려움'; }
+  // 이 문항을 푼 학생들(프로필 사진이 있으면 사진, 없으면 성 한 글자)
+  let SOLVERS = {};
+  async function loadSolvers() {
+    if (!window.CURRENT_USER) return;
+    const { data } = await db.rpc('item_solvers');
+    SOLVERS = {};
+    (data || []).forEach(r => { (SOLVERS[r.item_id] = SOLVERS[r.item_id] || []).push(r); });
+    paintSolvers();
+  }
+  function paintSolvers() {
+    Object.keys(SOLVERS).forEach(id => {
+      const el = document.getElementById('sv-' + id);
+      if (!el) return;
+      el.innerHTML = SOLVERS[id].map(x => x.avatar
+        ? '<img class="sv" src="' + esc(x.avatar) + '" title="' + esc(x.name) + '" alt="' + esc(x.name) + '" />'
+        : '<span class="sv sv-init" title="' + esc(x.name) + '">' + esc((x.name || '?').charAt(0)) + '</span>').join('');
+    });
+  }
   function paintStars(id) {
     const row = $('rt-' + id);
     if (!row) return;
     const n = STAR_MINE[id] || 0;
     row.querySelectorAll('.star').forEach((b, i) => b.classList.toggle('on', i < n));
+    const w = document.getElementById('word-' + id); if (w) w.textContent = wordOf(n);
   }
   function starRow(id) {
     const shown = '아직 평가 없음';
     const n = STAR_MINE[id] || 0;
     const stars = [1, 2, 3, 4, 5].map(v =>
       `<button class="star${v <= n ? ' on' : ''}" onclick="rate('${id}', ${v})" aria-label="${v}점">★</button>`).join('');
-    return `<div class="rating" id="rt-${id}"><span class="rate-label">내가 느끼는 난이도</span>${stars}<span class="rate-avg" id="avg-${id}">${shown}</span></div>`;
+    return `<div class="rating" id="rt-${id}"><span class="rate-label">내가 느끼는 난이도</span>${stars}<span class="rate-word" id="word-${id}">${wordOf(n)}</span><span class="rate-avg" id="avg-${id}">${shown}</span><span class="solvers" id="sv-${id}"></span></div>`;
   }
 
   async function loadRating(id) {
@@ -1866,6 +1887,7 @@
       $('qFab').hidden = false;
       if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('examBody')]);
       data.forEach(it => loadRating(it.id));
+      loadSolvers();
       applyDeleteVisibility();
       loadMyAnswers();
       loadLikes();
