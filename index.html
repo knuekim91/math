@@ -1434,7 +1434,7 @@
   }
   window.setAccTab = (k) => { ACC.tab = k; renderAccess(); };
   window.setAccSort = (kind, mode) => { ACC[kind] = mode; renderAccess(); };
-  const who = (u) => `${esc(u.name || '이름 없음')} <span class="muted">${esc(u.email || '')}</span>`;
+  const who = (u) => esc(u.name || '이름 없음');
   const sortBtns = (kind, opts) => `<div class="acc-sort">${opts.map(([m, l]) =>
     `<button class="ghost tool-btn${ACC[kind] === m ? ' on' : ''}" onclick="setAccSort('${kind}','${m}')">${l}</button>`).join('')}</div>`;
 
