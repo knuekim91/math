@@ -1588,7 +1588,7 @@
     const tabs = Object.keys(RANK_PERIOD).map(k =>
       '<button class="side-btn' + (k === period ? ' active' : '') + '" onclick="renderRank(\'' + k + '\')">' + (k === 'day' ? '일간' : k === 'week' ? '주간' : '월간') + '</button>').join(' ');
     $('heading').textContent = '금주의 풀이왕';
-    $('sub').textContent = RANK_PERIOD[period] + ' 푼 문항 수 순위입니다. (로그인 없이 볼 수 있어요)';
+    $('sub').textContent = RANK_PERIOD[period] + ' 푼 문항 수 순위입니다.';
     $('items').innerHTML = '<div style="display:flex;gap:8px;margin-bottom:12px">' + tabs + '</div><div class="muted">불러오는 중…</div>';
     const { data, error } = await db.rpc('solver_ranking', { p_period: period });
     if (error) { $('items').innerHTML = tabs + '<div class="empty">' + esc(error.message) + '</div>'; return; }
