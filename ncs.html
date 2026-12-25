@@ -99,11 +99,11 @@ const CHAPTERS = [
   { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: 'concept/ncs/lesson.html?ch=5', sub: '원가 · 정가 · 할인 · 이익률', pdf: 'concept/ncs/pdf/ncs_ch5.pdf' },
   { no: 6, title: '경우의 수 (합의 법칙·곱의 법칙)', href: 'concept/ncs/lesson.html?ch=6', sub: '합의 법칙 · 곱의 법칙', pdf: 'concept/ncs/pdf/ncs_ch6.pdf' },
   { no: 7, title: '순열 (순열·같은 것이 있는 순열·원순열·중복순열)', href: 'concept/ncs/lesson.html?ch=7', sub: 'nPr · 같은 것이 있는 순열 · 원순열 · 중복순열', pdf: 'concept/ncs/pdf/ncs_ch7.pdf' },
-  { no: 8, title: '조합 (조합·중복조합)', href: null, sub: '조합 · 중복조합' },
-  { no: 9, title: '확률 (덧셈정리·곱셈정리·조건부확률)', href: null, sub: '덧셈정리 · 곱셈정리 · 조건부확률' },
-  { no: 10, title: '통계: 평균·분산·표준편차', href: null, sub: '평균 · 분산 · 표준편차' },
-  { no: 11, title: '집합과 정수 (집합 연산·약수와 배수)', href: null, sub: '집합의 기본 연산 · 응용 · 약수와 배수' },
-  { no: 12, title: '표분석 및 복합자료 분석', href: null, sub: '표 분석 · 복합자료 분석' },
+  { no: 8, title: '조합 (조합·중복조합)', href: 'concept/ncs/lesson.html?ch=8', sub: '조합 · 중복조합', pdf: 'concept/ncs/pdf/ncs_ch8.pdf' },
+  { no: 9, title: '확률 (덧셈정리·곱셈정리·조건부확률)', href: 'concept/ncs/lesson.html?ch=9', sub: '덧셈정리 · 곱셈정리 · 조건부확률', pdf: 'concept/ncs/pdf/ncs_ch9.pdf' },
+  { no: 10, title: '통계: 평균·분산·표준편차', href: 'concept/ncs/lesson.html?ch=10', sub: '평균 · 분산 · 표준편차', pdf: 'concept/ncs/pdf/ncs_ch10.pdf' },
+  { no: 11, title: '집합과 정수 (집합 연산·약수와 배수)', href: 'concept/ncs/lesson.html?ch=11', sub: '집합 연산 · 응용 · 약수와 배수', pdf: 'concept/ncs/pdf/ncs_ch11.pdf' },
+  { no: 12, title: '표분석 및 복합자료 분석', href: 'concept/ncs/lesson.html?ch=12', sub: '표 분석 · 복합자료 분석', pdf: 'concept/ncs/pdf/ncs_ch12.pdf' },
 ];
 document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
   ? `<div class="card open"><a class="cardlink" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span></a>${c.pdf ? `<a class="pdfbtn" href="${c.pdf}" target="_blank" rel="noopener">PDF 인쇄</a>` : ""}</div>`
