@@ -1799,13 +1799,21 @@
           <div class="prog-chips">${chips}</div>
         </div>`;
     });
-    const overallRate = solved ? Math.round(right / solved * 100) : 0;
+    // 상단 요약에는 전국연합(교과 개념 포함)과 NCS 실전문제를 함께 집계합니다.
+    const ncsLatest = {};
+    ncsRows.forEach(r => { ncsLatest[r.chapter + '|' + r.item_id] = r; });
+    const ncsList = Object.values(ncsLatest);
+    const ncsTotal = NCS_PRACTICE_CHAPTERS.reduce((s, c) => s + (c.total || 0), 0);
+    const ncsSolved = ncsList.length;
+    const ncsRight = ncsList.filter(r => r.is_correct).length;
+    const allTotal = total + ncsTotal, allSolved = solved + ncsSolved, allRight = right + ncsRight;
+    const overallRate = allSolved ? Math.round(allRight / allSolved * 100) : 0;
     const ncsHtml = renderNcsProgress(ncsRows);
     $('items').innerHTML = `
       <div class="prog-wrap"><div class="prog-main">
       <div class="prog-summary">
-        <div><span class="muted">푼 문항</span><strong>${solved} / ${total}</strong></div>
-        <div><span class="muted">정답</span><strong>${right}</strong></div>
+        <div><span class="muted">푼 문항</span><strong>${allSolved} / ${allTotal}</strong></div>
+        <div><span class="muted">정답</span><strong>${allRight}</strong></div>
         <div><span class="muted">정답률</span><strong>${overallRate}%</strong></div>
       </div>
       <div class="prog-legend"><span class="prog-chip ok">정답</span> <span class="prog-chip ng">오답</span> <span class="prog-chip none">미풀이</span></div>
