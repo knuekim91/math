@@ -513,6 +513,25 @@
     <span id="authMsg" class="auth-msg"></span>
   </div>
 </div>
+<div id="profileModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" style="max-width:520px">
+    <button class="modal-close" onclick="closeProfile()" aria-label="닫기" style="position:absolute;right:12px;top:10px;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280">×</button>
+    <h3 style="margin:0">내 정보</h3>
+    <div style="display:grid;grid-template-columns:1fr 140px;gap:16px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label style="font-size:13px;color:#6b7280">이름 <input id="pfName" type="text" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
+        <label style="font-size:13px;color:#6b7280">소속 <input id="pfSchool" type="text" placeholder="예: 경북여상 3학년 2반" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
+        <label style="font-size:13px;color:#6b7280">꿈 <input id="pfDream" type="text" placeholder="예: 회계사, 간호사" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div id="pfPhoto" style="width:120px;height:120px;border-radius:50%;background:#eef2f7;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#94a3b8;font-size:13px">사진 없음</div>
+        <label style="font-size:12px;color:#1e4f8a;cursor:pointer;font-weight:bold">사진 선택<input id="pfFile" type="file" accept="image/*" style="display:none" /></label>
+      </div>
+    </div>
+    <button class="modal-submit" onclick="saveProfile()">저장</button>
+    <span id="pfMsg" class="auth-msg"></span>
+  </div>
+</div>
 <div id="pwModal" class="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true">
     <button class="modal-close" onclick="closePwModal()" aria-label="닫기" style="position:absolute;right:12px;top:10px;background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280">×</button>
@@ -751,7 +770,7 @@
     window.LAST_LOGGED_IN = loggedIn;
     applyDeleteVisibility();
     $('authBox').innerHTML = user
-      ? `${user.app_metadata?.role === 'admin' ? '<button class="auth-btn" onclick="openAccess()">접속현황</button>' : ''}<span class="auth-user">${esc(user.user_metadata?.name || user.email)}</span>${nameEditing || !user.user_metadata?.name
+      ? `${user.app_metadata?.role === 'admin' ? '<button class="auth-btn" onclick="openAccess()">접속현황</button>' : ''}<span class="auth-user">${esc(user.user_metadata?.name || user.email)}</span><button class="auth-btn" onclick="openProfile()">내 정보</button>${nameEditing || !user.user_metadata?.name
           ? `<input id="authName" placeholder="표시 이름" value="${esc(user.user_metadata?.name || '')}" /><button class="auth-btn" onclick="saveName()">이름 저장</button>`
           : `<button class="auth-btn" onclick="editName()">이름 변경</button>`}<button class="auth-btn" onclick="openNewPw()">비밀번호 변경</button><button class="auth-btn" onclick="logout()">로그아웃</button>`
       : `<button class="auth-btn" onclick="openAuth('login')">로그인</button>
@@ -864,12 +883,56 @@
     if (error) { $('authMsg').textContent = authErrorText(error); return; }
     if (data.session) {
       rememberSession($('authKeep').checked);
-      $('authMsg').textContent = '회원가입이 완료되어 로그인되었습니다.';
-      setTimeout(closeAuth, 700);
+      $('authMsg').textContent = '회원가입이 완료되었습니다. 내 정보를 입력해 주세요.';
+      setTimeout(() => { closeAuth(); openProfile(); }, 700);
     } else {
       // 이메일 확인이 켜져 있으면 세션이 바로 생기지 않습니다.
       $('authMsg').textContent = '가입 확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.';
     }
+  };
+
+  // 내 정보: 이름·소속·꿈·프로필 사진. 사진은 작게 줄여서 DB(profiles)에 저장합니다.
+  let PF_PHOTO = null;
+  function pfShowPhoto(src) {
+    const el = $('pfPhoto');
+    el.innerHTML = src ? '<img src="' + src + '" style="width:100%;height:100%;object-fit:cover" alt="프로필 사진" />' : '사진 없음';
+  }
+  window.openProfile = async () => {
+    const u = window.CURRENT_USER;
+    if (!u) { openAuth('login'); return; }
+    $('pfName').value = u.user_metadata?.name || '';
+    $('pfMsg').textContent = '';
+    const { data } = await db.from('profiles').select('school, dream, avatar').eq('user_id', u.id).maybeSingle();
+    $('pfSchool').value = data?.school || '';
+    $('pfDream').value = data?.dream || '';
+    PF_PHOTO = data?.avatar || null;
+    pfShowPhoto(PF_PHOTO);
+    $('profileModal').hidden = false;
+  };
+  window.closeProfile = () => { $('profileModal').hidden = true; };
+  $('pfFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+      const k = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - k) / 2, (img.height - k) / 2, k, k, 0, 0, 160, 160);
+      PF_PHOTO = c.toDataURL('image/jpeg', 0.85);
+      pfShowPhoto(PF_PHOTO);
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  window.saveProfile = async () => {
+    const u = window.CURRENT_USER;
+    if (!u) return;
+    const name = $('pfName').value.trim();
+    const row = { user_id: u.id, school: $('pfSchool').value.trim(), dream: $('pfDream').value.trim(), avatar: PF_PHOTO, updated_at: new Date().toISOString() };
+    const { error } = await db.from('profiles').upsert(row, { onConflict: 'user_id' });
+    if (error) { $('pfMsg').textContent = '저장 실패: ' + error.message; return; }
+    if (name && name !== (u.user_metadata?.name || '')) await db.auth.updateUser({ data: { name } });
+    $('pfMsg').textContent = '저장되었습니다.';
+    setTimeout(() => { closeProfile(); location.reload(); }, 600);
   };
   window.logout = async () => { await db.auth.signOut(); renderAuth(null); };
   // 표시 이름 저장: 다른 풀이 작성자 이름으로 쓰입니다.
