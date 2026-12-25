@@ -26,7 +26,7 @@
   #side.open { width: 300px; }
   #sidePanel { width: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; transition: width 0.2s ease; }
   #side.open #sidePanel { width: 260px; }
-  .side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .side-pair { display: grid; grid-template-columns: 1fr 1fr; } .side-pair > .side-row { border-right: none; } .side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
   .row-label { font-size: 12px; font-weight: bold; color: var(--muted); width: 100%; }
   .side-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: bold; color: var(--main); cursor: pointer; white-space: nowrap; }
   .side-btn:hover { background: var(--main-light); }
@@ -450,7 +450,7 @@
         <button class="side-btn subj-btn" data-subject="확률과통계">확통</button>
         <button class="side-btn subj-btn" data-subject="기하">기하</button>
       </div>
-      <div class="side-row">
+      <div class="side-pair"><div class="side-row">
         <span class="row-label">전국연합</span>
         <button class="side-btn grade-btn" data-grade="고1">고1</button>
         <button class="side-btn grade-btn" data-grade="고2">고2</button>
@@ -460,7 +460,7 @@
         <span class="row-label">NCS</span>
         <button class="side-btn ncs-btn" id="ncsBtn">NCS</button>
         <button class="side-btn grade-btn" data-grade="NCS">실전문제</button>
-      </div>
+      </div></div>
       <div id="nav"></div>
       <div id="examPanel">전국연합 기출 문항은 준비 중입니다.</div>
     </div>
