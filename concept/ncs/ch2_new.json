@@ -16,9 +16,14 @@
         "text": "거리 = 속력 × 시간 / 시간 = 거리 ÷ 속력"
       },
       {
-        "name": "단위 변환",
-        "tex": "\\text{시속 }v\\text{ km} = \\dfrac{v}{3.6}\\text{ m/s}",
-        "text": "시속 v km = (v ÷ 3.6) m/s"
+        "name": "시속 → 초속",
+        "tex": "\\text{시속 }v\\text{ km/h}\\;\\rightarrow\\;\\text{초속}\\ \\dfrac{v}{3.6}\\text{ m/s}",
+        "text": "시속 v km/h → 초속 (v ÷ 3.6) m/s"
+      },
+      {
+        "name": "초속 → 시속",
+        "tex": "\\text{초속 }v\\text{ m/s}\\;\\rightarrow\\;\\text{시속}\\ (v\\times 3.6)\\text{ km/h}",
+        "text": "초속 v m/s → 시속 (v × 3.6) km/h"
       },
       {
         "name": "평균 속력",
