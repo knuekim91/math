@@ -166,6 +166,11 @@
       { file: 'concept/gong2/ch3.json', no: 3, title: '함수와 그래프' },
       { no: 3, title: '함수와 그래프' },
     ],
+    '대수': [
+      { file: 'concept/daesu/ch1.json', no: 1, title: '지수함수와 로그함수' },
+      { file: 'concept/daesu/ch2.json', no: 2, title: '삼각함수' },
+      { file: 'concept/daesu/ch3.json', no: 3, title: '수열' },
+    ],
   };
   const subjectKey = new URLSearchParams(location.search).get('subject') || '공통수학2';
   const CHAPTERS = COURSE[subjectKey] || [];
