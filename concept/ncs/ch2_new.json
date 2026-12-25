@@ -17,13 +17,13 @@
       },
       {
         "name": "시속 → 초속",
-        "tex": "\\text{시속 }v\\text{ km/h}\\;\\rightarrow\\;\\text{초속}\\ \\dfrac{v}{3.6}\\text{ m/s}",
-        "text": "시속 v km/h → 초속 (v ÷ 3.6) m/s"
+        "tex": "\\text{시속 }72\\text{ km/h}\\;\\rightarrow\\;\\text{초속}\\ \\dfrac{72}{3.6}=20\\text{ m/s}",
+        "text": "시속 72 km/h → 초속 72 ÷ 3.6 = 20 m/s"
       },
       {
         "name": "초속 → 시속",
-        "tex": "\\text{초속 }v\\text{ m/s}\\;\\rightarrow\\;\\text{시속}\\ (v\\times 3.6)\\text{ km/h}",
-        "text": "초속 v m/s → 시속 (v × 3.6) km/h"
+        "tex": "\\text{초속 }15\\text{ m/s}\\;\\rightarrow\\;\\text{시속}\\ 15\\times 3.6=54\\text{ km/h}",
+        "text": "초속 15 m/s → 시속 15 × 3.6 = 54 km/h"
       },
       {
         "name": "평균 속력",
