@@ -42,6 +42,18 @@
   .pill.off { background:#f3f4f6; color:#9ca3af; }
   footer { margin-top:26px; font-size:13px; color:var(--mute); }
   footer a { color:var(--navy); font-weight:700; }
+  .modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
+  .modal[hidden] { display:none; }
+  .mbox { background:#fff; border-radius:16px; padding:26px 24px 22px; width:100%; max-width:360px; position:relative; display:flex; flex-direction:column; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+  .mbox h3 { margin:0; color:var(--navy); font-size:20px; }
+  .mbox input[type=text], .mbox input[type=password] { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:15px; font-family:inherit; }
+  .mbox input:focus { outline:2px solid var(--navy); outline-offset:-1px; border-color:transparent; }
+  .mbox .go { background:var(--navy); color:#fff; border:0; border-radius:10px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .mbox .x { position:absolute; right:12px; top:10px; background:none; border:none; font-size:22px; color:#6b7280; cursor:pointer; }
+  .mbox .msg { color:#b91c1c; font-size:13px; min-height:1em; }
+  .mbox .lk { background:none; border:none; color:var(--navy); text-decoration:underline; font-size:13px; cursor:pointer; align-self:center; font-family:inherit; }
+  .hbtn { background:#fff; color:var(--navy); border:0; border-radius:8px; padding:7px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .hname { color:#fff; font-size:13px; margin-right:6px; }
   @media (max-width:640px) { .grid { grid-template-columns:1fr; } .login .row { grid-template-columns:1fr; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -52,18 +64,21 @@
     <a class="brand" href="index.html" title="홈으로"><span class="mark">Σ</span><span><b>데프니의 수학 탐구</b><small>NCS 수리능력 개념</small></span></a>
     <a class="btn" href="index.html">홈</a>
     <a class="btn solid" href="index.html?view=exam&amp;grade=NCS">실전문제</a>
+    <span id="authSlot"></span>
+  </div>
+</div>
+<div class="modal" id="loginModal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true">
+    <button class="x" onclick="closeLogin()" aria-label="닫기">×</button>
+    <h3>로그인</h3>
+    <input id="email" type="text" placeholder="이름" autocomplete="username">
+    <input id="pw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+    <button class="go" onclick="signIn()">로그인</button>
+    <div id="msg" class="msg"></div>
   </div>
 </div>
 <div class="wrap">
   <div class="title"><div><h1>NCS 수리 개념</h1><p>단원을 골라 개념, 공식, 예제, 연습, 실전 문제 순서로 공부합니다.</p></div></div>
-  <div id="login" class="login">
-    <div class="row">
-      <input id="email" type="text" placeholder="이름" autocomplete="username">
-      <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
-      <button onclick="signIn()">로그인</button>
-    </div>
-    <div id="msg" class="msg"></div>
-  </div>
   <div class="label">단원</div>
   <div class="grid" id="list"></div>
   <footer>실전 문제는 <a href="index.html?view=exam&amp;grade=NCS">실전문제 화면</a>에서 풀 수 있습니다.</footer>
@@ -101,10 +116,21 @@ async function signIn() {
   if (error) { msg.textContent = '로그인 실패: ' + error.message; return; }
   location.reload();
 }
+window.openLogin = () => { document.getElementById('loginModal').hidden = false; document.getElementById('email').focus(); };
+window.closeLogin = () => { document.getElementById('loginModal').hidden = true; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLogin(); });
+document.getElementById('loginModal').addEventListener('click', (e) => { if (e.target.id === 'loginModal') closeLogin(); });
 (async () => {
   const { data } = await db.auth.getSession();
-  if (!data.session) document.getElementById('login').classList.add('show');
+  const slot = document.getElementById('authSlot');
+  if (data.session) {
+    const name = data.session.user.user_metadata?.name || '';
+    slot.innerHTML = '<span class="hname">' + name.replace(/[<>&]/g, '') + '님</span><button class="hbtn" onclick="logoutNcs()">로그아웃</button>';
+  } else {
+    slot.innerHTML = '<button class="hbtn" onclick="openLogin()">로그인</button>';
+  }
 })();
+window.logoutNcs = async () => { await db.auth.signOut(); location.reload(); };
 </script>
 </body>
 </html>
