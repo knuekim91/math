@@ -137,7 +137,7 @@ const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishab
 const CIRC = ['①', '②', '③', '④', '⑤'];
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // 본문의 a/b 는 위·아래 분수로 바꿉니다.
-const fr = (s) => esc(s).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\displaystyle\\frac{' + a + '}{' + b + '}\\)');
+const fr = (s) => esc(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => '\\(\\displaystyle\\frac{' + a + '}{' + b + '}\\)');
 const LV = { '기초': 'lv1', '보통': 'lv2', '심화': 'lv3' };
 
 function typeset(el) {
