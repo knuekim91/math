@@ -1898,7 +1898,7 @@
       .select('id, item_id, author_id, author_name, text, image_url, created_at')
       .order('created_at');
     (altRes.data || []).forEach(r => { if (ITEMS[r.item_id]) ITEMS[r.item_id].alt_solutions.push(r); });
-    const sources = [...new Set(data.map(it => it.source))];
+    const sources = [...new Set(data.map(it => it.source))].sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
     $('sub').textContent = '시험을 골라 문항을 확인하세요.';
     // 시험 선택 버튼: 하나를 누르면 그 시험의 문항만 보입니다.
     const chips = [{ key: '', label: '전체' }, ...sources.map(s => ({ key: s, label: s }))];
