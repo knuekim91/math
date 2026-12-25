@@ -12,8 +12,8 @@
     "formulas": [
       {
         "name": "거리 공식",
-        "tex": "D = V \\times T",
-        "text": "거리 = 속력 × 시간"
+        "tex": "\\begin{aligned}\n&\\text{거리}=\\text{속력}\\times\\text{시간} \\\\\n&\\text{시간}=\\dfrac{\\text{거리}}{\\text{속력}}\n\\end{aligned}",
+        "text": "거리 = 속력 × 시간 / 시간 = 거리 ÷ 속력"
       },
       {
         "name": "단위 변환",
