@@ -31,6 +31,9 @@
   .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; display:flex; gap:14px; align-items:center; color:var(--ink); text-decoration:none; }
   .card.open { border-color:#bfd9dc; }
   .card.open:hover { border-color:var(--teal); box-shadow:0 2px 10px rgba(14,124,134,.12); }
+  .cardlink { display:flex; flex:1; gap:14px; align-items:center; min-width:0; color:inherit; text-decoration:none; }
+  .pdfbtn { flex:none; margin-left:10px; background:var(--navy); color:#fff; padding:7px 12px; border-radius:8px; font-size:12.5px; font-weight:700; text-decoration:none; }
+  .pdfbtn:hover { background:var(--navy2); }
   .card.soon { color:#9ca3af; background:#fafafa; }
   .num { width:44px; height:44px; flex:none; border-radius:10px; border:1.5px solid var(--navy); color:var(--navy); font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; }
   .card.soon .num { border-color:#d1d5db; color:#9ca3af; }
@@ -89,7 +92,7 @@ const db = supabase.createClient(SB.url, SB.key);
 // 단원 목록: 열람 가능한 단원만 링크가 연결됩니다.
 const CHAPTERS = [
   { no: 0, title: 'NCS 수리 영역 안내', href: null, sub: '영역 · 문항 수 · 시험 시간' },
-  { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1', sub: '사칙연산 · 어림셈 · 비율 · 증감률' },
+  { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1', sub: '사칙연산 · 어림셈 · 비율 · 증감률', pdf: 'concept/ncs/pdf/ncs_ch1.pdf' },
   { no: 2, title: '거리·속력·시간', href: 'concept/ncs/lesson.html?ch=2', sub: '거리 공식 · 단위 환산 · 평균 속력' },
   { no: 3, title: '농도', href: null, sub: '' },
   { no: 4, title: '작업량과 일률', href: null, sub: '' },
@@ -103,7 +106,7 @@ const CHAPTERS = [
   { no: 12, title: '종합 실전', href: null, sub: '' },
 ];
 document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
-  ? `<a class="card open" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span><span class="pill on">열람 가능</span></a>`
+  ? `<div class="card open"><a class="cardlink" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span></a><span class="pill on">열람 가능</span>${c.pdf ? `<a class="pdfbtn" href="${c.pdf}" target="_blank" rel="noopener">PDF 인쇄</a>` : ""}</div>`
   : `<div class="card soon"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>준비 중</span></span><span class="pill off">준비 중</span></div>`).join('');
 // 이름 또는 이메일로 로그인 (이름은 내부 주소로 변환)
 function toEmail(v) {
