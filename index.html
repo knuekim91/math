@@ -554,6 +554,17 @@
         <label style="font-size:13px;color:#6b7280">이름 <input id="pfName" type="text" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
         <label style="font-size:13px;color:#6b7280">소속 <input id="pfSchool" type="text" placeholder="예: 경북여상 3학년 2반" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
         <label style="font-size:13px;color:#6b7280">꿈 <input id="pfDream" type="text" placeholder="예: 회계사, 간호사" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
+        <div style="border-top:1px dashed #cbd5e1;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;color:#6b7280;font-weight:bold">비밀번호 찾기 힌트</span>
+          <span style="font-size:13px">현재 질문: <b id="pfHintNow"></b></span>
+          <label style="font-size:13px;color:#6b7280">힌트 질문 변경
+            <select id="pfHintQ" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px">
+              <option>태어난 도시는?</option><option>좋아하는 음식은?</option><option>어릴 적 별명은?</option><option>엄마 성함은?</option>
+            </select></label>
+          <label style="font-size:13px;color:#6b7280">새 힌트 답 (입력할 때만 변경)
+            <input id="pfHintA" type="text" placeholder="현재 답은 보안상 보이지 않습니다" style="width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin-top:4px" /></label>
+          <p style="margin:0;font-size:12px;color:#6b7280;line-height:1.5">힌트 답은 암호화되어 저장되며, 관리자도 확인할 수 없습니다.</p>
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
         <div id="pfPhoto" style="width:120px;height:120px;border-radius:50%;background:#eef2f7;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#94a3b8;font-size:13px">사진 없음</div>
@@ -995,7 +1006,10 @@
     if (!u) { openAuth('login'); return; }
     $('pfName').value = u.user_metadata?.name || '';
     $('pfMsg').textContent = '';
-    const { data } = await db.from('profiles').select('school, dream, avatar').eq('user_id', u.id).maybeSingle();
+    const { data } = await db.from('profiles').select('school, dream, avatar, hint_question').eq('user_id', u.id).maybeSingle();
+    $('pfHintNow').textContent = data?.hint_question || '등록 안 됨';
+    if (data?.hint_question) $('pfHintQ').value = data.hint_question;
+    $('pfHintA').value = '';
     $('pfSchool').value = data?.school || '';
     $('pfDream').value = data?.dream || '';
     PF_PHOTO = data?.avatar || null;
@@ -1023,6 +1037,11 @@
     const row = { user_id: u.id, school: $('pfSchool').value.trim(), dream: $('pfDream').value.trim(), avatar: PF_PHOTO, updated_at: new Date().toISOString() };
     const { error } = await db.from('profiles').upsert(row, { onConflict: 'user_id' });
     if (error) { $('pfMsg').textContent = '저장 실패: ' + error.message; return; }
+    const newHintA = $('pfHintA').value.trim();
+    if (newHintA) {
+      const { error: hErr } = await db.rpc('set_my_hint', { p_question: $('pfHintQ').value, p_answer: newHintA, p_school: row.school, p_dream: row.dream });
+      if (hErr) { $('pfMsg').textContent = '힌트 저장 실패: ' + hErr.message; return; }
+    }
     if (name && name !== (u.user_metadata?.name || '')) await db.auth.updateUser({ data: { name } });
     $('pfMsg').textContent = '저장되었습니다.';
     setTimeout(() => { closeProfile(); location.reload(); }, 600);
