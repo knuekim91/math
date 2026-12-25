@@ -729,7 +729,7 @@
     const n = STAR_MINE[id] || 0;
     const stars = [1, 2, 3].map(v =>
       `<button class="star${v <= n ? ' on' : ''}" onclick="rate('${id}', ${v})" aria-label="${v}점">★</button>`).join('');
-    return `<div class="rating" id="rt-${id}"><span class="rate-label">난이도</span><span class="rate-word" id="word-${id}">${wordOf(n)}</span>${stars}<span class="rate-avg" id="avg-${id}">${shown}</span><span class="rate-badge" id="cr-${id}"></span></div>`;
+    return `<div class="rating" id="rt-${id}"><span class="rate-label">난이도</span><span class="rate-word" id="word-${id}">${wordOf(n)}</span>${stars}<span class="rate-badge" id="cr-${id}"></span></div>`;
   }
 
   async function loadRating(id) {
@@ -999,7 +999,7 @@
     if (!res.ok) return showError('별점 저장 실패');
     STAR_MINE[id] = stars;
     paintStars(id);
-    $('avg-' + id).textContent = '별점이 저장되었습니다';
+    const avgEl = $('avg-' + id); if (avgEl) avgEl.textContent = '별점이 저장되었습니다';
     loadRating(id);
   };
 
