@@ -367,8 +367,11 @@
     }
     const figFiles = ['concept/gong2/figs1.json', 'concept/gong2/figs2.json', 'concept/gong2/figs3.json'];
     const proofFiles = ['concept/gong2/proofs1.json', 'concept/gong2/proofs2.json'];
-    for (const u of figFiles) Object.assign(FIGS, (await get(u)) || {});
-    for (const u of proofFiles) Object.assign(PROOFS, (await get(u)) || {});
+    // 그림·증명 데이터는 공통수학2(gong2) 전용입니다. 다른 과목에 섞이지 않도록 공통수학2일 때만 불러옵니다.
+    if (subjectKey === '공통수학2') {
+      for (const u of figFiles) Object.assign(FIGS, (await get(u)) || {});
+      for (const u of proofFiles) Object.assign(PROOFS, (await get(u)) || {});
+    }
     CH = list;
     renderToc(list);
     renderChapter(list);
