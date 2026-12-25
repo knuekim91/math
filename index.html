@@ -119,6 +119,8 @@
   .auth label.keep { color: #fff; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
   .modal[hidden] { display: none; }
+  #signupExtra[hidden], #fdStep2[hidden] { display: none; }
+  #signupExtra select { width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; background: #fff; }
   .modal-link { background: none; border: none; color: var(--main); font-size: 13px; text-decoration: underline; cursor: pointer; align-self: center; padding: 2px; }
   .modal-box { position: relative; background: #fff; color: var(--text); border-radius: 14px; padding: 26px 24px 22px; width: 100%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 10px; }
   .modal-box h3 { margin: 0 0 4px; font-size: 19px; color: var(--main); }
@@ -510,10 +512,35 @@
     <h3 id="authTitle"></h3>
     <input id="authEmail" type="text" placeholder="이름" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-family:inherit;outline-color:#1e4f8a" />
     <input id="authPw" type="password" placeholder="비밀번호 (6자 이상)" />
+    <div id="signupExtra" hidden style="display:flex;flex-direction:column;gap:10px">
+      <input id="suSchool" type="text" placeholder="소속 (예: 경북여상 2학년 3반)" />
+      <input id="suDream" type="text" placeholder="꿈 (한 줄)" />
+      <select id="suHintQ" aria-label="힌트 질문">
+        <option>가장 좋아하는 음식은?</option>
+        <option>태어난 도시는?</option>
+        <option>나만 아는 별명은?</option>
+      </select>
+      <input id="suHintA" type="text" placeholder="힌트 답 (비밀번호를 잊었을 때 사용)" />
+    </div>
     <label class="keep"><input type="checkbox" id="authKeep" checked /> 로그인 유지</label>
     <button id="authSubmit" class="modal-submit" onclick="submitAuth()"></button>
-    <button id="forgotBtn" class="modal-link" onclick="forgotPw()">비밀번호를 잊으셨나요? (관리자에게 초기화 요청)</button>
+    <button id="forgotBtn" class="modal-link" onclick="openFind()">비밀번호를 잊으셨나요? (힌트로 찾기)</button>
     <span id="authMsg" class="auth-msg"></span>
+  </div>
+</div>
+<div id="findModal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="modal-x" onclick="closeFind()" aria-label="닫기">×</button>
+    <h3>비밀번호 찾기</h3>
+    <input id="fdName" type="text" placeholder="이름" />
+    <button id="fdNext" class="modal-submit" onclick="findQuestion()">다음</button>
+    <div id="fdStep2" hidden style="display:flex;flex-direction:column;gap:10px">
+      <div id="fdQ" style="font-size:14px;font-weight:700"></div>
+      <input id="fdA" type="text" placeholder="힌트 답" />
+      <input id="fdPw" type="password" placeholder="새 비밀번호 (6자 이상)" />
+      <button class="modal-submit" onclick="resetByHint()">비밀번호 재설정</button>
+    </div>
+    <span id="fdMsg" class="auth-msg"></span>
   </div>
 </div>
 <div id="profileModal" class="modal" hidden>
@@ -829,6 +856,7 @@
     $('authSubmit').textContent = mode === 'login' ? '로그인' : '회원가입';
     $('authMsg').textContent = '';
     $('forgotBtn').hidden = mode !== 'login';
+    $('signupExtra').hidden = mode !== 'signup';
     $('authModal').hidden = false;
     $('authEmail').focus();
   };
@@ -902,16 +930,56 @@
   window.signUp = async () => {
     const c = authCreds();
     if (!c) return;
-    const { data, error } = await db.auth.signUp({ email: c.email, password: c.password, options: { data: { name: c.name || c.email.split('@')[0] } } });
+    if (!c.name) { $('authMsg').textContent = '이름을 입력해 주세요(이메일로는 가입할 수 없습니다).'; return; }
+    if (c.password.length < 6) { $('authMsg').textContent = '비밀번호는 6자 이상이어야 합니다.'; return; }
+    const school = $('suSchool').value.trim(), dream = $('suDream').value.trim();
+    const hq = $('suHintQ').value, ha = $('suHintA').value.trim();
+    if (!school || !dream || !ha) { $('authMsg').textContent = '소속, 꿈, 힌트 답을 모두 입력해 주세요.'; return; }
+    const { data, error } = await db.auth.signUp({ email: c.email, password: c.password, options: { data: { name: c.name } } });
     if (error) { $('authMsg').textContent = authErrorText(error); return; }
-    if (data.session) {
-      rememberSession($('authKeep').checked);
-      $('authMsg').textContent = '회원가입이 완료되었습니다. 내 정보를 입력해 주세요.';
-      setTimeout(() => { closeAuth(); openProfile(); }, 700);
-    } else {
-      // 이메일 확인이 켜져 있으면 세션이 바로 생기지 않습니다.
-      $('authMsg').textContent = '가입 확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.';
+    if (!data.session) {
+      $('authMsg').textContent = '가입 확인 메일을 보냈습니다. 메일 링크를 누른 뒤 로그인해 주세요.';
+      return;
     }
+    const { error: hErr } = await db.rpc('set_my_hint', { p_question: hq, p_answer: ha, p_school: school, p_dream: dream });
+    if (hErr) { $('authMsg').textContent = '가입은 되었지만 힌트 저장에 실패했습니다: ' + hErr.message; return; }
+    rememberSession($('authKeep').checked);
+    $('authMsg').textContent = '회원가입이 완료되었습니다.';
+    setTimeout(() => { closeAuth(); location.reload(); }, 700);
+  };
+
+  // 힌트로 비밀번호 찾기: 이름 → 힌트 질문 확인 → 힌트 답 + 새 비밀번호
+  window.openFind = () => {
+    closeAuth();
+    $('findModal').hidden = false;
+    $('fdName').disabled = false;
+    $('fdName').value = '';
+    $('fdA').value = ''; $('fdPw').value = '';
+    $('fdStep2').hidden = true; $('fdNext').hidden = false;
+    $('fdMsg').textContent = '';
+    $('fdName').focus();
+  };
+  window.closeFind = () => { $('findModal').hidden = true; $('fdA').value = ''; $('fdPw').value = ''; };
+  window.findQuestion = async () => {
+    const name = $('fdName').value.trim();
+    if (!name || name.includes('@')) { $('fdMsg').textContent = '가입할 때 쓴 이름을 입력해 주세요.'; return; }
+    const { data, error } = await db.rpc('find_hint_question', { p_name: name });
+    if (error) { $('fdMsg').textContent = '오류: ' + error.message; return; }
+    if (!data) { $('fdMsg').textContent = '힌트가 등록된 계정을 찾지 못했습니다. 관리자에게 초기화를 요청해 주세요.'; return; }
+    $('fdQ').textContent = '힌트 질문: ' + data;
+    $('fdName').disabled = true; $('fdNext').hidden = true; $('fdStep2').hidden = false;
+    $('fdMsg').textContent = '';
+    $('fdA').focus();
+  };
+  window.resetByHint = async () => {
+    const name = $('fdName').value.trim(), ans = $('fdA').value.trim(), pw = $('fdPw').value;
+    if (!ans) { $('fdMsg').textContent = '힌트 답을 입력해 주세요.'; return; }
+    if (pw.length < 6) { $('fdMsg').textContent = '새 비밀번호는 6자 이상이어야 합니다.'; return; }
+    const { data, error } = await db.rpc('reset_pw_by_hint', { p_name: name, p_answer: ans, p_new: pw });
+    if (error) { $('fdMsg').textContent = '오류: ' + error.message; return; }
+    if (data !== 'ok') { $('fdMsg').textContent = data; return; }
+    $('fdMsg').textContent = '비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.';
+    setTimeout(closeFind, 1500);
   };
 
   // 내 정보: 이름·소속·꿈·프로필 사진. 사진은 작게 줄여서 DB(profiles)에 저장합니다.
