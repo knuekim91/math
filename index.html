@@ -1485,9 +1485,9 @@
       <div class="prog-group">
         ${sortBtns('rankSort', [['visits', '방문 횟수순'], ['days', '접속 일수순']])}
         <table class="access-table">
-          <thead><tr><th>순위</th><th>이름</th><th>이메일</th><th>접속 일수</th><th>방문 횟수</th><th>마지막 접속</th></tr></thead>
+          <thead><tr><th>순위</th><th>이름</th><th>접속 일수</th><th>방문 횟수</th><th>마지막 접속</th></tr></thead>
           <tbody>${list.map((u, i) => `
-            <tr><td>${i + 1}</td><td>${esc(u.name || '이름 없음')}</td><td>${esc(u.email || '')}</td>
+            <tr><td>${i + 1}</td><td>${esc(u.name || '이름 없음')}</td>
               <td>${u.days}</td><td>${u.visits}</td><td>${esc(String(u.last_visit).replace('T', ' ').slice(0, 16))}</td></tr>`).join('')}
           </tbody>
         </table>
