@@ -698,7 +698,7 @@
   // 내가 준 난이도 별점: 3번째를 누르면 1~3번이 모두 채워집니다.
   const STAR_MINE = {};   // itemId -> 내가 매긴 별점 (1~5)
   // 내가 고른 별 개수 → 쉬움 / 보통 / 어려움
-  function wordOf(n) { return n === 0 ? '' : n === 1 ? '쉬움' : n === 2 ? '보통' : n === 3 ? '어려움' : '매우 어려움'; }
+  function wordOf(n) { return n === 0 ? '' : n === 1 ? '쉬움' : n === 2 ? '보통' : '어려움'; }
   // 이 문항을 푼 학생들(프로필 사진이 있으면 사진, 없으면 성 한 글자)
   let SOLVERS = {};
   async function loadSolvers() {
@@ -727,7 +727,7 @@
   function starRow(id) {
     const shown = '아직 평가 없음';
     const n = STAR_MINE[id] || 0;
-    const stars = [1, 2, 3, 4, 5].map(v =>
+    const stars = [1, 2, 3].map(v =>
       `<button class="star${v <= n ? ' on' : ''}" onclick="rate('${id}', ${v})" aria-label="${v}점">★</button>`).join('');
     return `<div class="rating" id="rt-${id}"><span class="rate-label">난이도</span><span class="rate-word" id="word-${id}">${wordOf(n)}</span>${stars}<span class="rate-avg" id="avg-${id}">${shown}</span><span class="rate-badge" id="cr-${id}"></span></div>`;
   }
