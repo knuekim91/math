@@ -91,7 +91,7 @@ const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishab
 const db = supabase.createClient(SB.url, SB.key);
 // 단원 목록: 열람 가능한 단원만 링크가 연결됩니다.
 const CHAPTERS = [
-  { no: 0, title: 'NCS 수리 영역 안내', href: null, sub: '영역 · 문항 수 · 시험 시간' },
+  { no: 0, title: 'NCS 수리 영역 안내와 응시자의 마음가짐', href: 'concept/ncs/lesson.html?ch=0', sub: '영역 안내 · 문항 수 · 시간 · 마음가짐' },
   { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1', sub: '사칙연산 · 어림셈 · 비율 · 증감률', pdf: 'concept/ncs/pdf/ncs_ch1.pdf' },
   { no: 2, title: '거리·속력·시간', href: 'concept/ncs/lesson.html?ch=2', sub: '거리 공식 · 단위 환산 · 평균 속력', pdf: 'concept/ncs/pdf/ncs_ch2.pdf' },
   { no: 3, title: '농도', href: 'concept/ncs/lesson.html?ch=3', sub: '농도 공식 · 소금물 섞기 · 증발', pdf: 'concept/ncs/pdf/ncs_ch3.pdf' },
