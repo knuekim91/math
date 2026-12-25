@@ -2182,7 +2182,7 @@
   }
 
   // 텍스트 문항용: 특수 문자 이스케이프, a/b 는 위·아래 분수(MathJax)로 표시
-  const textQ = (t) => esc(t).replace(/([0-9a-zA-Z]+)\/([0-9a-zA-Z]+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
+  const textQ = (t) => esc(t).replace(/(\d+)\/(\d+)/g, (m, a, b) => '\\(\\frac{' + a + '}{' + b + '}\\)');
   function examCard(it) {
     const pts = it.points && !it.question_text ? `${it.points}점` : '';
     const answerBlock = `
