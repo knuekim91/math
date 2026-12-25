@@ -226,7 +226,7 @@
   .exam-chip:hover { background: var(--main-light); }
   .exam-chip.on { background: var(--main); color: #fff; }
   .exam-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .exam-grades { display: flex; gap: 8px; } .rate-word { font-weight: bold; color: var(--main); margin-left: 6px; }  .solvers { display: inline-flex; gap: 4px; margin-left: 8px; flex-wrap: wrap; } .sv { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; display: inline-block; } .sv-init { background: #1e4f8a; color: #fff; font-size: 10px; font-weight: bold; text-align: center; line-height: 30px; width: 30px; height: 30px; overflow: hidden; white-space: nowrap; } .help-list { display: grid; gap: 8px; } .help-row { display: flex; align-items: center; gap: 8px; } .help-head { flex: 1; text-align: left; background: none; border: none; font-size: 15px; color: var(--main); cursor: pointer; padding: 4px 0; font-family: inherit; } .help-msg { margin-top: 6px; color: var(--ink, #1f2937); } .help-reply { margin-top: 8px; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; } .help-detail { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px; } .help-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 6px; } .help-sol { margin-top: 10px; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 14px; } .help-replybox { margin-top: 8px; } .help-item { display: block; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
+  .exam-grades { display: flex; gap: 8px; } .rate-word { font-weight: bold; color: var(--main); margin-left: 6px; }  .solvers { display: inline-flex; gap: 4px; margin-left: 8px; flex-wrap: wrap; } .sv { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; display: inline-block; } .sv-init { background: #1e4f8a; color: #fff; font-size: 10px; font-weight: bold; text-align: center; line-height: 30px; width: 30px; height: 30px; overflow: hidden; white-space: nowrap; } .help-list { display: grid; gap: 8px; } .rank-list { display: grid; gap: 8px; } .rank-row { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; } .rank-no { width: 28px; font-weight: 800; color: var(--main); text-align: center; } .rank-name { font-weight: bold; flex: 1; } .rank-score { color: var(--muted); font-size: 14px; } .side-btn.active { background: var(--main); color: #fff; } .help-row { display: flex; align-items: center; gap: 8px; } .help-head { flex: 1; text-align: left; background: none; border: none; font-size: 15px; color: var(--main); cursor: pointer; padding: 4px 0; font-family: inherit; } .help-msg { margin-top: 6px; color: var(--ink, #1f2937); } .help-reply { margin-top: 8px; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; } .help-detail { margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px; } .help-ch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 6px; } .help-sol { margin-top: 10px; background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 14px; } .help-replybox { margin-top: 8px; } .help-item { display: block; position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; color: var(--main); font-weight: bold; text-decoration: none; }
   .exam-grade { background: #fff; color: var(--main); border: 2px solid var(--main); border-radius: 10px; padding: 7px 18px; font-size: 15px; font-weight: bold; cursor: pointer; }
   .exam-grade.on { background: var(--main); color: #fff; }
   .my-ans { margin: 12px 0 10px; }
@@ -437,7 +437,8 @@
         <button class="side-btn progress-btn" id="helpBtn" hidden>쌤 help</button>
         <button class="side-btn progress-btn" id="userProgBtn" hidden>사용자별 진도</button>
       </div>
-      <div class="side-row">
+      <div class="side-row"><span class="row-label">풀이왕</span><button class="side-btn" id="rankBtn">금주의 풀이왕</button></div>
+    <div class="side-row">
         <span class="row-label">개념</span>
         <button class="side-btn subj-btn" data-subject="공통수학1">공수1</button>
         <button class="side-btn subj-btn" data-subject="공통수학2">공수2</button>
@@ -1577,6 +1578,35 @@
         '</div>';
     }).join('');
     $('items').innerHTML = '<div class="help-list">' + pw + rows + ((pw || rows) ? '' : '<div class="empty">아직 요청이 없습니다.</div>') + '</div>';
+  };
+
+  // 금주의 풀이왕: 로그인 없이 누구나 볼 수 있습니다. 일간·주간·월간 풀이 수 순위.
+  const RANK_PERIOD = { day: '오늘', week: '이번 주', month: '이번 달' };
+  async function renderRank(period) {
+    const tabs = Object.keys(RANK_PERIOD).map(k =>
+      '<button class="side-btn' + (k === period ? ' active' : '') + '" onclick="renderRank(\'' + k + '\')">' + (k === 'day' ? '일간' : k === 'week' ? '주간' : '월간') + '</button>').join(' ');
+    $('heading').textContent = '금주의 풀이왕';
+    $('sub').textContent = RANK_PERIOD[period] + ' 푼 문항 수 순위입니다. (로그인 없이 볼 수 있어요)';
+    $('items').innerHTML = '<div style="display:flex;gap:8px;margin-bottom:12px">' + tabs + '</div><div class="muted">불러오는 중…</div>';
+    const { data, error } = await db.rpc('solver_ranking', { p_period: period });
+    if (error) { $('items').innerHTML = tabs + '<div class="empty">' + esc(error.message) + '</div>'; return; }
+    const list = data || [];
+    if (!list.length) { $('items').innerHTML = '<div style="display:flex;gap:8px;margin-bottom:12px">' + tabs + '</div><div class="empty">아직 풀이 기록이 없습니다.</div>'; return; }
+    const rows = list.map((r, i) => {
+      const lab = (r.name || '?').length >= 3 ? r.name.slice(1) : (r.name || '?');
+      const pic = r.avatar ? '<img class="sv" src="' + esc(r.avatar) + '" alt="" />' : '<span class="sv sv-init">' + esc(lab) + '</span>';
+      return '<div class="rank-row"><span class="rank-no">' + (i + 1) + '</span>' + pic + '<span class="rank-name">' + esc(r.name || '익명') + '</span><span class="rank-score">풀이 <b>' + r.solved + '</b> · 정답 ' + r.correct + '</span></div>';
+    }).join('');
+    $('items').innerHTML = '<div style="display:flex;gap:8px;margin-bottom:12px">' + tabs + '</div><div class="rank-list">' + rows + '</div>';
+  }
+  window.renderRank = renderRank;
+  $('rankBtn').onclick = () => {
+    setSelected($('rankBtn'));
+    const side = $('side');
+    side.classList.remove('view-exam', 'view-concept');
+    $('qFab').hidden = true;
+    closeQSheet();
+    renderRank('week');
   };
   $('progressBtn').onclick = () => {
     setSelected($('progressBtn'));
