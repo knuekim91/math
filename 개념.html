@@ -181,6 +181,11 @@
       { file: 'concept/calc2/ch2.json', no: 2, title: '미분법' },
       { file: 'concept/calc2/ch3.json', no: 3, title: '적분법' },
     ],
+    '확률과통계': [
+      { file: 'concept/prob/ch1.json', no: 1, title: '경우의 수' },
+      { file: 'concept/prob/ch2.json', no: 2, title: '확률' },
+      { file: 'concept/prob/ch3.json', no: 3, title: '통계' },
+    ],
   };
   const subjectKey = new URLSearchParams(location.search).get('subject') || '공통수학2';
   const CHAPTERS = COURSE[subjectKey] || [];
