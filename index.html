@@ -702,7 +702,6 @@
   // 이 문항을 푼 학생들(프로필 사진이 있으면 사진, 없으면 성 한 글자)
   let SOLVERS = {};
   async function loadSolvers() {
-    if (!window.CURRENT_USER) return;
     const { data } = await db.rpc('item_solvers');
     SOLVERS = {};
     (data || []).forEach(r => { (SOLVERS[r.item_id] = SOLVERS[r.item_id] || []).push(r); });
