@@ -513,14 +513,16 @@
     <input id="authEmail" type="text" placeholder="이름" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;font-family:inherit;outline-color:#1e4f8a" />
     <input id="authPw" type="password" placeholder="비밀번호 (6자 이상)" />
     <div id="signupExtra" hidden style="display:flex;flex-direction:column;gap:10px">
-      <input id="suSchool" type="text" placeholder="소속 (예: 경북여상 2학년 3반)" />
-      <input id="suDream" type="text" placeholder="꿈 (한 줄)" />
+      <input id="suSchool" type="text" placeholder="소속" />
+      <input id="suDream" type="text" placeholder="꿈 또는 명언" />
       <select id="suHintQ" aria-label="힌트 질문">
-        <option>가장 좋아하는 음식은?</option>
         <option>태어난 도시는?</option>
-        <option>나만 아는 별명은?</option>
+        <option>좋아하는 음식은?</option>
+        <option>어릴 적 별명은?</option>
+        <option>엄마 성함은?</option>
       </select>
       <input id="suHintA" type="text" placeholder="힌트 답 (비밀번호를 잊었을 때 사용)" />
+      <p style="margin:0;font-size:12px;color:#6b7280;line-height:1.5">힌트 답은 암호화되어 저장되며, 관리자도 확인할 수 없습니다.</p>
     </div>
     <label class="keep"><input type="checkbox" id="authKeep" checked /> 로그인 유지</label>
     <button id="authSubmit" class="modal-submit" onclick="submitAuth()"></button>
