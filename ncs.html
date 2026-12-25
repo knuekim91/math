@@ -5,158 +5,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NCS 수리 개념 | 데프니의 수학 탐구</title>
 <style>
-  :root { --teal:#0E7C86; --teal2:#E3F4F4; --coral:#FF6F61; --coral2:#FFE7E4; --sun:#FFC857; --sun2:#FFF6DA; --ink:#23313F; --mute:#5E6B78; --bg:#FFFBF5; }
+  :root { --navy:#1e3a5f; --navy2:#16304f; --teal:#0E7C86; --teal2:#E6F3F4; --ink:#1f2937; --mute:#6b7280; --line:#e5e7eb; --bg:#f6f7f9; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
-  .wrap { max-width:880px; margin:0 auto; padding:16px 16px 60px; }
-  .nav { display:flex; justify-content:flex-end; gap:8px; margin-bottom:12px; }
-  .pbtn { display:inline-block; border:2px solid var(--teal); color:var(--teal); background:#fff; border-radius:999px; padding:6px 16px; font-size:14px; font-weight:800; text-decoration:none; }
-  .pbtn-main { background:var(--coral); border-color:var(--coral); color:#fff; }
-  .nav a { color:var(--teal); font-weight:800; text-decoration:none; }
-  .hero { background:var(--teal); color:#fff; border-radius:22px; padding:26px 28px; margin-bottom:18px; }
-  .hero .chip { display:inline-block; background:var(--sun); color:var(--ink); border-radius:999px; padding:3px 13px; font-size:12px; font-weight:800; }
-  .hero h1 { margin:10px 0 4px; font-size:28px; }
-  .hero p { margin:0; opacity:.95; font-size:15px; }
-  .login { background:#fff; border:2px solid var(--teal2); border-radius:18px; padding:18px; margin-bottom:18px; display:none; }
+  .top { background:var(--navy); color:#fff; }
+  .top-in { max-width:980px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:12px; }
+  .brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; flex:1; }
+  .brand b { font-size:17px; }
+  .brand small { display:block; font-size:12px; opacity:.75; }
+  .mark { width:36px; height:36px; border-radius:10px; background:#fff; color:var(--navy); font-weight:900; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .btn { display:inline-block; padding:7px 14px; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; border:1px solid rgba(255,255,255,.5); color:#fff; }
+  .btn.solid { background:#fff; color:var(--navy); border-color:#fff; }
+  .wrap { max-width:980px; margin:0 auto; padding:26px 20px 60px; }
+  .title { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:6px; }
+  .title h1 { font-size:24px; margin:0; color:var(--navy); }
+  .title p { margin:0; color:var(--mute); font-size:14px; }
+  .login { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:18px 0 22px; display:none; }
   .login.show { display:block; }
-  .login input { width:100%; border:2px solid var(--teal2); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; margin-bottom:8px; }
-  .btn { background:var(--coral); color:#fff; border:0; border-radius:999px; padding:9px 18px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; }
-  .msg { color:#b91c1c; font-size:13px; min-height:1em; }
-  .sec { display:flex; align-items:center; gap:10px; margin:24px 0 10px; }
-  .sec .dot { width:14px; height:14px; border-radius:4px; background:var(--coral); }
-  .sec h2 { margin:0; font-size:18px; color:var(--teal); }
-  .list { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .ch { background:#fff; border:2px solid var(--teal2); border-radius:16px; padding:14px 16px; text-decoration:none; color:var(--ink); display:flex; gap:12px; align-items:center; }
-  .ch .no { width:40px; height:40px; border-radius:12px; background:var(--teal); color:#fff; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
-  .ch .tt { font-weight:800; font-size:15px; }
-  .ch .st { font-size:12px; color:var(--mute); }
-  a.ch:hover { border-color:var(--coral); }
-  a.ch.ready .no { background:var(--coral); }
-  .ch.soon { opacity:.55; }
-  .ch .go { margin-left:auto; font-size:12px; font-weight:800; color:var(--coral); }
-  .foot { margin-top:18px; font-size:14px; }
-  .foot a { color:var(--teal); font-weight:800; }
-  @media (max-width:640px) { .list { grid-template-columns:1fr; } }
-
-  .site-layout { display: flex; align-items: stretch; min-height: 100vh; }
-  .site-layout > .wrap { flex: 1; min-width: 0; }
-  #side { display: flex; width: 40px; flex-shrink: 0; background: #fff; border-right: 1px solid #dfe4ec; position: sticky; top: 0; height: 100vh; transition: width .2s ease; }
-  #side.open { width: 300px; }
-  #sidePanel { width: 0; height: 100%; overflow: hidden; display: flex; flex-direction: column; transition: width .2s ease; }
-  #side.open #sidePanel { width: 260px; }
-  #side .side-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #dfe4ec; }
-  #side .row-label { font-size: 12px; font-weight: bold; color: #6b7280; width: 100%; }
-  #side .side-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: bold; color: #1e4f8a; cursor: pointer; white-space: nowrap; font-family: inherit; }
-  #side .side-btn:hover { background: #e8f0fb; }
-  #side .side-btn[hidden] { display: none; }
-  #navTab { writing-mode: vertical-rl; width: 40px; flex-shrink: 0; background: #1e4f8a; color: #fff; border: none; cursor: pointer; font-size: 13px; font-weight: bold; letter-spacing: 4px; padding: 16px 0; font-family: inherit; }
-  #navTab:hover { background: #173b6b; }
-  @media (max-width: 860px) {
-    .site-layout { flex-direction: column; }
-    #side { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid #dfe4ec; flex-direction: column; }
-    #side.open { width: 100%; }
-    #side.open #sidePanel { width: 100%; }
-    #navTab { writing-mode: horizontal-tb; width: 100%; height: 36px; padding: 0 16px; letter-spacing: 1px; text-align: left; }
-    #sidePanel { height: auto; }
-  }
+  .login .row { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:center; }
+  .login input { width:100%; border:1px solid #d1d5db; border-radius:8px; padding:9px 11px; font-size:14px; font-family:inherit; }
+  .login button { background:var(--navy); color:#fff; border:0; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .login .msg { color:#b91c1c; font-size:13px; margin-top:6px; min-height:1em; }
+  .label { font-size:13px; color:var(--mute); font-weight:700; letter-spacing:.3px; margin:20px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; display:flex; gap:14px; align-items:center; color:var(--ink); text-decoration:none; }
+  .card.open { border-color:#bfd9dc; }
+  .card.open:hover { border-color:var(--teal); box-shadow:0 2px 10px rgba(14,124,134,.12); }
+  .card.soon { color:#9ca3af; background:#fafafa; }
+  .num { width:44px; height:44px; flex:none; border-radius:10px; border:1.5px solid var(--navy); color:var(--navy); font-weight:800; font-size:17px; display:flex; align-items:center; justify-content:center; }
+  .card.soon .num { border-color:#d1d5db; color:#9ca3af; }
+  .body { flex:1; min-width:0; }
+  .body b { display:block; font-size:15px; }
+  .body span { font-size:12.5px; color:var(--mute); }
+  .pill { font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; flex:none; }
+  .pill.on { background:var(--teal2); color:var(--teal); }
+  .pill.off { background:#f3f4f6; color:#9ca3af; }
+  footer { margin-top:26px; font-size:13px; color:var(--mute); }
+  footer a { color:var(--navy); font-weight:700; }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr; } .login .row { grid-template-columns:1fr; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<div class="site-layout"><aside id="side">
-  <button id="navTab" aria-expanded="false">MENU</button>
-  <div id="sidePanel">
-    <div class="side-row"><span class="row-label">내 학습</span>
-      <button class="side-btn" id="progressBtn">내 진도</button>
-      <button class="side-btn" id="userProgBtn" hidden>사용자별 진도</button></div>
-    <div class="side-row"><span class="row-label">개념</span>
-      <button class="side-btn" data-subject="공통수학1">공수1</button>
-      <button class="side-btn" data-subject="공통수학2">공수2</button>
-      <button class="side-btn" data-subject="대수">대수</button>
-      <button class="side-btn" data-subject="미적분1">미적분1</button>
-      <button class="side-btn" data-subject="미적분2">미적분2</button>
-      <button class="side-btn" data-subject="확률과통계">확통</button>
-      <button class="side-btn" data-subject="기하">기하</button></div>
-    <div class="side-row"><span class="row-label">전국연합</span>
-      <button class="side-btn" data-grade="고1">고1</button>
-      <button class="side-btn" data-grade="고2">고2</button>
-      <button class="side-btn" data-grade="고3">고3</button></div>
-    <div class="side-row"><span class="row-label">NCS</span>
-      <button class="side-btn" id="ncsBtn">NCS</button>
-      <button class="side-btn" data-grade="NCS">실전문제</button></div>
+<div class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html" title="홈으로"><span class="mark">Σ</span><span><b>데프니의 수학 탐구</b><small>NCS 수리능력 개념</small></span></a>
+    <a class="btn" href="index.html">홈</a>
+    <a class="btn solid" href="index.html?view=exam&amp;grade=NCS">실전문제</a>
   </div>
-</aside><div class="wrap">
-  <div class="nav"><a class="pbtn" href="index.html">홈</a><a class="pbtn pbtn-main" href="index.html?view=exam&grade=NCS">실전문제</a></div>
-  <div class="hero"><span class="chip">NCS 수리능력</span><h1>NCS 수리 개념</h1><p>단원을 골라 개념, 공식, 예제, 연습, 실전 문제까지 차례대로 공부하세요.</p></div>
+</div>
+<div class="wrap">
+  <div class="title"><div><h1>NCS 수리 개념</h1><p>단원을 골라 개념, 공식, 예제, 연습, 실전 문제 순서로 공부합니다.</p></div></div>
   <div id="login" class="login">
-    <p style="margin:0 0 8px;font-weight:800">로그인하면 단원을 볼 수 있습니다.</p>
-    <input id="email" type="text" placeholder="이름" autocomplete="username">
-    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
-    <button class="btn" onclick="signIn()">로그인</button>
+    <div class="row">
+      <input id="email" type="text" placeholder="이름" autocomplete="username">
+      <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+      <button onclick="signIn()">로그인</button>
+    </div>
     <div id="msg" class="msg"></div>
   </div>
-  <div class="sec"><span class="dot"></span><h2>단원 목록</h2></div>
-  <div class="list" id="list"></div>
-  <div class="foot">실전 문제만 따로 풀려면 <a href="index.html?view=exam&grade=NCS">실전문제 페이지</a>로 가세요.</div>
-</div></div>
+  <div class="label">단원</div>
+  <div class="grid" id="list"></div>
+  <footer>실전 문제는 <a href="index.html?view=exam&amp;grade=NCS">실전문제 화면</a>에서 풀 수 있습니다.</footer>
+</div>
 <script>
 const SB = { url: 'https://utqvqickqqosvzgfxisv.supabase.co', key: 'sb_publishable_UDQb4kjAiGz_YjvpKIViSw_u1cpXSG_' };
 const db = supabase.createClient(SB.url, SB.key);
-// 단원 목록. 준비된 단원만 링크가 연결됩니다.
+// 단원 목록: 열람 가능한 단원만 링크가 연결됩니다.
 const CHAPTERS = [
-  { no: 0, title: 'NCS 수리 영역 안내', href: null },
-  { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1' },
-  { no: 2, title: '거리·속력·시간', href: null },
-  { no: 3, title: '농도', href: null },
-  { no: 4, title: '작업량과 일률', href: null },
-  { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: null },
-  { no: 6, title: '경우의 수와 확률', href: null },
-  { no: 7, title: '통계: 평균·분산·표준편차', href: null },
-  { no: 8, title: '자료해석 Ⅰ: 표 분석', href: null },
-  { no: 9, title: '자료해석 Ⅱ: 그래프·복합자료', href: null },
-  { no: 10, title: '집합', href: null },
-  { no: 11, title: '약수와 배수', href: null },
-  { no: 12, title: '종합 실전', href: null },
+  { no: 0, title: 'NCS 수리 영역 안내', href: null, sub: '영역 · 문항 수 · 시험 시간' },
+  { no: 1, title: '기초연산과 비율', href: 'concept/ncs/lesson.html?ch=1', sub: '사칙연산 · 어림셈 · 비율 · 증감률' },
+  { no: 2, title: '거리·속력·시간', href: 'concept/ncs/lesson.html?ch=2', sub: '거리 공식 · 단위 환산 · 평균 속력' },
+  { no: 3, title: '농도', href: null, sub: '' },
+  { no: 4, title: '작업량과 일률', href: null, sub: '' },
+  { no: 5, title: '비율·증감률 심화 (원가·정가·할인)', href: null, sub: '' },
+  { no: 6, title: '경우의 수와 확률', href: null, sub: '' },
+  { no: 7, title: '통계: 평균·분산·표준편차', href: null, sub: '' },
+  { no: 8, title: '자료해석 Ⅰ: 표 분석', href: null, sub: '' },
+  { no: 9, title: '자료해석 Ⅱ: 그래프·복합자료', href: null, sub: '' },
+  { no: 10, title: '집합', href: null, sub: '' },
+  { no: 11, title: '약수와 배수', href: null, sub: '' },
+  { no: 12, title: '종합 실전', href: null, sub: '' },
 ];
-function drawList() {
-  document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
-    ? `<a class="ch ready" href="${c.href}"><span class="no">${c.no}</span><div><div class="tt">${c.title}</div><div class="st">개념 · 공식 · 예제 · 연습 · 실전</div></div><span class="go">열기 →</span></a>`
-    : `<div class="ch soon"><span class="no">${c.no}</span><div><div class="tt">${c.title}</div><div class="st">준비 중</div></div></div>`).join('');
+document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
+  ? `<a class="card open" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span><span class="pill on">열람 가능</span></a>`
+  : `<div class="card soon"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>준비 중</span></span><span class="pill off">준비 중</span></div>`).join('');
+// 이름 또는 이메일로 로그인 (이름은 내부 주소로 변환)
+function toEmail(v) {
+  if (v.includes('@')) return v;
+  return 'u' + [...new TextEncoder().encode(v.normalize('NFC'))].map(b => b.toString(16).padStart(2, '0')).join('') + '@member.daphne.local';
 }
 async function signIn() {
   const msg = document.getElementById('msg'); msg.textContent = '로그인 중...';
-  const v = document.getElementById('email').value.trim();
-  const email = v.includes('@') ? v : 'u' + [...new TextEncoder().encode(v.normalize('NFC'))].map(b => b.toString(16).padStart(2, '0')).join('') + '@member.daphne.local';
-  const { error } = await db.auth.signInWithPassword({ email, password: document.getElementById('pw').value });
+  const { error } = await db.auth.signInWithPassword({ email: toEmail(document.getElementById('email').value.trim()), password: document.getElementById('pw').value });
   if (error) { msg.textContent = '로그인 실패: ' + error.message; return; }
   location.reload();
 }
 (async () => {
-  drawList();
   const { data } = await db.auth.getSession();
   if (!data.session) document.getElementById('login').classList.add('show');
 })();
-</script>
-<script>
-  (function () {
-    const side = document.getElementById('side');
-    document.getElementById('navTab').addEventListener('click', () => {
-      const open = side.classList.toggle('open');
-      document.getElementById('navTab').setAttribute('aria-expanded', String(open));
-    });
-    side.addEventListener('click', (e) => {
-      const b = e.target.closest('button');
-      if (!b || b.id === 'navTab') return;
-      e.preventDefault();
-      let url = null;
-      if (b.id === 'progressBtn') url = 'index.html?view=progress';
-      else if (b.id === 'userProgBtn') url = 'index.html?view=userprog';
-      else if (b.id === 'ncsBtn') url = 'ncs.html';
-      else if (b.dataset.subject) url = '개념.html?subject=' + encodeURIComponent(b.dataset.subject);
-      else if (b.dataset.grade) url = 'index.html?view=exam&grade=' + encodeURIComponent(b.dataset.grade);
-      if (url) window.location.href = url;
-    }, true);
-  })();
 </script>
 </body>
 </html>
