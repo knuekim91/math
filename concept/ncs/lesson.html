@@ -20,6 +20,13 @@
   .hero .no { position:absolute; right:22px; top:6px; font-size:96px; font-weight:900; color:rgba(255,255,255,.18); line-height:1; }
   .hero h1 { margin:12px 0 6px; font-size:30px; }
   .hero p { margin:0; font-size:15px; opacity:.95; max-width:620px; }
+  /* 개념 영상 링크 */
+  .vcard { display:flex; align-items:center; gap:18px; background:#fff; border:2px solid var(--coral); border-radius:18px; padding:14px 18px; text-decoration:none; color:var(--ink); }
+  .vcard:hover, .vcard:focus-visible { background:var(--coral2); }
+  .vcard img { width:104px; height:auto; border-radius:10px; border:1px solid var(--teal2); flex-shrink:0; }
+  .vcard b { display:block; font-size:18px; color:var(--teal); line-height:1.4; }
+  .vcard .vd { display:block; font-size:14px; color:var(--mute); margin:4px 0 10px; }
+  .vcard .vb { display:inline-block; background:var(--coral); color:#fff; border-radius:999px; padding:5px 16px; font-size:14px; font-weight:800; }
   /* 섹션 머리 */
   .sec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
   .sec .dot { width:14px; height:14px; border-radius:4px; background:var(--coral); }
@@ -91,7 +98,13 @@
     #side.open { width: 100%; }
     #side.open #sidePanel { width: 100%; }
     #navTab { writing-mode: horizontal-tb; width: 100%; height: 36px; padding: 0 16px; letter-spacing: 1px; text-align: left; }
-    #sidePanel { height: auto; }
+    /* 펼친 메뉴가 본문을 아래로 밀지 않고, 본문 위에 겹쳐 뜨게 합니다. */
+    #side { position: relative; z-index: 50; }
+    #sidePanel { position: absolute; top: 100%; left: 0; z-index: 2; height: auto; max-height: 70vh; overflow-y: auto; background: #fff; border-radius: 0 0 14px 14px; box-shadow: 0 12px 28px rgba(15,42,82,.28); transition: none; }
+    #side:not(.open) #sidePanel { display: none; }
+    #side.open::before { content: ""; position: fixed; inset: 0; z-index: 0; background: rgba(0,0,0,.35); }
+    #navTab { position: relative; z-index: 2; }
+    #sidePanel > * { flex-shrink: 0; }
   }
 </style>
 <script>
@@ -174,8 +187,11 @@ function render(c) {
       <div class="choices">${x.choices.map((ch, k) => `<button onclick="pick(this, ${k === x.answer})">${CIRC[k]} ${fr(ch)}</button>`).join('')}</div>
       <div class="hide sol-wrap"><ol class="sol">${x.sol.map(s => `<li>${fr(s)}</li>`).join('')}</ol></div>
       <div class="ans hide">정답 ${CIRC[x.answer]} ${fr(x.choices[x.answer])}</div></div>`).join('');
+  // 개념 영상: 단원 JSON에 video가 있을 때만 표지 아래에 링크를 보여 줍니다.
+  const v = c.video;
+  const video = v ? `<a class="vcard" href="${esc(v.src)}" target="_blank" rel="noopener"><img src="${esc(v.poster)}" alt=""><span><b>${esc(v.title)}</b><span class="vd">${esc(v.desc)}</span><span class="vb">▶ 영상 보기 (${esc(v.len)})</span></span></a>` : '';
   document.getElementById('content').innerHTML = `
-    <div class="hero"><span class="chip">NCS 수리능력 · 개념서</span><div class="no">${c.no}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>
+    <div class="hero"><span class="chip">NCS 수리능력 · 개념서</span><div class="no">${c.no}</div><h1>${esc(c.title)}</h1><p>${esc(c.intro)}</p></div>${video}
     <div class="sec"><span class="dot"></span><h2>핵심 개념</h2></div>
     <ol class="cons">${c.concepts.map(x => `<li>${fr(x)}</li>`).join('')}</ol>
     <div class="sec"><span class="dot"></span><h2>공식</h2></div>
@@ -214,6 +230,13 @@ window.pick = (btn, ok) => {
     document.getElementById('navTab').addEventListener('click', () => {
       const open = side.classList.toggle('open');
       document.getElementById('navTab').setAttribute('aria-expanded', String(open));
+    });
+    // 휴대폰: 메뉴 바깥을 누르면 닫습니다.
+    document.addEventListener('click', (e) => {
+      if (!side.classList.contains('open') || !matchMedia('(max-width: 860px)').matches) return;
+      if (e.target.closest('#sidePanel, #navTab')) return;
+      side.classList.remove('open');
+      document.getElementById('navTab').setAttribute('aria-expanded', 'false');
     });
     side.addEventListener('click', (e) => {
       const b = e.target.closest('button');
