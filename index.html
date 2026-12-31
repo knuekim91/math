@@ -464,6 +464,7 @@
         <button class="side-btn subj-btn" data-subject="미적분2">미적분2</button>
         <button class="side-btn subj-btn" data-subject="확률과통계">확통</button>
         <button class="side-btn subj-btn" data-subject="기하">기하</button>
+        <button class="side-btn subj-btn" data-subject="인공지능수학">인공지능수학</button>
       </div>
       <div class="side-row">
         <span class="row-label">전국연합</span>
@@ -2003,7 +2004,7 @@
   window.heroGo = (name) => {
     if (name === '전국연합') { const g = document.querySelector('.grade-btn[data-grade="고1"]'); if (g) g.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (name === 'NCS') return (window.location.href = 'ncs.html');
-    if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2', '확률과통계', '기하'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
+    if (['공통수학1', '공통수학2', '대수', '미적분1', '미적분2', '확률과통계', '기하', '인공지능수학'].includes(name)) return (window.location.href = '개념.html?subject=' + encodeURIComponent(name));
     showError(name + ' 개념은 준비 중입니다.');
   };
   $('side').classList.add('view-concept');
