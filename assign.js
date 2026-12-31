@@ -28,6 +28,7 @@
     .asg-ng { background:#fee2e2; color:#991b1b; }
     .asg-late { background:#ffedd5; color:#9a3412; }
     .asg-none { background:#f1f5f9; color:#475569; }
+    .asg-banner.asg-done { background:#f0fdf4; border-color:#86efac; color:#166534; }
     .asg-banner { background:#fff7ed; border:1px solid #fdba74; border-radius:12px; padding:10px 14px; margin-bottom:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; }
     .asg-bar { height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin-top:6px; }
     .asg-bar > span { display:block; height:100%; background:var(--main); }
@@ -93,19 +94,28 @@
 
   // ───────── 학생: 과제 알림 ─────────
   function removeBanner() { const b = $('asgBanner'); if (b) b.remove(); }
-  async function showBanner() {
+  async function showBanner(list) {
+    if (!list) { try { list = await rpc('my_assignments'); } catch (e) { return; } }
+    renderBanner(list);
+  }
+  // 남은 과제가 있으면 알림 띠를, 기한 안의 과제를 모두 풀었으면 '수고하셨습니다' 한 줄만 보여 줍니다.
+  function renderBanner(list) {
     removeBanner();
-    let list;
-    try { list = await rpc('my_assignments'); } catch (e) { return; }
     const now = Date.now();
-    const open = (list || []).filter(a => new Date(a.due_at).getTime() > now && (a.solved || []).length < a.item_ids.length);
-    if (!open.length) return;
-    const next = open[0];
+    const live = (list || []).filter(a => new Date(a.due_at).getTime() > now);
+    const open = live.filter(a => (a.solved || []).length < a.item_ids.length);
+    if (!live.length) return;
     const div = document.createElement('div');
     div.id = 'asgBanner';
-    div.className = 'asg-banner';
-    div.innerHTML = `<strong>📌 해야 할 과제 ${open.length}개</strong><span>${esc(next.title)} · 기한 ${esc(kst(next.due_at))}</span><button class="exam-chip on" type="button">과제 열기</button>`;
-    div.querySelector('button').onclick = () => (open.length === 1 ? openMyAssignment(next.id) : myBtn.click());
+    if (open.length) {
+      const next = open[0];
+      div.className = 'asg-banner';
+      div.innerHTML = `<strong>📌 해야 할 과제 ${open.length}개</strong><span>${esc(next.title)} · 기한 ${esc(kst(next.due_at))}</span><button class="exam-chip on" type="button">과제 열기</button>`;
+      div.querySelector('button').onclick = () => (open.length === 1 ? openMyAssignment(next.id) : myBtn.click());
+    } else {
+      div.className = 'asg-banner asg-done';
+      div.innerHTML = '<strong>과제를 모두 풀었어요. 수고하셨습니다!</strong>';
+    }
     const main = document.querySelector('main');
     main.insertBefore(div, main.firstChild);
   }
@@ -117,6 +127,7 @@
     let list;
     try { list = await rpc('my_assignments'); }
     catch (e) { $('items').innerHTML = `<div class="empty">과제를 불러오지 못했습니다. (${esc(e.message)})</div>`; return; }
+    renderBanner(list);
     if (!list.length) { $('items').innerHTML = '<div class="empty">받은 과제가 없습니다.</div>'; return; }
     const now = Date.now();
     const order = list.slice().sort((a, b) => {
@@ -138,6 +149,7 @@
 
   // ───────── 학생: 과제 페이지 (원래 문항 카드 그대로) ─────────
   let CUR_ASG = null;
+  let MY_LIST = null;
   window.openMyAssignment = async (id) => {
     enterView(myBtn, '과제', '');
     let list;
@@ -146,6 +158,8 @@
     const a = (list || []).find(x => x.id === id);
     if (!a) { $('items').innerHTML = '<div class="empty">이 과제를 찾을 수 없습니다.</div>'; return; }
     CUR_ASG = a;
+    MY_LIST = list;
+    renderBanner(list);
     const { data, error } = await db.from('items')
       .select('id, source, number, points, image_url, answer, difficulty_level, solution_steps, alt_solutions, question_text, choices, difficulty')
       .in('id', a.item_ids);
@@ -172,6 +186,7 @@
     const a = CUR_ASG; if (!a) return;
     const done = (a.solved || []).length, total = a.item_ids.length;
     const closed = new Date(a.due_at) < Date.now();
+    if (done >= total && !closed) { $('sub').innerHTML = `<strong style="color:#166534">과제를 모두 풀었어요. 수고하셨습니다!</strong> · 기한 ${esc(kst(a.due_at))}`; return; }
     $('sub').innerHTML = `기한 <strong>${esc(kst(a.due_at))}</strong>${closed ? ' (마감됨: 지금 푼 문항은 기한 뒤 풀이로 표시됩니다)' : ''} · 푼 문항 <strong id="asgDone">${done}</strong>/${total} · 문항마다 [응시]를 눌러 답을 내면 원래 문항을 푼 것으로 기록됩니다.`;
   }
   function paintNav() {
@@ -187,6 +202,7 @@
       if (a && a.item_ids.includes(id) && new Date(a.due_at) > new Date() && !(a.solved || []).includes(id)) {
         (a.solved ||= []).push(id);
         renderAsgSub(); paintNav();
+        if (MY_LIST) renderBanner(MY_LIST);
       }
     };
   }
