@@ -1,0 +1,5 @@
+-- 과제 부여 기능 (2026-12-31 Supabase에 적용함). 새 테이블 2개와 함수 5개만 추가하며 기존 테이블·함수는 바꾸지 않습니다.
+-- 되돌리기: drop function public.my_assignments(), public.admin_assignment_report(), public.admin_delete_assignment(uuid),
+--   public.admin_create_assignment(text,text,text,text[],timestamptz,uuid[]), public.admin_list_students();
+--   drop table public.assignment_targets, public.assignments;
+-- 전체 SQL은 Supabase 마이그레이션 기록(20261231044804_assignments_feature)에 있습니다.
