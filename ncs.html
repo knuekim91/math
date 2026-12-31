@@ -152,6 +152,7 @@ const CHAPTERS = [
   { no: 10, title: '통계: 평균·분산·표준편차', href: 'concept/ncs/lesson.html?ch=10', sub: '평균 · 분산 · 표준편차', pdf: 'concept/ncs/pdf/ncs_ch10.pdf' },
   { no: 11, title: '집합과 정수 (집합 연산·약수와 배수)', href: 'concept/ncs/lesson.html?ch=11', sub: '집합 연산 · 응용 · 약수와 배수', pdf: 'concept/ncs/pdf/ncs_ch11.pdf' },
   { no: 12, title: '표분석 및 복합자료 분석', href: 'concept/ncs/lesson.html?ch=12', sub: '표 분석 · 복합자료 분석', pdf: 'concept/ncs/pdf/ncs_ch12.pdf' },
+  { no: 13, title: '실무 계산 (이자·환율·부가세·손익분기)', sub: '단리·복리 · 환율 · 부가세 · 손익분기점' },
 ];
 document.getElementById('list').innerHTML = CHAPTERS.map(c => c.href
   ? `<div class="card open"><a class="cardlink" href="${c.href}"><span class="num">${c.no}</span><span class="body"><b>${c.title}</b><span>${c.sub}</span></span></a>${c.pdf ? `<a class="pdfbtn" href="${c.pdf}" target="_blank" rel="noopener">PDF 인쇄</a>` : ""}</div>`
