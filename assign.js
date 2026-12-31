@@ -79,6 +79,7 @@
 
   // 로그인 상태에 따라 버튼과 과제 알림을 보입니다.
   let lastUid;
+  let MY_LIST = null;   // 내 과제 목록(알림·진행도 계산용)
   async function syncButtons() {
     const { data } = await db.auth.getSession();
     const u = data?.session?.user || null;
@@ -96,6 +97,7 @@
   function removeBanner() { const b = $('asgBanner'); if (b) b.remove(); }
   async function showBanner(list) {
     if (!list) { try { list = await rpc('my_assignments'); } catch (e) { return; } }
+    MY_LIST = list;
     renderBanner(list);
   }
   // 남은 과제가 있으면 알림 띠를, 기한 안의 과제를 모두 풀었으면 '수고하셨습니다' 한 줄만 보여 줍니다.
@@ -114,7 +116,7 @@
       div.querySelector('button').onclick = () => (open.length === 1 ? openMyAssignment(next.id) : myBtn.click());
     } else {
       div.className = 'asg-banner asg-done';
-      div.innerHTML = '<strong>과제를 모두 풀었어요. 수고하셨습니다!</strong>';
+      div.innerHTML = '<strong>✅ 과제 제출완료</strong><span>수고하셨습니다!</span>';
     }
     const main = document.querySelector('main');
     main.insertBefore(div, main.firstChild);
@@ -127,6 +129,7 @@
     let list;
     try { list = await rpc('my_assignments'); }
     catch (e) { $('items').innerHTML = `<div class="empty">과제를 불러오지 못했습니다. (${esc(e.message)})</div>`; return; }
+    MY_LIST = list;
     renderBanner(list);
     if (!list.length) { $('items').innerHTML = '<div class="empty">받은 과제가 없습니다.</div>'; return; }
     const now = Date.now();
@@ -137,7 +140,7 @@
     $('items').innerHTML = order.map(a => {
       const done = (a.solved || []).length, total = a.item_ids.length;
       const closed = new Date(a.due_at) < now;
-      const state = closed ? '<span class="asg-tag asg-none">마감</span>' : (done >= total ? '<span class="asg-tag asg-ok">완료</span>' : '<span class="asg-tag asg-late">진행 중</span>');
+      const state = done >= total ? '<span class="asg-tag asg-ok">과제 제출완료</span>' : closed ? '<span class="asg-tag asg-none">마감</span>' : '<span class="asg-tag asg-late">진행 중</span>';
       return `<div class="asg-card">
         <h3>${esc(a.title)} ${state}</h3>
         <div class="asg-meta">기한 ${esc(kst(a.due_at))} · ${done}/${total}문항 풀이</div>
@@ -149,7 +152,6 @@
 
   // ───────── 학생: 과제 페이지 (원래 문항 카드 그대로) ─────────
   let CUR_ASG = null;
-  let MY_LIST = null;
   window.openMyAssignment = async (id) => {
     enterView(myBtn, '과제', '');
     let list;
@@ -171,7 +173,7 @@
     $('side').classList.add('view-exam');
     $('heading').innerHTML = `<div class="exam-head"><span>${esc(a.title)}</span><span class="exam-grades"><button class="exam-grade" onclick="document.getElementById('myAsgBtn').click()">내 과제</button></span></div>`;
     renderAsgSub();
-    $('items').innerHTML = `<div id="examBody"><div class="exam-grid">${items.map(examCard).join('')}</div></div>`;
+    $('items').innerHTML = `<span id="asgPage" hidden></span><div id="examBody"><div class="exam-grid">${items.map(examCard).join('')}</div></div>`;
     const qnav = `<div class="qnav-title">과제 문항</div><div class="qnav-grid">${items.map(it =>
       `<button class="qnav-btn" id="asgq-${it.id}" onclick="jumpQ('${it.id}', this)">${it.number}</button>`).join('')}</div>`;
     $('examPanel').innerHTML = qnav;
@@ -186,7 +188,7 @@
     const a = CUR_ASG; if (!a) return;
     const done = (a.solved || []).length, total = a.item_ids.length;
     const closed = new Date(a.due_at) < Date.now();
-    if (done >= total && !closed) { $('sub').innerHTML = `<strong style="color:#166534">과제를 모두 풀었어요. 수고하셨습니다!</strong> · 기한 ${esc(kst(a.due_at))}`; return; }
+    if (done >= total && !closed) { $('sub').innerHTML = `<strong style="color:#166534">✅ 과제 제출완료 · 수고하셨습니다!</strong> · 기한 ${esc(kst(a.due_at))}`; return; }
     $('sub').innerHTML = `기한 <strong>${esc(kst(a.due_at))}</strong>${closed ? ' (마감됨: 지금 푼 문항은 기한 뒤 풀이로 표시됩니다)' : ''} · 푼 문항 <strong id="asgDone">${done}</strong>/${total} · 문항마다 [응시]를 눌러 답을 내면 원래 문항을 푼 것으로 기록됩니다.`;
   }
   function paintNav() {
@@ -194,16 +196,21 @@
     a.item_ids.forEach(i => { const b = $('asgq-' + i); if (b) b.style.background = (a.solved || []).includes(i) ? '#dcfce7' : ''; });
   }
   // 답을 내면(showSignal) 과제 진행도를 바로 고칩니다. 기한 안에 낸 답만 셉니다.
+  // 어느 화면(실전문제·전국연합·과제 화면)에서 답을 내든, 과제 문항이면 진행도와 위쪽 알림을 바로 고칩니다.
   const origSignal = window.showSignal;
   if (typeof origSignal === 'function') {
     window.showSignal = function (id, r) {
       origSignal.apply(this, arguments);
-      const a = CUR_ASG;
-      if (a && a.item_ids.includes(id) && new Date(a.due_at) > new Date() && !(a.solved || []).includes(id)) {
-        (a.solved ||= []).push(id);
+      const now = new Date();
+      const hits = (MY_LIST || []).filter(a => a.item_ids.includes(id) && new Date(a.due_at) > now);
+      if (!hits.length) return;
+      hits.forEach(a => { if (!(a.solved || []).includes(id)) (a.solved ||= []).push(id); });
+      const onPage = $('asgPage') && CUR_ASG && CUR_ASG.item_ids.includes(id);
+      if (onPage) {
+        if (!(CUR_ASG.solved || []).includes(id)) (CUR_ASG.solved ||= []).push(id);
         renderAsgSub(); paintNav();
-        if (MY_LIST) renderBanner(MY_LIST);
       }
+      renderBanner(MY_LIST);
     };
   }
 
