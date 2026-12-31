@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>데프니의 수학 탐구</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="수학 탐구" />
+<meta name="theme-color" content="#1f4e8c" />
+<script src="install.js" defer></script>
 <style>
   :root {
     --main: #1f4e8c; --main-light: #e8f0fb; --accent: #f08c2e;
@@ -115,6 +121,8 @@
   .auth { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 12px; flex-wrap: wrap; }
   .auth input { padding: 5px 8px; border-radius: 6px; border: none; font-size: 12px; width: 180px; }
   .auth-btn { background: #fff; color: var(--main); border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  #installBtn { margin-left: auto; flex: none; white-space: nowrap; background: var(--accent); color: #1f2937; }
+  #installBtn:not([hidden]) + .auth { margin-left: 0; }
   .auth-user, .auth-msg { color: #fff; opacity: 0.9; }
   .auth label.keep { color: #fff; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
@@ -425,6 +433,7 @@
     <p>마지막이라 생각말고 끝까지 최선을</p>
   </div>
   </a>
+  <button id="installBtn" class="auth-btn" type="button" aria-haspopup="dialog">앱 설치</button>
   <div id="authBox" class="auth"></div>
 </header>
 
