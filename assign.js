@@ -51,6 +51,7 @@
 
   async function rpc(name, body) {
     const token = await currentToken();
+    if (!token) throw new Error('로그인한 뒤 볼 수 있습니다.');
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -348,6 +349,7 @@
     if (!['assign', 'asggive', 'asgreport'].includes(v)) return;
     setTimeout(async () => {
       await syncButtons();
+      if (v === 'assign' && !lastUid) { openAuth('login'); return; }
       if (v === 'assign') { if (q.get('id')) openMyAssignment(q.get('id')); else myBtn.click(); }
       else if (v === 'asggive' && !giveBtn.hidden) giveBtn.click();
       else if (v === 'asgreport' && !repBtn.hidden) repBtn.click();
