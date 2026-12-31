@@ -2210,19 +2210,104 @@
     workState(id).tool = tool;
     document.querySelectorAll(`#work-${id} .tool-btn`).forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
   };
-  // 문제 복사: 왼쪽 문항 이미지를 풀이판 너비에 맞춰 그려 넣습니다. 그 위에 바로 풀이를 적을 수 있습니다. (되돌리기로 취소 가능)
+  // 문제 복사: 문항을 풀이판 위쪽에 그려 넣습니다. 그 위에 바로 풀이를 적을 수 있습니다. (되돌리기로 취소 가능)
+  // 이미지 문항(전국연합)은 이미지를, 텍스트 문항(NCS 실전)은 글자를 직접 그립니다.
   window.copyFigure = (id) => {
-    const img = document.querySelector('#soloLeft img');
     const cv = $('cv-' + id);
-    if (!img || !cv || !img.complete || !img.naturalWidth) return showError('문제 이미지를 아직 불러오지 못했습니다.');
+    if (!cv) return;
+    const img = document.querySelector('#soloLeft img');
+    const it = ITEMS[id];
+    const isText = !!(it && it.question_text);
+    if (!isText && (!img || !img.complete || !img.naturalWidth)) return showError('문제 이미지를 아직 불러오지 못했습니다.');
     const st = workState(id);
     const ctx = cv.getContext('2d');
-    const cssW = cv.width / (window.devicePixelRatio || 1);
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = cv.width / dpr;
     st.stack.push(ctx.getImageData(0, 0, cv.width, cv.height));
     if (st.stack.length > 40) st.stack.shift();
-    const h = img.naturalHeight * (cssW / img.naturalWidth);
-    ctx.drawImage(img, 0, 0, cssW, h);
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over'; // 지우개를 쓴 뒤에도 문제가 제대로 그려지게 합니다.
+    if (isText) drawTextQuestion(ctx, it, cssW, cv.height / dpr);
+    else ctx.drawImage(img, 0, 0, cssW, img.naturalHeight * (cssW / img.naturalWidth));
+    ctx.restore();
   };
+
+  // 텍스트 문항을 풀이판 너비에 맞춰 줄바꿈하며 그립니다. a/b 는 위·아래 분수로 그립니다.
+  function drawTextQuestion(ctx, it, W, H) {
+    const pad = 12;
+    const maxW = W - pad * 2;
+    const family = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    const blocks = String(it.question_text).split(/\r?\n/)
+      .concat((it.choices || []).map((c, k) => `${'①②③④⑤'[k]} ${c}`));
+    const nQ = blocks.length - (it.choices || []).length;
+    // 한 문단을 단어·분수 조각으로 나누어 줄에 배치합니다. 한 줄보다 긴 단어는 글자 단위로 나눕니다.
+    const layout = (size) => {
+      const big = `${size}px ${family}`;
+      const small = `${Math.round(size * 0.8)}px ${family}`;
+      const width = (t, f) => { ctx.font = f; return ctx.measureText(t).width; };
+      const lines = [];
+      blocks.forEach((text, bi) => {
+        let line = { parts: [], w: 0, frac: false, gap: bi === nQ ? size * 0.6 : 0 };
+        const flush = () => { lines.push(line); line = { parts: [], w: 0, frac: false, gap: 0 }; };
+        (text.match(/\s+|[^\s]+/g) || []).forEach((word) => {
+          if (/^\s+$/.test(word)) {
+            if (line.parts.length) { const w = width(' ', big); line.parts.push({ t: ' ', w }); line.w += w; }
+            return;
+          }
+          let parts = word.split(/(\d+\/\d+)/).filter(Boolean).map((t) => {
+            const m = t.match(/^(\d+)\/(\d+)$/);
+            return m
+              ? { a: m[1], b: m[2], w: Math.max(width(m[1], small), width(m[2], small)) + 8 }
+              : { t, w: width(t, big) };
+          });
+          const total = parts.reduce((n, p) => n + p.w, 0);
+          if (line.parts.length && line.w + total > maxW) flush();
+          if (total > maxW) parts = parts.flatMap(p => p.a ? [p] : [...p.t].map(t => ({ t, w: width(t, big) })));
+          parts.forEach((p) => {
+            if (line.parts.length && line.w + p.w > maxW) flush();
+            line.parts.push(p);
+            line.w += p.w;
+            if (p.a) line.frac = true;
+          });
+        });
+        flush();
+      });
+      lines.forEach(l => { l.h = size * (l.frac ? 2.3 : 1.65); });
+      return { size, big, small, lines, h: lines.reduce((n, l) => n + l.h + l.gap, pad) };
+    };
+    // 기본 18px, 문항이 길어 풀이판의 60%를 넘으면 12px까지 줄입니다.
+    let size = 18;
+    let lay = layout(size);
+    while (lay.h > H * 0.6 && size > 12) lay = layout(--size);
+    ctx.fillStyle = '#1f2937';
+    ctx.strokeStyle = '#1f2937';
+    ctx.lineWidth = 1.2;
+    ctx.textBaseline = 'middle';
+    let y = pad;
+    lay.lines.forEach((l) => {
+      y += l.gap;
+      const mid = y + l.h / 2;
+      let x = pad;
+      l.parts.forEach((p) => {
+        if (p.a) {
+          ctx.font = lay.small;
+          ctx.textAlign = 'center';
+          ctx.fillText(p.a, x + p.w / 2, mid - lay.size * 0.5);
+          ctx.fillText(p.b, x + p.w / 2, mid + lay.size * 0.55);
+          ctx.beginPath();
+          ctx.moveTo(x + 2, mid);
+          ctx.lineTo(x + p.w - 2, mid);
+          ctx.stroke();
+        } else {
+          ctx.font = lay.big;
+          ctx.textAlign = 'left';
+          ctx.fillText(p.t, x, mid);
+        }
+        x += p.w;
+      });
+      y += l.h;
+    });
+  }
 
   window.undoWork = (id) => {
     const st = workState(id);
