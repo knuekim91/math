@@ -246,6 +246,8 @@
   }
   // 내용은 우리가 쓴 데이터이므로 HTML 이스케이프 없이 수식만 변환합니다. (&lt; 같은 문자가 그대로 보이는 문제 방지)
   const T = (s) => mathify(String(s ?? ''));
+  // 공식(tex) 안의 < > 는 HTML 태그로 읽혀 뒤 내용이 사라지므로 MathJax 기호(\lt, \gt)로 바꿉니다.
+  const texSafe = (t) => String(t ?? '').replace(/</g, '\\lt ').replace(/>/g, '\\gt ');
 
   // 좌표평면 그림: 데이터(figs1.json)를 SVG로 그립니다. 직접 그린 그림입니다.
   let figCounter = 0;
@@ -334,7 +336,7 @@
             ? `<button class="toggle no-print" onclick="this.nextElementSibling.classList.toggle('open')">증명 보기</button>
                <div class="answer proof"><ol>${steps.map(x => `<li>${T(x)}</li>`).join('')}</ol></div>`
             : '';
-          return `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${f.tex}\\]${proof}</div>`;
+          return `<div class="formula"><div class="fname">${esc(f.name)}</div>\\[${texSafe(f.tex)}\\]${proof}</div>`;
         }).join('')}`
       : '';
     const examples = s.examples?.length
