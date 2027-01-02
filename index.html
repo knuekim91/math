@@ -229,6 +229,9 @@
   .sig-ng { background: #dc2626; color: #fff; }
   .sig-late { background: #ea580c; color: #fff; }
   .sig-none { background: #e5e7eb; color: #374151; }
+  .ncs-ch .ch-click { cursor: pointer; border-radius: 8px; padding: 2px 6px; transition: background 0.15s; }
+  .ncs-ch .ch-click:hover { background: #eef4fb; }
+  .ncs-ch .ch-click.sel { background: #dbeafe; color: #1e4f8a; font-weight: 700; }
   .exam-card { position: relative; overflow: hidden; }
   .result-burst { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; display: none; }
   .result-burst.show { display: block; animation: rbIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
@@ -2437,7 +2440,7 @@
           <span class="solvers" id="sv-${it.id}"></span>
         </div>
         ${it.question_text
-          ? `<div class="ncs-q" data-tex="1">${textQ(it.question_text)}<div class="ncs-ch">${(it.choices || []).map((c, k) => `<span>${'①②③④⑤'[k]} ${textQ(c)}</span>`).join('')}</div></div>`
+          ? `<div class="ncs-q" data-tex="1">${textQ(it.question_text)}<div class="ncs-ch">${(it.choices || []).map((c, k) => `<span class="ch-click" onclick="pickChoice('${it.id}', ${k + 1})">${'①②③④⑤'[k]} ${textQ(c)}</span>`).join('')}</div></div>`
           : `<img class="exam-img" loading="lazy" src="${esc(it.image_url)}" alt="${it.number}번 문항" />`}
         ${answerForm(it)}
         <div class="actions">
@@ -2578,6 +2581,23 @@
     const id = btn.dataset.id;
     PENDING[id] = btn.dataset.v;
     btn.parentElement.querySelectorAll('.pick').forEach(b => b.classList.toggle('on', b === btn));
+    syncChoiceHighlight(id, btn.dataset.v);
+  };
+
+  // 문제 본문의 ①~④ 글자를 누르면 그 번호가 선택된 답으로 들어갑니다.
+  function syncChoiceHighlight(id, v) {
+    const card = document.getElementById('q-' + id);
+    if (!card) return;
+    card.querySelectorAll('.ncs-ch span').forEach((s, i) => s.classList.toggle('sel', String(i + 1) === String(v)));
+  }
+  window.pickChoice = (id, v) => {
+    const it = ITEMS[id];
+    if (!it || it.number > 21) return;
+    const form = $('ans-' + id);
+    if (form && form.hidden) startExam(id);
+    if (!form || form.hidden) return;
+    const btn = document.querySelector(`.pick[data-id="${id}"][data-v="${v}"]`);
+    if (btn) pickAns(btn);
   };
 
   // 제출 이력(회차별)을 "1회 틀림 · 2회 틀림 · 3회 맞음" 형식으로 표시합니다.
