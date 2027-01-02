@@ -229,6 +229,20 @@
   .sig-ng { background: #dc2626; color: #fff; }
   .sig-late { background: #ea580c; color: #fff; }
   .sig-none { background: #e5e7eb; color: #374151; }
+  .exam-card { position: relative; overflow: hidden; }
+  .result-burst { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; display: none; }
+  .result-burst.show { display: block; animation: rbIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .result-burst.sig-ok, .result-burst.sig-ng, .result-burst.sig-late, .result-burst.sig-none { background: none; color: inherit; }
+  .result-burst.sig-ng.show { animation: rbShake 0.5s ease both; }
+  .result-burst .rb-text { display: inline-block; padding: 12px 26px; border-radius: 18px; font-size: 28px; font-weight: 800; color: #fff; white-space: nowrap; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); }
+  .result-burst.sig-ok .rb-text { background: linear-gradient(135deg, #34d399, #059669); }
+  .result-burst.sig-ng .rb-text { background: linear-gradient(135deg, #f87171, #dc2626); }
+  .result-burst.sig-late .rb-text { background: #ea580c; font-size: 18px; }
+  .result-burst.sig-none .rb-text { background: #6b7280; font-size: 16px; }
+  .confetti { position: absolute; left: 50%; top: 42%; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; opacity: 0; animation: cfFly 1.4s cubic-bezier(0.15, 0.7, 0.3, 1) forwards; }
+  @keyframes cfFly { 0% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 140px)) rotate(var(--rot)); opacity: 0; } }
+  @keyframes rbIn { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  @keyframes rbShake { 0%, 100% { transform: translate(-50%, -50%); } 20% { transform: translate(calc(-50% - 9px), -50%); } 40% { transform: translate(calc(-50% + 9px), -50%); } 60% { transform: translate(calc(-50% - 6px), -50%); } 80% { transform: translate(calc(-50% + 6px), -50%); } }
   @keyframes sigPop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
   button.ghost:disabled { opacity: 0.45; cursor: not-allowed; }
   .exam-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
@@ -2415,6 +2429,7 @@
       </div>`;
     return `
       <div class="card exam-card" id="q-${it.id}">
+        <div class="result-burst" id="sig-${it.id}"></div>
         <div class="card-head">
           <span class="card-title">${it.number}번</span>
           <span class="muted">${esc(pts)}</span>
@@ -2427,7 +2442,6 @@
         ${answerForm(it)}
         <div class="actions">
           <button class="ghost" id="start-${it.id}" onclick="startExam('${it.id}')">응시</button>
-          <span class="signal" id="sig-${it.id}"></span>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'ansb')">정답</button>
           <button class="ghost" onclick="toggleBlock('${it.id}', 'sol')">풀이 등록</button>
           <button class="ghost" onclick="toggleWork('${it.id}')">태블릿모드</button>
@@ -2466,8 +2480,11 @@
     else if (!registered) { cls = 'sig-none'; text = '제출 완료 (정답 미등록)'; }
     else if (row.is_correct) { cls = 'sig-ok'; text = '정답'; }
     else { cls = 'sig-ng'; text = '오답'; }
-    el.className = `signal ${cls}`;
-    el.textContent = text;
+    el.className = `result-burst show ${cls}`;
+    el.innerHTML = `<span class="rb-text">${text}</span>`;
+    if (cls === 'sig-ok') burstConfetti(el);
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.className = 'result-burst'; el.innerHTML = ''; }, 2800);
     el.style.animation = 'none';
     void el.offsetWidth;
     el.style.animation = '';
@@ -2478,6 +2495,24 @@
   const LIMIT_BY_POINTS = { 2: 30, 3: 150, 4: 240 };
   const limitSec = (pts) => LIMIT_BY_POINTS[pts] || LIMIT_BY_POINTS[3];
   const fmtTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+  // 정답 축하 효과: 카드 중앙에서 색종이가 터졌다가 사라집니다.
+  function burstConfetti(el) {
+    const card = el.parentElement;
+    if (!card) return;
+    const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#eab308'];
+    for (let i = 0; i < 38; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--dx', (Math.random() * 340 - 170).toFixed(0) + 'px');
+      p.style.setProperty('--dy', (-(Math.random() * 220 + 60)).toFixed(0) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 900 - 450).toFixed(0) + 'deg');
+      p.style.animationDelay = (Math.random() * 0.12).toFixed(2) + 's';
+      card.appendChild(p);
+      setTimeout(() => p.remove(), 1800);
+    }
+  }
 
   window.startExam = (id) => {
     if (!window.CURRENT_USER) return openAuth('login');
