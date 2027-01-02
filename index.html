@@ -229,6 +229,8 @@
   .sig-ng { background: #dc2626; color: #fff; }
   .sig-late { background: #ea580c; color: #fff; }
   .sig-none { background: #e5e7eb; color: #374151; }
+  .my-ans .pick-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .my-ans .pick-row .timer { margin: 0 0 0 6px; }
   .ncs-ch .ch-click { cursor: pointer; border-radius: 8px; padding: 2px 6px; transition: background 0.15s; }
   .ncs-ch .ch-click:hover { background: #eef4fb; }
   .ncs-ch .ch-click.sel { background: #dbeafe; color: #1e4f8a; font-weight: 700; }
@@ -2462,12 +2464,11 @@
   function answerForm(it) {
     const inner = it.number <= 21
       ? [1, 2, 3, 4, 5].map(v =>
-          `<button class="pick" data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
+          `<button class="pick" style="display:none" data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
       : `<input class="short-in" id="ansin-${it.id}" placeholder="답 입력" />`;
     return `
       <div class="my-ans" id="ans-${it.id}" hidden>
-        <div class="timer" id="tm-${it.id}"></div>
-        <div class="pick-row">${inner}<button class="pick submit-btn" onclick="submitAns('${it.id}')">제출</button></div>
+        <div class="pick-row">${inner}<button class="pick submit-btn" onclick="submitAns('${it.id}')">제출</button><div class="timer" id="tm-${it.id}"></div></div>
         <div class="ans-res" id="res-${it.id}"></div>
       </div>`;
   }
