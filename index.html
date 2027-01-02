@@ -2464,8 +2464,8 @@
     let cls, text;
     if (row.timed_out) { cls = 'sig-late'; text = '⏰ 시간 초과'; }
     else if (!registered) { cls = 'sig-none'; text = '제출 완료 (정답 미등록)'; }
-    else if (row.is_correct) { cls = 'sig-ok'; text = '○ 정답!'; }
-    else { cls = 'sig-ng'; text = '× 오답'; }
+    else if (row.is_correct) { cls = 'sig-ok'; text = '정답'; }
+    else { cls = 'sig-ng'; text = '오답'; }
     el.className = `signal ${cls}`;
     el.textContent = text;
     el.style.animation = 'none';
