@@ -2462,9 +2462,11 @@
   // 학생 답 제출: 1~21번은 ①~⑤ 선택, 22~30번은 직접 입력
   const PENDING = {};
   function answerForm(it) {
+    // 보기가 텍스트로 입력돼 있으면 본문 번호 클릭으로 고르므로 1~5 버튼을 숨깁니다. 보기가 이미지면 버튼을 보입니다.
+    const textChoices = Array.isArray(it.choices) && it.choices.length > 0 && it.choices.every(c => c && String(c).trim());
     const inner = it.number <= 21
       ? [1, 2, 3, 4, 5].map(v =>
-          `<button class="pick" ${it.question_text ? 'style="display:none"' : ''} data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
+          `<button class="pick" ${textChoices ? 'style="display:none"' : ''} data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
       : `<input class="short-in" id="ansin-${it.id}" placeholder="답 입력" />`;
     return `
       <div class="my-ans" id="ans-${it.id}" hidden>
