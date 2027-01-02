@@ -2467,7 +2467,7 @@
     else if (row.is_correct) { cls = 'sig-ok'; text = '○ 정답!'; }
     else { cls = 'sig-ng'; text = '× 오답'; }
     el.className = `signal ${cls}`;
-    el.textContent = `${text} · ${row.attempt_no}회`;
+    el.textContent = text;
     el.style.animation = 'none';
     void el.offsetWidth;
     el.style.animation = '';
