@@ -64,7 +64,10 @@
     return data;
   }
 
+  let IS_ADMIN = false;   // 지금 로그인한 사람이 관리자인지
+  let ASG_VIEW = false;   // 과제 부여·과제 결과·과제 화면을 보고 있는지
   function enterView(btn, title, sub) {
+    ASG_VIEW = true;
     setSelected(btn);
     const side = $('side');
     side.classList.remove('view-exam', 'view-concept');
@@ -84,11 +87,17 @@
     const { data } = await db.auth.getSession();
     const u = data?.session?.user || null;
     const adm = isAdminUser(u);
+    IS_ADMIN = adm;
     myBtn.hidden = !u || adm;
     giveBtn.hidden = !adm;
     repBtn.hidden = !adm;
     const uid = u ? u.id : null;
-    if (uid !== lastUid) { lastUid = uid; if (u && !adm) showBanner(); else removeBanner(); }
+    if (uid !== lastUid) {
+      // 계정이 바뀌었는데 이전 계정의 과제 화면이 남아 있으면, 화면을 새로 불러와 이전 내용을 지웁니다.
+      if (lastUid !== undefined && ASG_VIEW) { location.reload(); return; }
+      lastUid = uid;
+      if (u && !adm) showBanner(); else removeBanner();
+    }
   }
   db.auth.onAuthStateChange(() => setTimeout(syncButtons, 0));
   syncButtons();
@@ -103,6 +112,7 @@
   // 남은 과제가 있으면 알림 띠를, 기한 안의 과제를 모두 풀었으면 '수고하셨습니다' 한 줄만 보여 줍니다.
   function renderBanner(list) {
     removeBanner();
+    if (IS_ADMIN) return;
     const now = Date.now();
     const live = (list || []).filter(a => new Date(a.due_at).getTime() > now);
     const open = live.filter(a => (a.solved || []).length < a.item_ids.length);
@@ -320,6 +330,7 @@
       });
     } catch (e) { $('asgMsg').textContent = '과제를 내지 못했습니다: ' + e.message; if (btn) btn.disabled = false; return; }
     const n = G.picked.size;
+    $('sub').textContent = '';   // 고르는 순서 안내문은 지우고 결과만 보입니다.
     $('items').innerHTML = `<div class="asg-card"><h3>과제를 냈습니다</h3>
       <div class="asg-meta">${esc(title)} · 학생 ${n}명 · 기한 ${esc(kst(new Date(G.due)))}</div>
       <div style="margin-top:10px;display:flex;gap:8px"><button class="exam-chip on" onclick="document.getElementById('asgGiveBtn').click()">과제 하나 더 내기</button><button class="exam-chip" onclick="document.getElementById('asgRepBtn').click()">과제 결과 보기</button></div></div>`;
