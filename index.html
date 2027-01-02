@@ -2464,7 +2464,7 @@
   function answerForm(it) {
     const inner = it.number <= 21
       ? [1, 2, 3, 4, 5].map(v =>
-          `<button class="pick" style="display:none" data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
+          `<button class="pick" ${it.question_text ? 'style="display:none"' : ''} data-id="${it.id}" data-v="${v}" onclick="pickAns(this)">${'①②③④⑤'[v - 1]}</button>`).join('')
       : `<input class="short-in" id="ansin-${it.id}" placeholder="답 입력" />`;
     return `
       <div class="my-ans" id="ans-${it.id}" hidden>
